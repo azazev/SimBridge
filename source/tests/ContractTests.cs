@@ -65,7 +65,7 @@ internal static class ContractTests
             foreach (var name in new[] { "P2LightRampant", "P2LuminousHammer", "P2BrightHunger2", "P2HolyLightBurst", "P2PowerfulLight", "P2LightRampantBanish", "P2HouseOfLightBoss" })
                 Find(md, "BossMod.Dawntrail.Ultimate.FRU." + name);
         });
-        CheckAssembly(Path.Combine(installed, "AnoMech", "0.5.1.0", "AnoMech.dll"), "0.5.1.0", md =>
+        CheckAssembly(Path.Combine(InstalledCompatibilityTests.AnoDirectory, "AnoMech.dll"), InstalledCompatibilityTests.AnoVersion, md =>
         {
             foreach (var part in new[] { "P2DiamondDust", "P5FulgentBlade", "P2LightRampant", "P5ParadiseRegained" })
             {
@@ -80,7 +80,7 @@ internal static class ContractTests
         // Direct compiler script and standard dotnet run output layouts.
         var plugin = Path.Combine(root, "bin", "Release", "AnoBossBridge.dll");
         if (!File.Exists(plugin)) plugin = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "bin", "Release", "AnoBossBridge.dll"));
-        CheckAssembly(plugin, "0.9.0.0", md =>
+        CheckAssembly(plugin, "0.9.1.0", md =>
         {
             foreach (var h in md.TypeDefinitions)
             {

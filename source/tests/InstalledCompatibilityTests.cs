@@ -4,6 +4,10 @@ using AnoBossBridge;
 
 internal static class InstalledCompatibilityTests
 {
+    internal static string AnoVersion => Environment.GetEnvironmentVariable("SIMBRIDGE_TEST_ANOMECH_VERSION") ?? "0.5.2.0";
+    internal static string AnoDirectory => Environment.GetEnvironmentVariable("SIMBRIDGE_TEST_ANOMECH_DIRECTORY")
+        ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "XIVLauncher", "installedPlugins", "AnoMech", AnoVersion);
+
     internal static string[] ResolveTargets(string[] requestedVersions)
     {
         var store = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "XIVLauncher", "installedPlugins");
@@ -17,8 +21,8 @@ internal static class InstalledCompatibilityTests
             if (!File.Exists(Path.Combine(store, "BossModReborn", version, "BossModReborn.dll")))
                 throw new Exception("Missing requested BossMod Reborn validation target " + version);
         }
-        if (!File.Exists(Path.Combine(store, "AnoMech", "0.5.1.0", "AnoMech.dll")))
-            throw new Exception("Missing validation target AnoMech 0.5.1.0");
+        if (!File.Exists(Path.Combine(AnoDirectory, "AnoMech.dll")))
+            throw new Exception("Missing AnoMech validation target at " + AnoDirectory);
         return versions;
     }
 
@@ -26,7 +30,7 @@ internal static class InstalledCompatibilityTests
     {
         var store = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "XIVLauncher", "installedPlugins");
         var hooks = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "XIVLauncher", "addon", "Hooks", "dev");
-        var anoDir = Path.Combine(store, "AnoMech", "0.5.1.0");
+        var anoDir = AnoDirectory;
         foreach (var version in versions)
         {
             var bossDir = Path.Combine(store, "BossModReborn", version);
@@ -54,15 +58,15 @@ internal static class InstalledCompatibilityTests
                 var watch = Stopwatch.StartNew();
                 var result = new Compatibility(boss, ano);
                 watch.Stop();
-                if (result.BossVersion != version || result.AnoVersion != "0.5.1.0")
-                    throw new Exception($"Validation assembly version mismatch: requested {version} / 0.5.1.0, found {result.BossVersion} / {result.AnoVersion}");
+                if (result.BossVersion != version || result.AnoVersion != AnoVersion)
+                    throw new Exception($"Validation assembly version mismatch: requested {version} / {AnoVersion}, found {result.BossVersion} / {result.AnoVersion}");
                 var errors = result.Issues.SelectMany(g => g.Value.Select(e => g.Key + ": " + e)).ToArray();
                 if (errors.Length != 0) throw new Exception(string.Join(Environment.NewLine, errors));
                 Console.WriteLine($"Installed {version} / {result.AnoVersion}: all {result.Issues.Count} compatibility groups passed ({watch.ElapsedMilliseconds} ms, offline reflection only).");
             }
             finally { context.Unload(); }
         }
-        Console.WriteLine($"PASS 10/10: unchanged reviewed contracts and normalized behavior guards across installed BossMod {string.Join(", ", versions)} with AnoMech 0.5.1.0");
+        Console.WriteLine($"PASS 10/10: reviewed contracts and normalized behavior guards across installed BossMod {string.Join(", ", versions)} with AnoMech {AnoVersion}");
     }
 
     private static void VerifyExaflares(System.Reflection.Assembly boss)
@@ -123,8 +127,10 @@ internal static class InstalledCompatibilityTests
             Activation.Write(hit, "Action", Spell(step == 0 ? 9968u : 9969u));
             for (int lane = 0; lane < helpers.Length; ++lane)
             {
-                Activation.Write(helpers[lane], "PosRot", new System.Numerics.Vector4(lane * 6, 0, -20 + 8 * step, 0));
-                onHit.Invoke(component, [helpers[lane], hit]);
+                // The pool repositions a free helper at each hit, including on a different line.
+                var caster = helpers[(lane + step) % helpers.Length];
+                Activation.Write(caster, "PosRot", new System.Numerics.Vector4(lane * 6, 0, -20 + 8 * step, 0));
+                onHit.Invoke(component, [caster, hit]);
             }
             if (lines.Count != (step == 5 ? 0 : 6)) throw new Exception("Native lines disappeared early or remained after their last hit.");
         }

@@ -66,7 +66,8 @@ internal sealed class SimulationGate(Func<object?> getGame, Func<object?> getOwn
             var game = getGame();
             var scenario = Read(game, "ActiveScenario");
             var status = Read(game, "Status")?.ToString();
-            var inSimulation = scenario != null && status is "Running" or "Failed" or "Succeeded" or "Frozen";
+            var inSimulation = scenario != null && status is "Running" or "RunningWithMistake" or "Failed" or "Frozen"
+                or "CompletedWithMistake" or "CompletedFailed" or "Succeeded";
             if (!inSimulation && tracked.Count == 0) return;
             var identities = new HashSet<(ulong, uint)>();
             if (inSimulation)

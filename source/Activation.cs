@@ -70,6 +70,9 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
     internal object? CompatibilityDiagnostics => compatibility?.Snapshot();
     internal object? RoleDiagnostics => roles?.Snapshot();
     internal object? LockDiagnostics => gate?.Snapshot();
+    private const string IdleStatus = "Armed; waiting for a supported simulation.";
+    internal bool ReadyForSimulations => Enabled && Status == IdleStatus && gate?.Attached == true
+        && compatibility != null && Compatibility.Scenarios.Any(compatibility.Allows);
     internal bool Enabled { get; private set; }
     internal string Status { get; private set; } = "Disabled";
 
@@ -84,7 +87,7 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
         runError = null;
         attempted = false;
         lastElapsed = double.MaxValue;
-        Report("Armed for supported simulations. Start a fresh simulation at normal speed.");
+        Report("Armed for supported simulations. Start a fresh simulation at normal speed.", announce: false);
     }
 
     internal void Tick()
@@ -116,7 +119,7 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
         }
         if (boss == null || ano == null)
         {
-            Report("Waiting for AnoMech and BossMod to load. Simulation lock unavailable.");
+            Report("Waiting for AnoMech and BossMod to load. Simulation lock unavailable.", announce: false);
             return;
         }
         if (compatibility == null || !compatibility.Allows("Discovery"))
@@ -144,7 +147,7 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
         }
         if (game == null || currentManager == null || currentWorld == null)
         {
-            Report("Waiting for dependency initialization. Simulation lock unavailable.");
+            Report("Waiting for dependency initialization. Simulation lock unavailable.", announce: false);
             return;
         }
         if (!compatibility.Allows("SimulationLock"))
@@ -192,7 +195,7 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
     {
         var scenario = Read(game, "ActiveScenario");
         var elapsed = Convert.ToDouble(Read(Read(game, "Events"), "Elapsed"));
-        var running = Read(game, "Status")?.ToString() == "Running";
+        var running = Read(game, "Status")?.ToString() is "Running" or "RunningWithMistake";
         var fresh = !ReferenceEquals(lastScenario, scenario) || elapsed < lastElapsed - 0.01;
         lastScenario = scenario;
         lastElapsed = elapsed;
@@ -207,7 +210,7 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
         if (!running || !IsSupported(scenario?.GetType().FullName) || boss == null)
         {
             Release();
-            Report(running ? "Unsupported simulation; BossMod simulation modules blocked." : "Armed; waiting for a supported simulation.");
+            Report(running ? "Unsupported simulation; BossMod simulation modules blocked." : IdleStatus, announce: running);
             return;
         }
         if (waitForFresh) { Report("Dependencies reconnected. Start a fresh simulation. Simulation lock active."); return; }
@@ -261,7 +264,10 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
         if (scenarioName == ExaflaresScenario)
         {
             var bahamut = FindActor(BahamutOid);
-            if (bahamut == null || !ExaflareLanesReady(scenario!, world)) return;
+            if (bahamut == null) return;
+            var helpersReady = compatibility.ExaflarePoolType is Type pool
+                ? ExaflarePoolReady(Read(game, "World")!, world, pool) : ExaflareLanesReady(scenario!, world);
+            if (!helpersReady) return;
             attempted = true;
             Attach(boss, world, bahamut, null, elapsed, scenarioName);
             return;
@@ -290,21 +296,35 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
         Attach(boss, world, actor, oracle, elapsed, scenarioName);
     }
 
+    internal const uint ExaflareHelperOid = 0x18D6;
+
+    internal static bool ExaflarePoolReady(object simulationWorld, object bossWorld, Type poolType)
+    {
+        var pool = Items(Read(simulationWorld, "Children")).SingleOrDefault(child => child.GetType() == poolType);
+        if (pool == null) return false;
+        var helpers = Items(Read(pool, "helpers")).ToArray();
+        // Each of the six lines can cast on a different helper. Later hits reuse the pool.
+        return helpers.Length >= 6 && ExaflareActorsPresent(helpers, bossWorld);
+    }
+
     internal static bool ExaflareLanesReady(object scenario, object world)
     {
         // The simulation can also spawn a general-purpose helper with this OID.
         // Only the scenario's six assigned lane actors have to be present.
-        const uint helperOid = 0x18D6;
         var lanes = Items(Read(scenario, "laneHelpers")).ToArray();
-        if (lanes.Length != 6) return false;
+        return lanes.Length == 6 && ExaflareActorsPresent(lanes, world);
+    }
+
+    private static bool ExaflareActorsPresent(object[] lanes, object world)
+    {
         var expected = new HashSet<ulong>();
         foreach (var lane in lanes)
         {
-            if (lane == null || Convert.ToUInt32(Read(lane, "BNpcBaseId")) != helperOid) return false;
+            if (lane == null || Convert.ToUInt32(Read(lane, "BNpcBaseId")) != ExaflareHelperOid) return false;
             var id = Convert.ToUInt64(Read(lane, "EntityId"));
             if (id == 0 || !expected.Add(id)) return false;
         }
-        var observed = Items(Read(world, "Actors")).Where(a => Convert.ToUInt32(Read(a, "OID")) == helperOid)
+        var observed = Items(Read(world, "Actors")).Where(a => Convert.ToUInt32(Read(a, "OID")) == ExaflareHelperOid)
             .Select(a => Convert.ToUInt64(Read(a, "InstanceID")));
         return expected.IsSubsetOf(observed);
     }
@@ -499,7 +519,12 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
     }
 
     private bool registered;
-    private void Report(string message) { if (Status != message) { Status = message; say(message); } }
+    private void Report(string message, bool announce = true)
+    {
+        if (Status == message) return;
+        Status = message;
+        if (announce) say(message);
+    }
     private static IEnumerable<object> Items(object? value) => value is IEnumerable items ? items.Cast<object>() : [];
     private static IList List(object value, string name) => (IList)Read(value, name)!;
     private static object? Invoke(object target, string name, params object?[] args) =>

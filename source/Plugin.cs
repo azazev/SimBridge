@@ -7,6 +7,7 @@ using Dalamud.Bindings.ImGui;
 using Dalamud.Game.Command;
 using Dalamud.Plugin;
 using Dalamud.Plugin.Services;
+using Lumina.Excel.Sheets;
 
 namespace AnoBossBridge;
 
@@ -16,6 +17,11 @@ public sealed class Plugin : IDalamudPlugin
     private readonly IDalamudPluginInterface pluginInterface;
     private readonly ICommandManager commands;
     private readonly IChatGui chat;
+    private readonly IClientState client;
+    private readonly Func<uint, bool> isInn;
+    private uint lastTerritory;
+    private uint enteredTerritory;
+    private bool sessionActive;
     private readonly Probe probe;
     private readonly Activation activation;
     private readonly Configuration config;
@@ -32,19 +38,22 @@ public sealed class Plugin : IDalamudPlugin
     private string? lastPath;
 
     public Plugin(IDalamudPluginInterface pluginInterface, ICommandManager commands,
-        IChatGui chat)
-        : this(pluginInterface, commands, chat, path =>
+        IChatGui chat, IClientState client, IDataManager data)
+        : this(pluginInterface, commands, chat, client,
+            territory => data.GetExcelSheet<TerritoryType>().GetRowOrDefault(territory)?.TerritoryIntendedUse.RowId == 2, path =>
         {
             using var process = Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
         }) { }
 
     internal Plugin(IDalamudPluginInterface pluginInterface, ICommandManager commands,
-        IChatGui chat, Action<string> openFolder)
+        IChatGui chat, IClientState client, Func<uint, bool> isInn, Action<string> openFolder)
     {
         this.pluginInterface = pluginInterface;
         this.commands = commands;
         this.chat = chat;
         this.openFolder = openFolder;
+        this.client = client;
+        this.isInn = isInn;
         probe = new Probe(FindPlugin);
         activation = new Activation(FindPlugin, Say);
         try { config = pluginInterface.GetPluginConfig() as Configuration ?? new Configuration(); }
@@ -61,7 +70,12 @@ public sealed class Plugin : IDalamudPlugin
         pluginInterface.UiBuilder.Draw += Update;
         pluginInterface.UiBuilder.OpenMainUi += OpenWindow;
         pluginInterface.UiBuilder.OpenConfigUi += OpenWindow;
-        if (config.Enabled) actions.Enqueue("enable");
+        sessionActive = client.IsLoggedIn;
+        lastTerritory = sessionActive ? client.TerritoryType : 0u;
+        client.Login += OnLogin;
+        client.Logout += OnLogout;
+        client.TerritoryChanged += OnTerritoryChanged;
+        if (config.Enabled) activation.Enable();
     }
 
     [Serializable]
@@ -72,6 +86,36 @@ public sealed class Plugin : IDalamudPlugin
     }
 
     private void OpenWindow() => actions.Enqueue("ui");
+
+    private void OnLogin()
+    {
+        // The initial territory event can arrive on either side of Login.
+        sessionActive = true;
+        enteredTerritory = 0;
+    }
+
+    private void OnLogout(int type, int code)
+    {
+        sessionActive = false;
+        lastTerritory = enteredTerritory = 0;
+    }
+
+    private void OnTerritoryChanged(uint territory)
+    {
+        if (territory == 0 || territory == lastTerritory) return;
+        enteredTerritory = sessionActive && client.IsLoggedIn && lastTerritory != 0 && activation.Enabled ? territory : 0;
+        lastTerritory = territory;
+    }
+
+    private void NotifyInnEntry()
+    {
+        var territory = enteredTerritory;
+        enteredTerritory = 0;
+        if (territory == 0 || !client.IsLoggedIn || !activation.ReadyForSimulations) return;
+        // Use the same inn classification as AnoMech. A missing sheet must not interrupt the bridge.
+        try { if (isInn(territory)) Say("Ready for supported simulations."); }
+        catch (Exception e) { chat.PrintError($"[SimBridge] Could not check inn entry: {e.GetBaseException().Message}"); }
+    }
 
     private void SaveEnabled(bool enabled)
     {
@@ -103,8 +147,10 @@ public sealed class Plugin : IDalamudPlugin
             switch (action)
             {
                 case "enable":
+                    var wasEnabled = activation.Enabled;
                     activation.Enable();
                     SaveEnabled(true);
+                    if (!wasEnabled) Say(activation.Status);
                     break;
                 case "disable":
                     activation.Dispose();
@@ -154,7 +200,7 @@ public sealed class Plugin : IDalamudPlugin
                     }
                     break;
                 default:
-                    Say("Use /simbridge for controls, or enable, disable, status, start, stop. v0.9.0: FRU Paradise Regained, Light Rampant, Diamond Dust, Apocalypse, Ultimate Relativity, Darklit Dragonsong, Crystallize Time and Fulgent Blade. UWU Ultimate Predation and Ultimate Suppression. UCoB P5 Exaflares.");
+                    Say("Use /simbridge for controls, or enable, disable, status, start, stop. v0.9.1: FRU Paradise Regained, Light Rampant, Diamond Dust, Apocalypse, Ultimate Relativity, Darklit Dragonsong, Crystallize Time and Fulgent Blade. UWU Ultimate Predation and Ultimate Suppression. UCoB P5 Exaflares.");
                     break;
             }
         }
@@ -168,6 +214,7 @@ public sealed class Plugin : IDalamudPlugin
         {
             while (actions.TryDequeue(out var action)) Handle(action);
             activation.Tick();
+            NotifyInnEntry();
             RecordSample();
             DrawWindow();
         }
@@ -196,7 +243,7 @@ public sealed class Plugin : IDalamudPlugin
     {
         if (!windowOpen) return;
         ImGui.SetNextWindowSize(new Vector2(480, 210), ImGuiCond.FirstUseEver);
-        var visible = ImGui.Begin("SimBridge v0.9.0###AnoBossBridge", ref windowOpen);
+        var visible = ImGui.Begin("SimBridge v0.9.1###AnoBossBridge", ref windowOpen);
         try
         {
             if (!visible) return;
@@ -244,7 +291,7 @@ public sealed class Plugin : IDalamudPlugin
         $"bridge-{DateTime.UtcNow:yyyyMMdd-HHmmssfff}-{Guid.NewGuid().ToString("N")[..6]}.{extension}");
 
     private void Say(string message) => chat.Print($"[SimBridge] {message}");
-    private object BridgeStatus() => new { Version = "0.9.0", activation.Enabled, activation.Status, Roles = activation.RoleDiagnostics, Exaflares = activation.ExaflaresDiagnostics, SimulationLock = activation.LockDiagnostics, Compatibility = activation.CompatibilityDiagnostics };
+    private object BridgeStatus() => new { Version = "0.9.1", activation.Enabled, activation.Status, Roles = activation.RoleDiagnostics, Exaflares = activation.ExaflaresDiagnostics, SimulationLock = activation.LockDiagnostics, Compatibility = activation.CompatibilityDiagnostics };
 
     private object Capture(Probe source)
     {
@@ -279,6 +326,9 @@ public sealed class Plugin : IDalamudPlugin
         pluginInterface.UiBuilder.Draw -= Update;
         pluginInterface.UiBuilder.OpenMainUi -= OpenWindow;
         pluginInterface.UiBuilder.OpenConfigUi -= OpenWindow;
+        client.TerritoryChanged -= OnTerritoryChanged;
+        client.Logout -= OnLogout;
+        client.Login -= OnLogin;
         commands.RemoveHandler(Command);
         try { activation.Dispose(); }
         finally { Stop(); }
