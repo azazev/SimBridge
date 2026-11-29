@@ -1,5 +1,9 @@
 # Compatibility and known limitations
 
+## v0.9.1
+
+With BossMod Reborn 7.5.8.11 on Dalamud API 15, all 14 compatibility groups passed offline on AnoMech 0.5.1.0 and 0.5.2.0. On 0.5.2.0, live checks covered Diamond Dust (M2), the opening of Ultimate Suppression through a failed attempt, a complete P5 Exaflares run, unsupported Tele-trouncing across restart, and Crystallize Time (M2, Red Aero east) through rewind and completion. Other role and strategy combinations retain the limitations documented below.
+
 ## v0.9.0 candidate
 
 The 0.9.0.0 Windows assembly passed ten offline groups and fourteen installed compatibility groups on BossMod Reborn 7.5.8.10 and 7.5.8.11 with AnoMech 0.5.1.0 and Dalamud 15.0.4.1 (API 15). The existing 324 member contracts include the two UWU scenarios and UCoB P5 Exaflares. Private gameplay coverage includes Predation, Suppression, Exaflares and a supported-to-unsupported simulation transition. Role and strategy variation coverage remains partial.

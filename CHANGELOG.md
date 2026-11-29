@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.1
+
+Restores supported simulations on AnoMech 0.5.2.0, including UCoB P5 Exaflares. Login is quiet. Entering an inn while SimBridge is ready shows one readiness message. Session checks also accept the previously tested AnoMech 0.5.1.0 layout.
+
 ## 0.9.0
 
 New AnoMech simulations

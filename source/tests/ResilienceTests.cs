@@ -34,12 +34,20 @@ internal static class ResilienceTests
         Check(!new Compatibility(baseline, Make(4, typeof(long), 10, false), anoProfile).Allows("SimulationLock"), "AnoMech receives the same contract validation");
 
         var all = new ContractProfile(new[] { "Discovery", "SimulationLock", "Activation" }.Concat(Compatibility.Scenarios).ToDictionary(s => s, _ => Array.Empty<TypeContract>()));
+        var notices = new List<string>();
         var validations = 0;
         Compatibility Validate(Assembly b, Assembly a) { ++validations; return new(b, a, all); }
         Ano.Game = new Game { Status = "Running", ActiveScenario = new AnoMech.Scenarios.Fru.P2DiamondDust.FruP2DiamondDustScenario() };
         object? ano = new Ano(); object? boss = new Boss();
-        using var activation = new Activation(command => command == "/bmr" ? boss : ano, _ => { }, Validate);
-        activation.Enable(); activation.Tick();
+        using var activation = new Activation(command => command == "/bmr" ? boss : ano, notices.Add, Validate);
+        activation.Enable();
+        var savedAno = ano;
+        ano = null; activation.Tick();
+        Check(!activation.ReadyForSimulations && notices.Count == 0, "Startup and dependency waits are silent");
+        ano = savedAno;
+        Ano.Game.Status = "Offline"; activation.Tick();
+        Check(activation.ReadyForSimulations && notices.Count == 0, "Healthy idle status is queryable without chat");
+        Ano.Game.Status = "Running"; activation.Tick();
         var old = (Boss)boss;
         Check(old._ws.Modified.Subscribers == 1 && validations == 1, "Validated once and subscribed");
         for (var i = 0; i < 20; ++i) activation.Tick();

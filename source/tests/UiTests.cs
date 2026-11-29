@@ -17,24 +17,39 @@ internal static class UiTests
         var host = new Host();
         var commands = new FakeCommands();
         var chat = new Chat();
-        var p = new Plugin(host, commands, chat, host.OpenFolder);
+        var client = new FakeClient();
+        var p = new Plugin(host, commands, chat, client, territory => territory == 2, host.OpenFolder);
         host.UiBuilder.Frame();
         var activation = Field<Activation>(p, "activation");
         Check(activation.Enabled && !Field<bool>(p, "windowOpen") && !Directory.Exists(Path.Combine(host.ConfigDirectory.FullName, "diagnostics")), "Default startup is armed, window closed, recording off");
+        const string notice = "[SimBridge] Ready for supported simulations.";
+        client.Enter(2); client.SignIn(); host.UiBuilder.Frame();
+        Check(chat.Messages.Count == 0, "Login into an inn stays quiet (territory arrives first)");
+        client.Enter(1); client.Enter(2); client.Enter(2); host.UiBuilder.Frame(); host.UiBuilder.Frame();
+        Check(chat.Messages.SequenceEqual([notice]), "One notice per real inn entry even with duplicate events");
+        client.SignOut(); client.SignIn(); client.Enter(2); host.UiBuilder.Frame();
+        Check(chat.Messages.Count == 1, "Login into an inn stays quiet (login arrives first)");
+        client.Enter(1); client.Enter(2); activation.DependenciesReady = false; host.UiBuilder.Frame();
+        activation.DependenciesReady = true; host.UiBuilder.Frame();
+        Check(chat.Messages.Count == 1, "Late dependency recovery inside an inn stays quiet");
+        client.Enter(1); client.Enter(2); host.UiBuilder.Frame();
+        Check(chat.Messages.SequenceEqual([notice, notice]), "Re-entry can notify again");
         Check(host.UiBuilder.Subscribers == 3, "Both Dalamud callbacks and Draw registered");
         Check(commands.Commands.ContainsKey("/simbridge") && !commands.Commands.ContainsKey("/anobridge"), "Only renamed command registered");
         host.UiBuilder.Main(); host.UiBuilder.Frame();
         Check(Field<bool>(p, "windowOpen"), "Main callback opens window");
-        Check(ImGui.Title == "SimBridge v0.9.0###AnoBossBridge" && !Field<bool>(p, "devMode") && ImGui.Buttons.Count == 0, "New title and diagnostics hidden by default");
+        Check(ImGui.Title == "SimBridge v0.9.1###AnoBossBridge" && !Field<bool>(p, "devMode") && ImGui.Buttons.Count == 0, "New title and diagnostics hidden by default");
         ImGui.Close = true; host.UiBuilder.Frame();
         Check(!Field<bool>(p, "windowOpen") && activation.Enabled, "Closing window keeps bridge armed");
         host.UiBuilder.Config(); host.UiBuilder.Frame();
         Check(Field<bool>(p, "windowOpen"), "Config callback opens same window");
         ImGui.Toggle = "Enable bridge"; host.UiBuilder.Frame(); host.UiBuilder.Frame();
+        client.Enter(1); client.Enter(2); host.UiBuilder.Frame();
+        Check(chat.Messages.Count(x => x == notice) == 2, "Disabled bridge stays quiet on entry");
         Check(!activation.Enabled && host.Saved?.Enabled == false, "Toggle disables and persists");
         p.Dispose();
-        Check(host.UiBuilder.Subscribers == 0 && commands.Commands.Count == 0, "Dispose unregisters all callbacks and command");
-        p = new Plugin(host, commands, chat, host.OpenFolder); host.UiBuilder.Frame();
+        Check(client.Subscribers == 0 && host.UiBuilder.Subscribers == 0 && commands.Commands.Count == 0, "Dispose unregisters all callbacks and command");
+        p = new Plugin(host, commands, chat, client, territory => territory == 2, host.OpenFolder); host.UiBuilder.Frame();
         activation = Field<Activation>(p, "activation");
         Check(!activation.Enabled, "Reload respects disabled preference");
         commands.Send(""); host.UiBuilder.Frame();
@@ -52,7 +67,7 @@ internal static class UiTests
         ImGui.Press = "Stop diagnostics"; host.UiBuilder.Frame(); host.UiBuilder.Frame();
         Check(Field<StreamWriter?>(p, "output") == null && activation.Enabled, "Stopping diagnostics leaves bridge enabled");
         using (var json = JsonDocument.Parse(File.ReadLines(path).First()))
-            Check(json.RootElement.GetProperty("Bridge").GetProperty("Version").GetString() == "0.9.0", "Recorded version updated");
+            Check(json.RootElement.GetProperty("Bridge").GetProperty("Version").GetString() == "0.9.1", "Recorded version updated");
         using (File.Open(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { }
         commands.Send("start"); host.UiBuilder.Frame();
         path = Field<string>(p, "lastPath");
@@ -68,7 +83,7 @@ internal static class UiTests
         ImGui.Press = "Open diagnostics folder"; host.UiBuilder.Frame(); host.UiBuilder.Frame();
         Check(Field<string?>(p, "folderError") == null, "Folder retry clears error");
         chat.Errors.Clear(); commands.Send("stop"); host.UiBuilder.Frame();
-        p.Dispose(); p = new Plugin(host, commands, chat, host.OpenFolder); host.UiBuilder.Frame();
+        p.Dispose(); p = new Plugin(host, commands, chat, client, territory => territory == 2, host.OpenFolder); host.UiBuilder.Frame();
         activation = Field<Activation>(p, "activation");
         Check(activation.Enabled && !Field<bool>(p, "devMode") && Field<StreamWriter?>(p, "output") == null, "Reload preserves enabled preference but resets dev mode and recording");
         commands.Send("status"); host.UiBuilder.Frame();
@@ -92,10 +107,10 @@ internal static class UiTests
         activation.ThrowOnTick = false;
         p.Dispose();
         host.ThrowLoad = true;
-        p = new Plugin(host, commands, chat, host.OpenFolder); host.UiBuilder.Frame();
+        p = new Plugin(host, commands, chat, client, territory => territory == 2, host.OpenFolder); host.UiBuilder.Frame();
         Check(!Field<Activation>(p, "activation").Enabled && chat.Errors.Count == 2, "Unreadable config starts disabled with an error");
         p.Dispose(); host.ThrowLoad = false;
-        p = new Plugin(host, commands, chat, host.OpenFolder); host.UiBuilder.Frame();
+        p = new Plugin(host, commands, chat, client, territory => territory == 2, host.OpenFolder); host.UiBuilder.Frame();
         commands.Send("start"); host.UiBuilder.Frame();
         path = Field<string>(p, "lastPath"); p.Dispose();
         using (File.Open(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { }
@@ -117,6 +132,19 @@ internal sealed class Host : IDalamudPluginInterface
     public object? GetPluginConfig() => ThrowLoad ? throw new IOException("test config error") : Saved == null ? null : JsonSerializer.Deserialize<Plugin.Configuration>(JsonSerializer.Serialize(Saved));
     public void SavePluginConfig(Dalamud.Configuration.IPluginConfiguration config) => Saved = JsonSerializer.Deserialize<Plugin.Configuration>(JsonSerializer.Serialize((Plugin.Configuration)config));
 }
+internal sealed class FakeClient : IClientState
+{
+    public bool IsLoggedIn { get; private set; }
+    public uint TerritoryType { get; private set; }
+    public event Action? Login;
+    public event Action<int, int>? Logout;
+    public event Action<uint>? TerritoryChanged;
+    public int Subscribers => (Login?.GetInvocationList().Length ?? 0) + (Logout?.GetInvocationList().Length ?? 0)
+        + (TerritoryChanged?.GetInvocationList().Length ?? 0);
+    public void SignIn() { IsLoggedIn = true; Login?.Invoke(); }
+    public void SignOut() { IsLoggedIn = false; Logout?.Invoke(0, 0); }
+    public void Enter(uint territory) { TerritoryType = territory; TerritoryChanged?.Invoke(territory); }
+}
 internal sealed class FakeCommands : ICommandManager
 {
     public Dictionary<string, CommandInfo> Commands { get; } = new();
@@ -127,7 +155,8 @@ internal sealed class FakeCommands : ICommandManager
 internal sealed class Chat : IChatGui
 {
     public List<string> Errors { get; } = [];
-    public void Print(string text) { }
+    public List<string> Messages { get; } = [];
+    public void Print(string text) => Messages.Add(text);
     public void PrintError(string text) => Errors.Add(text);
 }
 namespace Dalamud.Configuration { public interface IPluginConfiguration { int Version { get; set; } } }
@@ -155,6 +184,16 @@ namespace Dalamud.Plugin
 }
 namespace Dalamud.Plugin.Services
 {
+    public interface IClientState
+    {
+        bool IsLoggedIn { get; }
+        uint TerritoryType { get; }
+        event Action? Login;
+        event Action<int, int>? Logout;
+        event Action<uint>? TerritoryChanged;
+    }
+    public interface IDataManager { Sheet<T> GetExcelSheet<T>() where T : struct; }
+    public sealed class Sheet<T> where T : struct { public T? GetRowOrDefault(uint id) => null; }
     public interface ICommandManager
     {
         Dictionary<string, CommandInfo> Commands { get; }
@@ -162,6 +201,11 @@ namespace Dalamud.Plugin.Services
         void RemoveHandler(string command);
     }
     public interface IChatGui { void Print(string text); void PrintError(string text); }
+}
+namespace Lumina.Excel.Sheets
+{
+    public readonly struct TerritoryType { public IntendedUse TerritoryIntendedUse => default; }
+    public readonly struct IntendedUse { public uint RowId => 0; }
 }
 namespace Dalamud.Game.Command
 {
@@ -196,6 +240,8 @@ namespace AnoBossBridge
     {
         public Activation(Func<string, object?> find, Action<string> say) { }
         public bool Enabled { get; private set; }
+        public bool DependenciesReady = true;
+        public bool ReadyForSimulations => Enabled && DependenciesReady;
         public bool ThrowOnTick;
         public string Status => Enabled ? "Armed" : "Disabled";
         public object? RoleDiagnostics => null; public object? ExaflaresDiagnostics => null;

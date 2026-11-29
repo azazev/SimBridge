@@ -33,6 +33,21 @@ internal static class SimulationGateTests
         Check(!Activation.ExaflareLanesReady(lanes, arena), "Duplicate lane identity rejected");
         lanes.laneHelpers[5] = null;
         Check(!Activation.ExaflareLanesReady(lanes, arena), "Unspawned lane rejected");
+        var pool = new HelperPool();
+        var pooledWorld = new Game().World;
+        pooledWorld.Children.Add(pool);
+        var pooledArena = new World();
+        for (uint i = 1; i <= 42; ++i)
+        {
+            pool.helpers.Add(new SimEnemy(i, Activation.ExaflareHelperOid));
+            pooledArena.Actors.Add(new Actor(i, Activation.ExaflareHelperOid));
+        }
+        Check(Activation.ExaflarePoolReady(pooledWorld, pooledArena, typeof(HelperPool)), "Current simulation pool matches BossMod actors");
+        pooledArena.Actors.RemoveAt(0);
+        pooledArena.Actors.Add(new Actor(90, Activation.ExaflareHelperOid));
+        Check(!Activation.ExaflarePoolReady(pooledWorld, pooledArena, typeof(HelperPool)), "Unrelated actor cannot replace a pooled actor");
+        pooledWorld.Children.Clear();
+        Check(!Activation.ExaflarePoolReady(pooledWorld, pooledArena, typeof(HelperPool)), "No pool in this simulation");
         string[] allowed = [Activation.Scenario, Activation.DarklitScenario, Activation.RelativityScenario,
             Activation.CrystallizeScenario, Activation.DiamondScenario, Activation.FulgentScenario,
             Activation.LightRampantScenario, Activation.ParadiseScenario, Activation.ExaflaresScenario];
@@ -91,9 +106,13 @@ internal static class SimulationGateTests
 
         game.Status = "Frozen"; game.ActiveScenario = new object();
         game.World.Children.Add(new SimEnemy(20, 19504)); world.Actors.Add(simActor);
-        var frozen = new Module(simActor); manager.PendingModules.Add(frozen);
-        world.Modified.Fire(new OpFrameStart());
-        Check(frozen.Disposals == 1, "Frozen/failed simulation cannot retain an unsupported module");
+        foreach (var state in new[] { "RunningWithMistake", "Failed", "Frozen", "CompletedWithMistake", "CompletedFailed", "Succeeded" })
+        {
+            game.Status = state;
+            var pendingModule = new Module(simActor); manager.PendingModules.Add(pendingModule);
+            world.Modified.Fire(new OpFrameStart());
+            Check(pendingModule.Disposals == 1 && real.Disposals == 0, "Unsupported simulation in " + state);
+        }
 
         var reused = new Module(simActor); manager.LoadedModules.Add(reused); owned = reused;
         world.Modified.Fire(new OpFrameStart());
@@ -133,9 +152,10 @@ internal static class SimulationGateTests
     }
 
     internal sealed class Events { public double Elapsed = 0; }
+    private sealed class HelperPool { public List<SimEnemy> helpers = []; }
     private sealed class ExaflareScenario { public List<SimEnemy?> laneHelpers = []; }
     internal sealed class Game { public object? ActiveScenario; public string Status = "Offline"; public SimWorld World = new(); public Events Events = new(); public bool Paused = false; public double EventTimeScale = 1; }
-    internal sealed class SimWorld { public List<SimEnemy> Children = []; }
+    internal sealed class SimWorld { public List<object> Children = []; }
     internal sealed class SimEnemy(ulong id, uint oid) { public ulong EntityId = id; public uint BNpcBaseId = oid; }
     internal sealed class Actor(ulong id, uint oid) { public ulong InstanceID = id; public uint OID = oid; }
     internal sealed class World { public List<Actor> Actors = []; public Signal Modified = new(); }

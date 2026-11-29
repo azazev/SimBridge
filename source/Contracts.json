@@ -83,68 +83,6 @@
       },
       {
         "Dependency": "AnoMech",
-        "Type": "AnoMech.Core.Game.SessionStatus",
-        "Members": [
-          {
-            "Name": "Offline",
-            "Shapes": [
-              "F:AnoMech.Core.Game.SessionStatus:Public, Static, Literal, HasDefault:0"
-            ],
-            "Bodies": null
-          },
-          {
-            "Name": "InZone",
-            "Shapes": [
-              "F:AnoMech.Core.Game.SessionStatus:Public, Static, Literal, HasDefault:1"
-            ],
-            "Bodies": null
-          },
-          {
-            "Name": "Running",
-            "Shapes": [
-              "F:AnoMech.Core.Game.SessionStatus:Public, Static, Literal, HasDefault:2"
-            ],
-            "Bodies": null
-          },
-          {
-            "Name": "RunningWithMistake",
-            "Shapes": [
-              "F:AnoMech.Core.Game.SessionStatus:Public, Static, Literal, HasDefault:3"
-            ],
-            "Bodies": null
-          },
-          {
-            "Name": "Failed",
-            "Shapes": [
-              "F:AnoMech.Core.Game.SessionStatus:Public, Static, Literal, HasDefault:4"
-            ],
-            "Bodies": null
-          },
-          {
-            "Name": "Frozen",
-            "Shapes": [
-              "F:AnoMech.Core.Game.SessionStatus:Public, Static, Literal, HasDefault:5"
-            ],
-            "Bodies": null
-          },
-          {
-            "Name": "CompletedWithMistake",
-            "Shapes": [
-              "F:AnoMech.Core.Game.SessionStatus:Public, Static, Literal, HasDefault:6"
-            ],
-            "Bodies": null
-          },
-          {
-            "Name": "Succeeded",
-            "Shapes": [
-              "F:AnoMech.Core.Game.SessionStatus:Public, Static, Literal, HasDefault:7"
-            ],
-            "Bodies": null
-          }
-        ]
-      },
-      {
-        "Dependency": "AnoMech",
         "Type": "AnoMech.Core.SimObjects.SimWorld",
         "Members": [
           {
@@ -2047,7 +1985,7 @@
             "Name": ".ctor",
             "Shapes": [
               "M:Private, Static, HideBySig, SpecialName, RTSpecialName:0:void()",
-              "M:Public, HideBySig, SpecialName, RTSpecialName:0:void(System.Numerics.Vector4\u0026)",
+              "M:Public, HideBySig, SpecialName, RTSpecialName:0:void(System.Numerics.Vector4&)",
               "M:Public, HideBySig, SpecialName, RTSpecialName:0:void(System.Single)"
             ],
             "Bodies": null
@@ -2944,15 +2882,7 @@
       {
         "Dependency": "AnoMech",
         "Type": "AnoMech.Scenarios.Ucob.P5Exaflares.UcobP5ExaflaresScenario",
-        "Members": [
-          {
-            "Name": "laneHelpers",
-            "Shapes": [
-              "F:System.Collections.Generic.List\u00601\u003CAnoMech.Core.SimObjects.SimEnemy\u003E:Private, InitOnly:"
-            ],
-            "Bodies": null
-          }
-        ]
+        "Members": []
       },
       {
         "Dependency": "AnoMech",
@@ -2962,13 +2892,6 @@
             "Name": "BahamutPrime",
             "Shapes": [
               "F:System.UInt32:Public, Static, Literal, HasDefault:8168"
-            ],
-            "Bodies": null
-          },
-          {
-            "Name": "Helper",
-            "Shapes": [
-              "F:System.UInt32:Public, Static, Literal, HasDefault:6358"
             ],
             "Bodies": null
           }
@@ -3212,5 +3135,6 @@
         ]
       }
     ]
-  }
+  },
+  "CheckAnoLayouts": true
 }

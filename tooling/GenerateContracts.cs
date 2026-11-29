@@ -54,7 +54,8 @@ var game = PathType(discovery, A("AnoMech.Plugin"), "Game");
 PathType(discovery, B("BossMod.Plugin"), "_bossmod"); PathType(discovery, B("BossMod.Plugin"), "_ws");
 Add(gate, game, "ActiveScenario Status World");
 Add(gate, game, "get_ActiveScenario get_Status", true);
-EnumShape(gate, PathType(gate, game, "Status"));
+// The two reviewed session-state layouts are validated by Compatibility.
+PathType(gate, game, "Status");
 PathType(gate, game, "World.Children");
 Add(gate, A("AnoMech.Core.SimObjects.SimEnemy"), "EntityId BNpcBaseId");
 Add(gate, A("AnoMech.Core.SimObjects.SimEnemy"), "get_EntityId get_BNpcBaseId", true);
@@ -94,8 +95,8 @@ foreach (var scenario in Compatibility.Scenarios)
     {
         const string ucob = Activation.UcobNamespace;
         const string anoUcob = "AnoMech.Scenarios.Ucob.";
-        Add(scenario, A(scenario), "laneHelpers");
-        Add(scenario, A(anoUcob + "UcobConstants+BNpcBaseId"), "BahamutPrime Helper");
+        Add(scenario, A(scenario)); // Helper ownership changed between AnoMech layouts.
+        Add(scenario, A(anoUcob + "UcobConstants+BNpcBaseId"), "BahamutPrime");
         Add(scenario, A(anoUcob + "UcobConstants+ActionId"), "Exaflare ExaflareFirst ExaflareRest");
         Add(scenario, A(anoUcob + "P5Exaflares.UcobP5ExaflaresState"), "BossCastAt PairCount");
         Add(scenario, B(ucob + "UCOB"), ".ctor _bahamutPrime");
@@ -179,6 +180,6 @@ Add(dark, B("P4AkhRhai")); Add(dark, B("P4DarklitDragonsong"), "_tethers Stacks 
 Add(dark, B("P4DarklitDragonsongBrightHunger"), "Towers"); Add(dark, B("P4SomberDance"), "NumCasts ForbiddenPlayers");
 Add(dark, B("BossMod.Components.GenericTowers+Tower"), "Position ForbiddenSoakers"); Add(dark, B("BossMod.BitMask"), "Raw"); Add(dark, B("BossMod.WPos"), "Z");
 Add(Activation.ParadiseScenario, B("FRUStates"), "P5PolarizingStrikes", true);
-var profile = new ContractProfile(groups.ToDictionary(g => g.Key, g => g.Value.Select(t => new TypeContract(t.Key.Item1, t.Key.Item2, t.Value.Values.ToArray())).ToArray()));
+var profile = new ContractProfile(groups.ToDictionary(g => g.Key, g => g.Value.Select(t => new TypeContract(t.Key.Item1, t.Key.Item2, t.Value.Values.ToArray())).ToArray()), CheckAnoLayouts: true);
 File.WriteAllText(args[1], JsonSerializer.Serialize(profile, new JsonSerializerOptions { WriteIndented = true }));
 Console.WriteLine($"Reviewed baseline: BossMod {boss.GetName().Version}, AnoMech {ano.GetName().Version}; {groups.Count} groups, {groups.Values.Sum(g => g.Values.Sum(m => m.Count))} member contracts.");

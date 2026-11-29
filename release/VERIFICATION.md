@@ -1,6 +1,10 @@
-# SimBridge v0.8.0-beta.1 — build verification
+# SimBridge build verification
 
-## Public release downloads
+## v0.9.1
+
+The private gameplay candidate and release use the same DLL (SHA-256 33f8b1101e52d76c37ab0ad9a2b94ca56672a04479054ebb6daf2f4b0255c68a). The public manifest and installer template include release-facing changelog text. Ten offline groups passed with each tested AnoMech version. See COMPATIBILITY.md for live coverage. The owner confirmed quiet login.
+
+## v0.8.0-beta.1 public release downloads
 
 On November 25, 2026, unauthenticated HTTPS GETs followed the public GitHub release redirects and returned HTTP 200 for all three assets. SHA-256 values computed from the downloaded bytes matched the approved values.
 
