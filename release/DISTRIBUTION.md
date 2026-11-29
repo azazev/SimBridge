@@ -1,15 +1,15 @@
 # Public distribution
 
-[SimBridge v0.8.0-beta.1](https://github.com/azazev/SimBridge/releases/tag/v0.8.0-beta.1) was published on November 25, 2026. Dalamud uses a single opt-in custom repository entry with assembly version `0.8.0.0`, internal identity `AnoBossBridge`, and API 15.
+SimBridge v0.9.1 was published as a GitHub pre-release on November 29, 2026. Dalamud displays assembly version 0.9.1.0 through the project's custom repository.
 
 | Resource | Public location |
 | --- | --- |
 | Installer feed | https://raw.githubusercontent.com/azazev/SimBridge/main/repo.json |
-| Install and update package | https://github.com/azazev/SimBridge/releases/download/v0.8.0-beta.1/latest.zip |
-| Source archive and checksums | [Release assets](https://github.com/azazev/SimBridge/releases/tag/v0.8.0-beta.1) |
+| Install and update package | https://github.com/azazev/SimBridge/releases/download/v0.9.1/latest.zip |
+| Source archive and checksums | https://github.com/azazev/SimBridge/releases/tag/v0.9.1 |
 
-The feed uses the GitHub publication time (2026-11-25T07:03:25Z, Unix 1795590205) for `LastUpdate`. See [installation instructions](../INSTALLATION.md), [anonymous download verification](VERIFICATION.md#public-release-downloads), and the [source availability policy](SOURCE.md).
+The feed uses the release publication time, 2026-11-29T03:56:09Z, for LastUpdate. The installer manifest, assembly and feed use version 0.9.1.0 and internal identity AnoBossBridge. See [installation instructions](../INSTALLATION.md), [download verification](VERIFICATION.md#v091), and [source access](SOURCE.md).
 
-The loopback repository was used for private testing. Keep it out of public release assets and the root feed. Preserve the published beta packages and tag. Future runtime releases need a coherent assembly, manifest and feed version. Same-version reinstall was tested privately. Testing an actual update and rollback requires a second compatible version.
+Private installer testing previously covered the 0.8.0 to 0.9.0 update and rollback by reinstall. The 0.9.1 candidate passed private gameplay and login testing. A public installer update to 0.9.1 still needs an in-game smoke test.
 
-The [private packaging procedure at the release tag](https://github.com/azazev/SimBridge/blob/v0.8.0-beta.1/release/DISTRIBUTION.md) records how the original packages were prepared.
+Historical packages and source remain available through the v0.8.0-beta.1 and v0.9.0 releases.
