@@ -2,6 +2,14 @@
 
 ## v0.9.1
 
+On November 29, 2026, anonymous downloads of all three published v0.9.1 assets matched the approved SHA-256 values. The release tag resolves to 74f6b72eb4d49fb8f23c7ea78298d50b29d95b16 with source tree 251e9ecf207cdcf22eb8ee8e09e2b32b4c65b90b. Publication time is 2026-11-29T03:56:09Z.
+
+| Asset | SHA-256 |
+| --- | --- |
+| latest.zip | d2338d00b8cb1b6ca59e772f48a34b20ec504547542bb0127a8be2f835496eec |
+| SimBridge-v0.9.1-source.zip | 49ed511bdd06543e641783e4a231807804ae1a5332cbfe695c422379af1869f3 |
+| SHA256SUMS.txt | 9305aa232e27583e55983891b245d9ccbb42aca610c6ea7bb0475b09a5f43fba |
+
 The private gameplay candidate and release use the same DLL (SHA-256 33f8b1101e52d76c37ab0ad9a2b94ca56672a04479054ebb6daf2f4b0255c68a). The public manifest and installer template include release-facing changelog text. Ten offline groups passed with each tested AnoMech version. See COMPATIBILITY.md for live coverage. The owner confirmed quiet login.
 
 ## v0.8.0-beta.1 public release downloads
@@ -43,7 +51,7 @@ The runtime DLL is byte-identical to the previously live-tested v0.8.0 baseline.
 
 Release ZIP layout, license/corresponding-source inclusion, repository feed, installation/update/rollback and final publication approval are separate gates.
 
-## Private distribution and installation validation — 2026-11-24
+## Private distribution and installation validation â€” 2026-11-24
 
 Tested distribution checkout: `555da8fd7d21a83441af5217daf2e147859f000d`. The owner rebuilt it on the same Windows/dependency environment: no compiler warnings, all 10 offline test groups passed, all 11 installed compatibility groups passed (53 ms). The packaging script verified all three original payload hashes, manifest identity and both ZIP entry lists.
 
@@ -76,7 +84,7 @@ The owner explicitly accepted the isolated, unreproduced mismatch as an experime
 Private distribution validation is complete in the tested environment. Public delivery and licensing gates remain open.
 
 
-## Icon-aware private packaging — 2026-11-24
+## Icon-aware private packaging â€” 2026-11-24
 
 Checkout: `6cdb54b0ecf61c064b0d43c4fe04b4a306393605`. Owner output reports all three unchanged payload hashes, manifest identity, archive entry lists and icon integrity passed. The subsequent uploaded-asset review reported five matching checksums, 50 source entries and seven installer entries, with the source tree matching that checkout.
 

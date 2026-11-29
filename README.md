@@ -4,9 +4,9 @@
 
 Developed by **azazev**.
 
-[v0.9.0](https://github.com/azazev/SimBridge/releases/tag/v0.9.0) is available through the SimBridge custom Dalamud repository.
+[v0.9.1](https://github.com/azazev/SimBridge/releases/tag/v0.9.1) is available through the SimBridge custom Dalamud repository.
 
-The v0.9.0 release adds Ultimate Predation and Ultimate Suppression (UWU), and P5 Exaflares (UCoB), alongside the eight FRU simulations below. These three additions were tested with BossMod Reborn 7.5.8.11 and AnoMech 0.5.1.0.
+The v0.9.1 patch restores support for AnoMech 0.5.2.0. Login is quiet. Entering an inn while SimBridge is ready displays one notice. The eleven supported simulations are listed below.
 
 ## What it does
 
