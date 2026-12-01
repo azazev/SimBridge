@@ -103,9 +103,15 @@ internal static class InstalledCompatibilityTests
         foreach (uint offset in new uint[] { 0x10, 0x20, 0x30 }) Activation.FindState(entry, setup.State + offset);
         Activation.Write(phase, "InitialState", entry);
         Activation.StartExaflares(machine, DateTime.UnixEpoch);
-        if (!ReferenceEquals(Probe.Read(machine, "ActiveState"), entry) || components.Count != 1
-            || components[0]!.GetType().Name != "P5Exaflare" || !Equals(Probe.Read(machine, "TimeSinceActivation"), 0f))
-            throw new Exception("UCoB did not enter the native P5 Exaflare component directly.");
+        // BossMod 7.5.8.12+ also activates P5Preposition on entering P5; it only adds AI movement hints (no arena drawing),
+        // so it is the single accepted extra. Any other component means an earlier phase leaked into this direct entry.
+        var activeNames = components.Cast<object>().Select(c => c.GetType().Name).ToArray();
+        if (!ReferenceEquals(Probe.Read(machine, "ActiveState"), entry) || activeNames.Length is < 1 or > 2
+            || activeNames[0] != "P5Exaflare" || activeNames.Skip(1).Any(n => n != "P5Preposition")
+            || !Equals(Probe.Read(machine, "TimeSinceActivation"), 0f))
+            throw new Exception("UCoB did not enter the native P5 Exaflare component directly. Active components: ["
+                + string.Join(", ", activeNames) + "], TimeSinceActivation: " + Probe.Read(machine, "TimeSinceActivation")
+                + ", entered expected state: " + ReferenceEquals(Probe.Read(machine, "ActiveState"), entry));
 
         var component = components[0]!;
         var onCast = component.GetType().GetMethod("OnCastStarted")!;

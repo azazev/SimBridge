@@ -1,6 +1,6 @@
 # Installation and updates
 
-[SimBridge v0.9.1](https://github.com/azazev/SimBridge/releases/tag/v0.9.1) is available through the project's custom Dalamud repository. Dalamud displays the assembly version as **0.9.1.0**.
+[SimBridge v0.9.2](https://github.com/azazev/SimBridge/releases/tag/v0.9.2) is available through the project's custom Dalamud repository. Dalamud displays the assembly version as **0.9.2.0**.
 
 ## Requirements
 
@@ -9,7 +9,7 @@ Install and enable the current compatible versions of:
 2. [AnoMech](https://github.com/anomek/AnoMech)
 3. [BossMod Reborn](https://github.com/FFXIV-CombatReborn/BossmodReborn)
 
-The v0.9.1 development baseline was tested live with BossMod Reborn **7.5.8.11**, AnoMech **0.5.2.0**, and Dalamud API **15**. Exact compatibility can change after updates; consult [COMPATIBILITY.md](COMPATIBILITY.md).
+The v0.9.2 development baseline was tested live with BossMod Reborn **7.5.8.13**, AnoMech **0.5.2.0**, and Dalamud API **15**. Exact compatibility can change after updates; consult [COMPATIBILITY.md](COMPATIBILITY.md).
 
 ## Install the public beta
 
