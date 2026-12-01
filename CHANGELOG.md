@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+Documentation only. BossMod Reborn 7.5.8.14 is supported by 0.9.2 as released: all ten offline test groups and all 14 installed compatibility groups passed with AnoMech 0.5.2.0, and no compatibility checks or code changed. Live check on 7.5.8.14 still pending.
+
 ## 0.9.2
 
 Compatibility update for BossMod Reborn 7.5.8.13, with AnoMech 0.5.2.0. BossMod Reborn 7.5.8.12 changed the module-loading method and the native UWU and UCoB modules that SimBridge checks, which made SimBridge refuse every simulation. The reviewed checks now match 7.5.8.13. BossMod Reborn 7.5.8.11 and older are no longer accepted by this release. No new simulations or features.

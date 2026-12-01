@@ -4,6 +4,8 @@
 
 With BossMod Reborn 7.5.8.13 and AnoMech 0.5.2.0 on Dalamud API 15, the ten offline groups and all 14 installed compatibility groups passed. A brief owner live check connected Diamond Dust, UCoB P5 Exaflares, Ultimate Predation and Ultimate Suppression to their native BossMod modules with no compatibility errors and native guidance shown, and unsupported Tele-trouncing stayed blocked. That was not a full role or strategy sweep; the limitations below still apply. Two native changes are worth knowing: BossMod now activates an AI-hints-only P5Preposition component when UCoB enters P5, and its Ultimate Predation prediction waits for animation events from Garuda, Ifrit, Titan and Ultima Weapon. BossMod Reborn 7.5.8.11 and older are not supported by this release.
 
+BossMod Reborn 7.5.8.14 is also supported by v0.9.2 without changes. With AnoMech 0.5.2.0 on Dalamud API 15, the ten offline groups and all 14 installed compatibility groups passed against 7.5.8.14 (December 1, 2026); no signatures or guarded method bodies changed, so the reviewed fingerprints were left as they are. This is an offline check only; no live check on 7.5.8.14 has been recorded yet.
+
 ## v0.9.1
 
 With BossMod Reborn 7.5.8.11 on Dalamud API 15, all 14 compatibility groups passed offline on AnoMech 0.5.1.0 and 0.5.2.0. On 0.5.2.0, live checks covered Diamond Dust (M2), the opening of Ultimate Suppression through a failed attempt, a complete P5 Exaflares run, unsupported Tele-trouncing across restart, and Crystallize Time (M2, Red Aero east) through rewind and completion. Other role and strategy combinations retain the limitations documented below.
