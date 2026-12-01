@@ -1,8 +1,14 @@
 # SimBridge build verification
 
-## v0.9.2 (prepared, not yet published)
+## v0.9.2
 
-The v0.9.2 plugin files below were built on the maintainer's Windows machine against BossMod Reborn 7.5.8.13 (commit d73435e03e75e3d81432d3f9155d741b175af537) and passed the offline test groups, the installed-assembly compatibility check and live testing. `release/Prepare-Distribution.ps1` pins these hashes and refuses to package anything else. Release asset hashes are recorded here only after publication.
+On December 1, 2026, anonymous downloads of all three published v0.9.2 assets matched the approved SHA-256 values, and the plugin files inside latest.zip matched the pinned plugin hashes below. The release tag resolves to 680e3eba8a35b19abc950b76794fda50021fa805 with source tree 9f3c26f445347ec574492958b556ca8404f765ea. Publication time is 2026-12-01T04:44:29Z. The build targets BossMod Reborn 7.5.8.13 (commit d73435e03e75e3d81432d3f9155d741b175af537).
+
+| Asset | SHA-256 |
+| --- | --- |
+| latest.zip | cdd5d4c9cc41e068f30c3ec6f0aa38561a5607ab60f3843e5b4b67c2d57b2f04 |
+| SimBridge-v0.9.2-source.zip | f87307cec48043305f73761d5a9171a41ae369d0747cc8f7f097dc471059383b |
+| SHA256SUMS.txt | 052f64b2c517684a5fdf62be0f27ae946aecbdff3b3a43680af51b4d18307da1 |
 
 | Plugin file | SHA-256 |
 | --- | --- |
