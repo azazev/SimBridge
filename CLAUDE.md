@@ -57,7 +57,7 @@ Command: `/simbridge` (`status`, `enable`, `disable`, `start`, `stop`). The stat
 
 - Work on a branch, never directly on `main`. Open a PR and describe what changed, how it was verified, and what is still waiting for approval.
 - End commit messages and PR descriptions with the attribution lines your environment requires.
-- Respect CRLF in `source/Contracts.json` and keep its System.Text.Json style escapes (```, `<`).
+- Respect CRLF in `source/Contracts.json` and keep its System.Text.Json style Unicode escapes for backtick and less-than (written as a backslash, the letter u and the digits 0060 or 003C) instead of replacing them with the plain characters.
 
 ## Known open items
 
