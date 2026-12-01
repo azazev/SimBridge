@@ -3,7 +3,7 @@
     "Author": "azazev",
     "Name": "SimBridge",
     "InternalName": "AnoBossBridge",
-    "AssemblyVersion": "0.9.1.0",
+    "AssemblyVersion": "0.9.2.0",
     "Description": "An experimental Dalamud compatibility plugin connecting AnoMech simulations with BossMod Reborn encounter modules. Requires both plugins.",
     "Punchline": "Experimental AnoMech encounter activation for BossmodReborn.",
     "ApplicableVersion": "any",
@@ -18,10 +18,10 @@
     "RepoUrl": "https://github.com/azazev/SimBridge",
     "IsHide": false,
     "IsTestingExclusive": false,
-    "DownloadLinkInstall": "https://github.com/azazev/SimBridge/releases/download/v0.9.1/latest.zip",
-    "DownloadLinkUpdate": "https://github.com/azazev/SimBridge/releases/download/v0.9.1/latest.zip",
-    "LastUpdate": 1795924569,
-    "Changelog": "Restores supported simulations on AnoMech 0.5.2.0, including UCoB P5 Exaflares. Login is quiet. Entering an inn while SimBridge is ready shows one readiness message.",
+    "DownloadLinkInstall": "https://github.com/azazev/SimBridge/releases/download/v0.9.2/latest.zip",
+    "DownloadLinkUpdate": "https://github.com/azazev/SimBridge/releases/download/v0.9.2/latest.zip",
+    "LastUpdate": 1796100269,
+    "Changelog": "Compatibility update for BossMod Reborn 7.5.8.13 with AnoMech 0.5.2.0. BossMod Reborn 7.5.8.11 and older are no longer accepted.",
     "IconUrl": "https://raw.githubusercontent.com/azazev/SimBridge/main/assets/icon.png"
   }
 ]
