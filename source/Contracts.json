@@ -595,7 +595,7 @@
               "M:Private, HideBySig:0:System.Void(BossMod.BossModule,System.Boolean)"
             ],
             "Bodies": [
-              "9D59B5B859DCA897D5BE279EFBCCC57559DBD8BFCB7722E994ECFB7136CC7636"
+              "C6A3D8D58913DEEAD2735413F09DF3F229F3D338CE559379DEE26A0ABE96D2FB"
             ]
           }
         ]
@@ -2638,7 +2638,7 @@
               "M:Private, HideBySig:0:System.Void(System.UInt32,System.Single)"
             ],
             "Bodies": [
-              "ADF222AC8347365A48FFDF716C7F5B400E07C362742C1C895A420BD05767AE98"
+              "5E69926DB6C29ED35C8CAC8835147C54C7A50FEC30D3C3736660C8361B750504"
             ]
           }
         ]
@@ -2865,7 +2865,7 @@
               "M:Private, HideBySig:0:System.Void(System.UInt32)"
             ],
             "Bodies": [
-              "1EF90A3353D042F7CCFE22FE4786EB068159DF01D35CE2402251A5A5C07F723B"
+              "C7FFACB32119B128BA46E05AEA5C35D3B1B9484663515EE29429F8E659188C11"
             ]
           },
           {
@@ -2874,7 +2874,7 @@
               "M:Private, HideBySig:0:System.Void(System.UInt32,System.Single)"
             ],
             "Bodies": [
-              "55BCCC47EF52311B538F15BEDA38049025964C2362E8E334DAA49264CC6B5E23"
+              "53DAEAF62051FDE669405A872EF03F1792B9D53E8E452212F3023B8699280E90"
             ]
           }
         ]
