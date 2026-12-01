@@ -2,7 +2,7 @@
 
 ## v0.9.2
 
-On December 1, 2026, anonymous downloads of all three published v0.9.2 assets matched the approved SHA-256 values, and the plugin files inside latest.zip matched the pinned plugin hashes below. The release tag resolves to 680e3eba8a35b19abc950b76794fda50021fa805 with source tree 9f3c26f445347ec574492958b556ca8404f765ea. Publication time is 2026-12-01T04:44:29Z. The build targets BossMod Reborn 7.5.8.13 (commit d73435e03e75e3d81432d3f9155d741b175af537).
+On December 1, 2026, anonymous downloads of all three published v0.9.2 assets matched the approved SHA-256 values, and the plugin files inside latest.zip matched the pinned plugin hashes below. The release tag resolves to 1daaca95030f55121201a31cdc17eedee91ebb74 with source tree 9f3c26f445347ec574492958b556ca8404f765ea. Publication time is 2026-12-01T04:44:29Z. The build targets BossMod Reborn 7.5.8.13 (commit d73435e03e75e3d81432d3f9155d741b175af537).
 
 | Asset | SHA-256 |
 | --- | --- |
