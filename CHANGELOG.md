@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-Documentation only. BossMod Reborn 7.5.8.14 is supported by 0.9.2 as released: all ten offline test groups and all 14 installed compatibility groups passed with AnoMech 0.5.2.0, and no compatibility checks or code changed. Live check on 7.5.8.14 still pending.
+Documentation only. BossMod Reborn 7.5.8.14 is supported by 0.9.2 as released: all ten offline test groups and all 14 installed compatibility groups passed with AnoMech 0.5.2.0, and no compatibility checks or code changed. A live check on Dalamud 15.0.4.2 also passed: two Crystallize Time runs (M2 with Blue Ice, then M2 with Red Ice) connected to BossMod's native FRU module, applied the simulation's debuffs, completed successfully and cleaned up with no compatibility issues.
 
 ## 0.9.2
 
