@@ -48,3 +48,5 @@ source/tests/UiTests.cs
 tooling/GenerateContracts.cs
 tooling/GlobalUsings.cs
 tooling/compile.ps1
+tooling/PrintFingerprints.cs
+tooling/Print-Fingerprints.ps1

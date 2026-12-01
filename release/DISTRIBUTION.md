@@ -1,5 +1,7 @@
 # Public distribution
 
+> **v0.9.2 is prepared but not yet published.** The sections below describe the currently published v0.9.1 until the v0.9.2 release and feed update are approved. See [verification](VERIFICATION.md#v092-prepared-not-yet-published).
+
 SimBridge v0.9.1 was published as a GitHub pre-release on November 29, 2026. Dalamud displays assembly version 0.9.1.0 through the project's custom repository.
 
 | Resource | Public location |

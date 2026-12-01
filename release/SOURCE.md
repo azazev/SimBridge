@@ -1,12 +1,13 @@
-# Source access for SimBridge v0.9.1
+# Source access for SimBridge v0.9.2
 
-The release provides SimBridge-v0.9.1-source.zip alongside latest.zip and SHA256SUMS.txt. BUILDING.md describes the Windows build. SimBridge's contributions use AGPL-3.0-or-later. Upstream notices accompany the plugin.
+The release provides SimBridge-v0.9.2-source.zip alongside latest.zip and SHA256SUMS.txt. BUILDING.md describes the Windows build. SimBridge's contributions use AGPL-3.0-or-later. Upstream notices accompany the plugin.
 
-https://github.com/azazev/SimBridge/releases/tag/v0.9.1
+https://github.com/azazev/SimBridge/releases/tag/v0.9.2
 
 ## Release references
 
-- BossMod Reborn 7.5.8.11: https://github.com/FFXIV-CombatReborn/BossmodReborn/tree/a4fd07db9e47ebce2f8abfeb88c072a710ea6e37
+- BossMod Reborn 7.5.8.13: https://github.com/FFXIV-CombatReborn/BossmodReborn/tree/d73435e03e75e3d81432d3f9155d741b175af537
+- BossMod Reborn 7.5.8.11 (previous baseline): https://github.com/FFXIV-CombatReborn/BossmodReborn/tree/a4fd07db9e47ebce2f8abfeb88c072a710ea6e37
 - AnoMech 0.5.2.0: https://github.com/anomek/AnoMech/tree/5c6023d300553ade9cbdc153f42a565ddfb0e29f
 - AnoMech 0.5.1.0: https://github.com/anomek/AnoMech/tree/729b76e4141e5fe6d19eb4f835a5ca5b06ebf07b
 - Lumina.Excel 7.5.1 is supplied by Dalamud. Its pinned submodule is https://github.com/NotAdam/Lumina.Excel/tree/a39a756938ba32e5125bad87d1b4abe359d802b1. Use the recursive checkout below to obtain its schemas. The reference DLL used for this build has SHA-256 e4d042ff21834f3b89e97a56a504dda3935683af58d7bd303a6bc866d9bb9287.
