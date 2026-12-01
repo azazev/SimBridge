@@ -2499,6 +2499,7 @@
             "Name": ".ctor",
             "Shapes": [
               "M:Private, HideBySig, SpecialName, RTSpecialName:0:void(BossMod.WorldState,BossMod.Actor,System.ValueTuple\u00602\u003CBossMod.WPos,BossMod.ArenaBoundsCustom\u003E)",
+              "M:Private, Static, HideBySig, SpecialName, RTSpecialName:0:void()",
               "M:Public, HideBySig, SpecialName, RTSpecialName:0:void(BossMod.WorldState,BossMod.Actor)"
             ],
             "Bodies": null
@@ -2657,6 +2658,7 @@
             "Name": ".ctor",
             "Shapes": [
               "M:Private, HideBySig, SpecialName, RTSpecialName:0:void(BossMod.WorldState,BossMod.Actor,System.ValueTuple\u00602\u003CBossMod.WPos,BossMod.ArenaBoundsCustom\u003E)",
+              "M:Private, Static, HideBySig, SpecialName, RTSpecialName:0:void()",
               "M:Public, HideBySig, SpecialName, RTSpecialName:0:void(BossMod.WorldState,BossMod.Actor)"
             ],
             "Bodies": null
@@ -2951,6 +2953,7 @@
           {
             "Name": ".ctor",
             "Shapes": [
+              "M:Private, Static, HideBySig, SpecialName, RTSpecialName:0:void()",
               "M:Public, HideBySig, SpecialName, RTSpecialName:0:void(BossMod.WorldState,BossMod.Actor)"
             ],
             "Bodies": null
