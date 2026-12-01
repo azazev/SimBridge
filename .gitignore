@@ -436,3 +436,6 @@ FodyWeavers.xsd
 
 # Private distribution output
 /release-output/
+
+# Claude Code personal project notes (kept local, not published)
+CLAUDE.local.md
