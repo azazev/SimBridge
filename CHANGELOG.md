@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.2
+
+Compatibility update for BossMod Reborn 7.5.8.13, with AnoMech 0.5.2.0. BossMod Reborn 7.5.8.12 changed the module-loading method and the native UWU and UCoB modules that SimBridge checks, which made SimBridge refuse every simulation. The reviewed checks now match 7.5.8.13. BossMod Reborn 7.5.8.11 and older are no longer accepted by this release. No new simulations or features.
+
 ## 0.9.1
 
 Restores supported simulations on AnoMech 0.5.2.0, including UCoB P5 Exaflares. Login is quiet. Entering an inn while SimBridge is ready shows one readiness message. Session checks also accept the previously tested AnoMech 0.5.1.0 layout.
