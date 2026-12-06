@@ -458,7 +458,7 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
             Write(mgr, "ActiveModule", module);
             Invoke(Read(mgr, "ModuleActivated")!, "Fire", module);
             var encounterName = isExaflares ? "UCoB" : uwuActors == null ? "FRU" : "UWU";
-            Report($"Connected: {encounterName} {setup.Label}. Bossmod rotation is temporarily disabled.");
+            Report($"Connected: {encounterName} {setup.Label}.");
         }
         catch { Release(); throw; }
     }
