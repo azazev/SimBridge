@@ -2,7 +2,7 @@
 
 ## v0.9.3 (prepared, not yet published)
 
-The v0.9.3 plugin files below were built on the maintainer's Windows machine against BossMod Reborn 7.5.8.15 (commit 30dea8fa2589a7c1a0fcc6ee1a3a640ac5d9959f), AnoMech 0.5.2.0 and the Dalamud 15.0.4.2 reference assemblies, and passed the ten offline test groups and all 16 installed compatibility groups. The same source, before the version bump, passed the owner's live checks recorded in COMPATIBILITY.md. `release/Prepare-Distribution.ps1` pins these hashes and refuses to package anything else. Release asset hashes are recorded here only after publication.
+The v0.9.3 plugin files below were built on the maintainer's Windows machine against BossMod Reborn 7.5.8.15 (commit 30dea8fa2589a7c1a0fcc6ee1a3a640ac5d9959f), AnoMech 0.5.2.0 and the Dalamud 15.0.4.2 reference assemblies, and passed the ten offline test groups and all 16 installed compatibility groups. The same source, before the version bump, passed the owner's live checks recorded in COMPATIBILITY.md. On December 7, 2026, the owner loaded this exact 0.9.3 DLL as a development plugin: `/simbridge status` reported version 0.9.3 with BossMod Reborn 7.5.8.15, AnoMech 0.5.2.0 and all 16 compatibility groups clean, and Titan Gaols connected and worked. `release/Prepare-Distribution.ps1` pins these hashes and refuses to package anything else. Release asset hashes are recorded here only after publication.
 
 | Plugin file | SHA-256 |
 | --- | --- |
