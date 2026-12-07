@@ -34,6 +34,21 @@ The owner supplied read-only FileVersionInfo and SHA-256 output for all four DLL
 - Verified [Lumina commit b92c0cb](https://github.com/NotAdam/Lumina/tree/b92c0cbdb65c9e53b0ec5faafa83b2cc32aa9a7c), dated 2026-08-25. Its LICENSE blob (5c93f45654687732c6b9b568186deb766f78a81c) contains WTFPL version 2. The pinned Dalamud Directory.Packages.props explicitly references Lumina 7.7.0.
 - These are owner-reported local reference fingerprints and verified embedded-revision mappings, not independent hashes of upstream release binaries, proof of a hermetic rebuild, or proof that every runtime dependency file matches an upstream artifact. None of these four DLLs is bundled by SimBridge. The source revision identification gate is satisfied; binary provenance verification where necessary and the scope of corresponding-source obligations are separate questions.
 
+## Local build-reference provenance — 2026-12-07 (v0.9.3)
+
+The v0.9.3 build references the Dalamud 15.0.4.2 stable install. Read-only FileVersionInfo and SHA-256 of the local reference DLLs:
+
+| File | Product version | SHA-256 |
+| --- | --- | --- |
+| Dalamud.dll | 15.0.4.2+2a7b31cb7bd09fc1c9ac87b5052043c1539b2f41 | 45a28993f4e7db5cfe1a2040806fcabe1b473f76f6920829ab260fa90395a041 |
+| Dalamud.Common.dll | 1.0.0+2a7b31cb7bd09fc1c9ac87b5052043c1539b2f41 | 5ed04240b170f489cca16031d8338c8c18aaaf9e0e66ee7f5ca34c47b19b1842 |
+| Dalamud.Bindings.ImGui.dll | 1.0.0+2a7b31cb7bd09fc1c9ac87b5052043c1539b2f41 | 0413675396091e951898e794fab2869e4c31aa814644ce8d19f7540fb587c739 |
+| Lumina.dll | 7.7.0+b92c0cbdb65c9e53b0ec5faafa83b2cc32aa9a7c | cb4f40b8cde6c166a4412a3b80ee53cbc8306302458656941cc7e3a96f0be200 |
+| Lumina.Excel.dll | 7.5.1 | 583845900a060c5fe2123efeb0d7b11c9286fbc284c850988d894f1c4353ef95 |
+
+- Verified [Dalamud commit 2a7b31c](https://github.com/goatcorp/Dalamud/tree/2a7b31cb7bd09fc1c9ac87b5052043c1539b2f41), dated 2026-12-01, commit message "build: 15.0.4.2". It is nine commits ahead of d0e9348 (15.0.4.1); the comparison changes Dalamud.csproj, three Dalamud source files and the lib/FFXIVClientStructs gitlink (80cb4a7b7e11a6702e2eb8839afd301a918c638e to 7a01d7b1af981801f11367ee0c7e939bb9d9dc1a, a reachable aers/FFXIVClientStructs commit with no nested gitlinks). The tree keeps ten submodules and the same LICENSE blob (0ad25db4bd1d86c452db3f9602ccdbe172438f52).
+- Lumina.dll reports the same embedded Lumina revision as the 2026-11-24 record, but the local file hash differs; Lumina.Excel.dll also differs from the hash recorded in the v0.9.2 SOURCE.md. These remain owner-local reference fingerprints with the same limits as the 2026-11-24 record.
+
 ## Targeted expression and corresponding-source review — 2026-11-24
 
 Reviewed the actual staging source at 6def6c6, including the module lifecycle adapter, role synchronization, native initialization and compiler/package inputs. A targeted lexical comparison of six SimBridge adapters against the corresponding AnoMech AI and BossMod encounter files at the pinned release revisions found a concrete matching Apocalypse group-swap sequence and a matching Ultimate Relativity laser-order switch. Both are also present at the previously consulted development revisions. The Apocalypse match includes the adjuster selection and swap expression, not merely a type name. Other comparisons did not yield similarly substantial exact sequences. This limited token-based check does not prove absence of nonliteral adaptation, independent authorship or exhaustive provenance.

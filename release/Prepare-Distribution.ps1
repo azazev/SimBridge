@@ -11,9 +11,9 @@ $plugin = (Resolve-Path -LiteralPath $PluginDirectory).ProviderPath
 $out = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputDirectory)
 if (Test-Path -LiteralPath $out) { throw 'Output directory already exists; use a new -OutputDirectory.' }
 $expected = [ordered]@{
-    'AnoBossBridge.dll' = 'bbd74ee03491243b8996c5d47c75ec40e2e3a77435c0f74afa77d3796ec54dc3'
-    'AnoBossBridge.deps.json' = 'eb76a1546aba4207d2a3f36a5464e1a355a5ef692fcef90b16ed06edff0bdb8d'
-    'AnoBossBridge.json' = '48bc6ca491b2932aedbdcaf20176dcf0451415db8ecfa470c430ba4709167945'
+    'AnoBossBridge.dll' = '21a15d047820a49db82594caa12e82f5a10d2bc38314ceb54533abe0fb0537bd'
+    'AnoBossBridge.deps.json' = 'f166ec090f1255f7136240ea5373d41e4956994a8b0c544c838701382967ade2'
+    'AnoBossBridge.json' = 'c1785b69bcca648cd129ee76c69900a951370870788fe044e68d3b96f95ae81f'
 }
 foreach ($name in $expected.Keys) {
     $path = Join-Path $plugin $name
@@ -86,7 +86,7 @@ try {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'SOURCE.md') -Destination (Join-Path $binaryStage 'SOURCE.md')
     foreach ($path in $sourceFiles) { Copy-RelativeFile $root $sourceStage $path }
     $binaryZip = Join-Path $result 'latest.zip'
-    $sourceZip = Join-Path $result 'SimBridge-v0.9.2-source.zip'
+    $sourceZip = Join-Path $result 'SimBridge-v0.9.3-source.zip'
     [IO.Compression.ZipFile]::CreateFromDirectory($binaryStage,$binaryZip,[IO.Compression.CompressionLevel]::Optimal,$false)
     [IO.Compression.ZipFile]::CreateFromDirectory($sourceStage,$sourceZip,[IO.Compression.CompressionLevel]::Optimal,$false)
     Verify-ZipEntries $binaryZip (@($expected.Keys) + $noticeFiles + @('SOURCE.md')) $true

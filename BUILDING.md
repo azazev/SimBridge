@@ -1,6 +1,6 @@
 # Building and validating SimBridge
 
-For v0.9.2, run ./Build-SimBridge-v0.8.0.ps1 -BossModVersions '7.5.8.13' in PowerShell. Tests default to installed AnoMech 0.5.2.0. To validate 0.5.1.0, set SIMBRIDGE_TEST_ANOMECH_VERSION and, for an extracted fixture, SIMBRIDGE_TEST_ANOMECH_DIRECTORY before running ValidateOnly. The script keeps its historical filename.
+For v0.9.3, run ./Build-SimBridge-v0.8.0.ps1 -BossModVersions '7.5.8.15' in PowerShell. Tests default to installed AnoMech 0.5.2.0. To validate 0.5.1.0, set SIMBRIDGE_TEST_ANOMECH_VERSION and, for an extracted fixture, SIMBRIDGE_TEST_ANOMECH_DIRECTORY before running ValidateOnly. The script keeps its historical filename.
 
 The pinned Windows build has been verified from clean GitHub checkout `0b011fb8bd1333154637ae0a422d2e80013bfb48` on November 24, 2026. All ten offline groups and eleven installed compatibility groups passed with BossMod Reborn 7.5.8.10 and AnoMech 0.5.1.0. The DLL and two metadata files matched the tested development package by SHA-256. See [release/VERIFICATION.md](release/VERIFICATION.md). This is one verified environment, not a claim of universal reproducibility.
 
