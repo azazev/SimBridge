@@ -1,16 +1,18 @@
-# Source access for SimBridge v0.9.2
+# Source access for SimBridge v0.9.3
 
-The release provides SimBridge-v0.9.2-source.zip alongside latest.zip and SHA256SUMS.txt. BUILDING.md describes the Windows build. SimBridge's contributions use AGPL-3.0-or-later. Upstream notices accompany the plugin.
+The release provides SimBridge-v0.9.3-source.zip alongside latest.zip and SHA256SUMS.txt. BUILDING.md describes the Windows build. SimBridge's contributions use AGPL-3.0-or-later. Upstream notices accompany the plugin.
 
-https://github.com/azazev/SimBridge/releases/tag/v0.9.2
+https://github.com/azazev/SimBridge/releases/tag/v0.9.3
 
 ## Release references
 
-- BossMod Reborn 7.5.8.13: https://github.com/FFXIV-CombatReborn/BossmodReborn/tree/d73435e03e75e3d81432d3f9155d741b175af537
-- BossMod Reborn 7.5.8.11 (previous baseline): https://github.com/FFXIV-CombatReborn/BossmodReborn/tree/a4fd07db9e47ebce2f8abfeb88c072a710ea6e37
+- BossMod Reborn 7.5.8.15: https://github.com/FFXIV-CombatReborn/BossmodReborn/tree/30dea8fa2589a7c1a0fcc6ee1a3a640ac5d9959f
+- BossMod Reborn 7.5.8.13 (previous baseline): https://github.com/FFXIV-CombatReborn/BossmodReborn/tree/d73435e03e75e3d81432d3f9155d741b175af537
+- BossMod Reborn 7.5.8.11 (earlier baseline): https://github.com/FFXIV-CombatReborn/BossmodReborn/tree/a4fd07db9e47ebce2f8abfeb88c072a710ea6e37
 - AnoMech 0.5.2.0: https://github.com/anomek/AnoMech/tree/5c6023d300553ade9cbdc153f42a565ddfb0e29f
 - AnoMech 0.5.1.0: https://github.com/anomek/AnoMech/tree/729b76e4141e5fe6d19eb4f835a5ca5b06ebf07b
-- Lumina.Excel 7.5.1 is supplied by Dalamud. Its pinned submodule is https://github.com/NotAdam/Lumina.Excel/tree/a39a756938ba32e5125bad87d1b4abe359d802b1. Use the recursive checkout below to obtain its schemas. The reference DLL used for this build has SHA-256 e4d042ff21834f3b89e97a56a504dda3935683af58d7bd303a6bc866d9bb9287.
+- Dalamud 15.0.4.2 (API 15), including Common and Bindings.ImGui, is the reference used for this build: https://github.com/goatcorp/Dalamud/tree/2a7b31cb7bd09fc1c9ac87b5052043c1539b2f41. It is nine commits after the 15.0.4.1 tree listed below: four Dalamud source/project files changed and the lib/FFXIVClientStructs gitlink moved to https://github.com/aers/FFXIVClientStructs/tree/7a01d7b1af981801f11367ee0c7e939bb9d9dc1a. The tree still has ten submodules and the same LICENSE blob. For a recursive checkout, use this commit in place of the 15.0.4.1 commit in the commands below.
+- Lumina.Excel 7.5.1 is supplied by Dalamud. Its pinned submodule is https://github.com/NotAdam/Lumina.Excel/tree/a39a756938ba32e5125bad87d1b4abe359d802b1. Use the recursive checkout below to obtain its schemas. The reference DLL used for this build has SHA-256 583845900a060c5fe2123efeb0d7b11c9286fbc284c850988d894f1c4353ef95.
 
 ## Upstream release source references
 

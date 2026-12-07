@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory=$true)][string]$DotnetRoot,
-    [string]$BossModVersion = '7.5.8.13'
+    [string]$BossModVersion = '7.5.8.15'
 )
 # Maintainer-only and read-only: compiles tooling/PrintFingerprints.cs with the same pinned Roslyn compiler as
 # compile.ps1, runs it against the installed BossMod Reborn build, and writes the result next to this script.

@@ -16,20 +16,30 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
     internal const string FulgentScenario = "AnoMech.Scenarios.Fru.P5FulgentBlade.FruP5FulgentBladeScenario";
     internal const string LightRampantScenario = "AnoMech.Scenarios.Fru.P2LightRampant.FruP2LightRampantScenario";
     internal const string ParadiseScenario = "AnoMech.Scenarios.Fru.P5ParadiseRegained.FruP5ParadiseRegainedScenario";
-    internal const int PredationPhase = 3, SuppressionPhase = 4;
+    internal const int GaolsPhase = 2, PredationPhase = 3, AnnihilationPhase = 3, SuppressionPhase = 4;
     internal const string ExaflaresScenario = "AnoMech.Scenarios.Ucob.P5Exaflares.UcobP5ExaflaresScenario";
     internal const string UcobNamespace = "BossMod.Stormblood.Ultimate.UCOB.";
     internal const int ExaflaresPhase = 5;
     internal const uint BahamutOid = 0x1FE8;
     internal const string SuppressionScenario = "AnoMech.Scenarios.Uwu.UltimateSuppression.UltimateSuppressionScenario";
     internal const string PredationScenario = "AnoMech.Scenarios.Uwu.UltimatePredation.UltimatePredationScenario";
+    internal const string AnnihilationScenario = "AnoMech.Scenarios.Uwu.UltimateAnnihilation.UltimateAnnihilationScenario";
+    internal const string GaolsScenario = "AnoMech.Scenarios.Uwu.P3TitanGaols.UwuP3TitanGaolsScenario";
+    internal const uint GarudaOid = 0x2212, TitanOid = 0x2217;
+    internal const string UwuNamespace = "BossMod.Stormblood.Ultimate.UWU.";
     internal static bool IsSupported(string? scenario) => scenario is Scenario or DarklitScenario or RelativityScenario
-        or CrystallizeScenario or DiamondScenario or FulgentScenario or LightRampantScenario or ParadiseScenario or PredationScenario or SuppressionScenario or ExaflaresScenario;
+        or CrystallizeScenario or DiamondScenario or FulgentScenario or LightRampantScenario or ParadiseScenario or PredationScenario or SuppressionScenario or ExaflaresScenario
+        or AnnihilationScenario or GaolsScenario;
     internal static (uint State, float Delay, string Label) Entry(string scenario) => scenario switch
     {
         ExaflaresScenario => (0x05030000u, 3f, "P5 Exaflares"),
         SuppressionScenario => (0x04000000u, 2.5f, "Ultimate Suppression"),
         PredationScenario => (0x03020000u, 2.5f, "Ultimate Predation"),
+        AnnihilationScenario => (0x03040000u, 2.5f, "Ultimate Annihilation"),
+        // AnoMech opens with Titan's side Geocrush before Upheaval. Native cast-start states advance on any cast,
+        // so enter at that Geocrush cast to keep the native sequence aligned. The earlier "Disappear" state would
+        // also predict boulder burials that this simulation never spawns.
+        GaolsScenario => (0x02021001u, 5.5f, "Titan Gaols"),
         Scenario => (0x02030000u, 2.1f, "P3 Apocalypse"),
         DarklitScenario => (0x02100020u, 6.6f, "P4 Darklit Dragonsong"),
         RelativityScenario => (0x02010000u, 1f, "P3 Ultimate Relativity"),
@@ -249,7 +259,7 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
         }
         var scenarioName = scenario!.GetType().FullName!;
         var world = Read(boss, "_ws") ?? throw new InvalidOperationException("Bossmod world unavailable");
-        var isUwu = scenarioName is PredationScenario or SuppressionScenario;
+        var isUwu = scenarioName is PredationScenario or SuppressionScenario or AnnihilationScenario or GaolsScenario;
         object? FindActor(uint oid)
         {
             var matches = Items(Read(Read(game, "World"), "Children")).Where(a =>
@@ -272,11 +282,22 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
             Attach(boss, world, bahamut, null, elapsed, scenarioName);
             return;
         }
+        if (scenarioName == GaolsScenario)
+        {
+            // AnoMech's Titan Gaols spawns Titan only; Garuda, Ifrit and Ultima must stay absent.
+            var titan = FindActor(TitanOid);
+            if (titan == null) return;
+            if (FindActor(GarudaOid) != null || FindActor(0x221A) != null || FindActor(0x221E) != null)
+                throw new InvalidOperationException("Titan Gaols spawned other primals; review required.");
+            attempted = true;
+            Attach(boss, world, titan, null, elapsed, scenarioName);
+            return;
+        }
         if (isUwu)
         {
-            var garuda = FindActor(0x2212);
+            var garuda = FindActor(GarudaOid);
             var ifrit = FindActor(0x221A);
-            var titan = FindActor(0x2217);
+            var titan = FindActor(TitanOid);
             var ultima = FindActor(0x221E);
             if (garuda == null || ifrit == null || titan == null || ultima == null) return;
             if (scenarioName == SuppressionScenario && !SimActorsReady(game, world, 0x2213, 2)) return;
@@ -372,6 +393,23 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
         return seed;
     }
 
+    internal static object GaolsSeed(object titan)
+    {
+        // Native UWU uses Garuda as its primary throughout the encounter. AnoMech's Titan Gaols has
+        // no Garuda, so Garuda() must read as absent. This managed constructor argument never enters either world.
+        var seed = ConstructorSeed(titan, GarudaOid);
+        Write(seed, "IsDestroyed", true);
+        Write(seed, "IsTargetable", false);
+        return seed;
+    }
+
+    internal static void BindGaols(object encounter, object titan)
+    {
+        if (Invoke(encounter, "Garuda") != null || Invoke(encounter, "Ifrit") != null
+            || !ReferenceEquals(Invoke(encounter, "Titan"), titan) || Invoke(encounter, "Ultima") != null)
+            throw new InvalidOperationException("UWU Titan Gaols actor identities do not match this simulation.");
+    }
+
     internal static void StartExaflares(object machine, DateTime now)
     {
         // Start() enters P1 and installs Twintania components that can span phases.
@@ -400,7 +438,7 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
         try
         {
             int phaseIndex;
-            bool isExaflares = scenarioName == ExaflaresScenario;
+            bool isExaflares = scenarioName == ExaflaresScenario, isGaols = scenarioName == GaolsScenario;
             if (isExaflares)
             {
                 var type = boss.GetType().Assembly.GetType(UcobNamespace + "UCOB", true)!;
@@ -415,7 +453,19 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
                 var type = boss.GetType().Assembly.GetType("BossMod.Stormblood.Ultimate.UWU.UWU", true)!;
                 module = Activator.CreateInstance(type, [world, actor])!;
                 uwuActors.Bind(module, actor);
-                phaseIndex = scenarioName == SuppressionScenario ? SuppressionPhase : PredationPhase;
+                phaseIndex = scenarioName switch
+                {
+                    SuppressionScenario => SuppressionPhase,
+                    AnnihilationScenario => AnnihilationPhase,
+                    _ => PredationPhase
+                };
+            }
+            else if (isGaols)
+            {
+                var type = boss.GetType().Assembly.GetType("BossMod.Stormblood.Ultimate.UWU.UWU", true)!;
+                module = Activator.CreateInstance(type, [world, GaolsSeed(actor)])!;
+                BindGaols(module, actor);
+                phaseIndex = GaolsPhase;
             }
             else
             {
@@ -438,7 +488,8 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
             var entry = FindState(Read(phase, "InitialState")!, setup.State);
             Write(entry, "Duration", (float)Math.Max(0, setup.Delay - elapsed));
             Write(phase, "InitialState", entry);
-            // Retail's phase completion condition expects the absent P1 actor to be dead.
+            // Retail's phase completion condition expects the absent P1 actor to be dead
+            // (for Titan Gaols, the absent Garuda would end the Titan phase immediately).
             if (!isExaflares && uwuActors == null) Write(phase, "Update", null);
             var now = (DateTime)Read(world, "CurrentTime")!;
             if (isExaflares) StartExaflares(machine, now);
@@ -451,14 +502,18 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
                 foreach (var name in scenarioName == DarklitScenario ? new[] { "P4AkhRhai", "P4FragmentOfFate" } : new[] { "P4FragmentOfFate" })
                     module.GetType().GetMethod("ActivateComponent")!.MakeGenericMethod(
                         module.GetType().Assembly.GetType("BossMod.Dawntrail.Ultimate.FRU." + name, true)!).Invoke(module, null);
+            // Natively still active from the skipped Weight of the Land puddles; the Reappear state deactivates it.
+            if (isGaols)
+                module.GetType().GetMethod("ActivateComponent")!.MakeGenericMethod(
+                    module.GetType().Assembly.GetType(UwuNamespace + "P3WeightOfTheLand", true)!).Invoke(module, null);
             Invoke(mgr, "LoadModule", module, false);
             registered = true;
             if (!List(mgr, "LoadedModules").Contains(module))
                 throw new InvalidOperationException("Encounter module was not loaded. Enable it in Bossmod's supported fights settings.");
             Write(mgr, "ActiveModule", module);
             Invoke(Read(mgr, "ModuleActivated")!, "Fire", module);
-            var encounterName = isExaflares ? "UCoB" : uwuActors == null ? "FRU" : "UWU";
-            Report($"Connected: {encounterName} {setup.Label}. Bossmod rotation is temporarily disabled.");
+            var encounterName = isExaflares ? "UCoB" : uwuActors != null || isGaols ? "UWU" : "FRU";
+            Report($"Connected: {encounterName} {setup.Label}.");
         }
         catch { Release(); throw; }
     }

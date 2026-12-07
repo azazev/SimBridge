@@ -1,5 +1,15 @@
 # Compatibility and known limitations
 
+## v0.9.3
+
+With BossMod Reborn 7.5.8.15 and AnoMech 0.5.2.0 on Dalamud 15.0.4.2 (API 15), the ten offline groups and all 16 installed compatibility groups passed. The two new groups (Titan Gaols and Ultimate Annihilation) were generated against these versions; the 14 existing groups are unchanged. BossMod's UWU module did not change between 7.5.8.14 and 7.5.8.15 apart from one Magitek Bits component outside the covered scenarios; v0.9.3 was only run against the installed 7.5.8.15.
+
+Owner live checks on December 7, 2026, with a development build:
+- **Titan Gaols:** after an entry-point fix, BossMod's native Titan sequence ran in step with the simulation: side Geocrush, Upheaval knockback arrow, gaol target selection from AnoMech's Rock Throw, bomb burst, both Landslides and all eight Tumult hits, then a successful run and clean disconnect.
+- **Ultimate Annihilation:** every native state from the opening cast to the final resolve matched the simulation, and the run succeeded.
+- **Ultimate Predation** still connected and followed the native sequence.
+- **Crystallize Time:** all eight debuff and side combinations have now been played by the owner (Blue Eruption, Blue Water, Blue Darkness, Blue Ice, Red Aero East and West, Red Ice East and West). Five runs on December 7 (M2 and H2) all succeeded, and every red claw side followed the NA priority (H2 > H1 > OT > MT > M1 > M2 > R1 > R2; the earlier player of each red pair goes West). The owner confirmed that BossMod's guidance, with its Crystallize Time configuration, is NAUR-compatible.
+
 ## v0.9.2
 
 With BossMod Reborn 7.5.8.13 and AnoMech 0.5.2.0 on Dalamud API 15, the ten offline groups and all 14 installed compatibility groups passed. A brief owner live check connected Diamond Dust, UCoB P5 Exaflares, Ultimate Predation and Ultimate Suppression to their native BossMod modules with no compatibility errors and native guidance shown, and unsupported Tele-trouncing stayed blocked. That was not a full role or strategy sweep; the limitations below still apply. Two native changes are worth knowing: BossMod now activates an AI-hints-only P5Preposition component when UCoB enters P5, and its Ultimate Predation prediction waits for animation events from Garuda, Ifrit, Titan and Ultima Weapon. BossMod Reborn 7.5.8.11 and older are not supported by this release.
@@ -54,7 +64,8 @@ BossMod's existing module decides what guidance is available. SimBridge does not
 ## Known limitations
 
 - **Diamond Dust:** one intermittent Frigid Stone AOE-versus-cone-bait guidance mismatch was observed during private installer testing (M2, NA · Partner Swap). It was not reproduced in two subsequent attempts after reinstalling. The cause is unconfirmed; reinstalling is not an established fix. Diagnostics did not capture sufficient per-target assignment detail to rule out a synchronization edge case. Follow the simulation's actual markers when guidance disagrees and report the variation. This remains an experimental-beta investigation item.
-- **Crystallize Time:** tested combinations include selected Red Ice and Blue Darkness cases, but full role/debuff coverage and complete NAUR strategy parity remain unverified. An accepted rewind-position discrepancy exists. No additional markers are inserted to compensate.
+- **Crystallize Time:** all eight debuff and side combinations were tested (v0.9.3) and the owner confirmed NAUR compatibility. Red claw sides are set from AnoMech's NA priority; all other positions come from BossMod's native module and its Crystallize Time settings. The previously accepted rewind-position discrepancy was not re-examined separately. No additional markers are inserted.
+- **Titan Gaols:** AnoMech breaks the gaols about one to two seconds after the final Tumult hit, while BossMod's gaol component (gaol target circles and the freefire warnings around gaoled players) ends at that hit, as it would in the real fight where the gaols break earlier. For that last moment in the simulation the warnings may already be gone; sludge puddles are still shown. BossMod's "Gaols: A > B > C" order text needs BossMod party roles for the simulated party, which it does not have, so that text may not appear. Real encounters are unaffected.
 - **Paradise Regained:** limited in-game validation; full variation coverage is unverified.
 - **Other supported encounters:** selected configurations have been tested, but no exhaustive role/strategy certification is implied.
 - **Unsupported simulations:** SimBridge tries to prevent non-supported BossMod modules from lingering **only when it can positively identify simulation actors and its protection checks succeed**. It cannot provide this protection when unloaded, disabled or incompatible.

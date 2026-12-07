@@ -3137,6 +3137,537 @@
           }
         ]
       }
+    ],
+    "AnoMech.Scenarios.Uwu.UltimateAnnihilation.UltimateAnnihilationScenario": [
+      {
+        "Dependency": "AnoMech",
+        "Type": "AnoMech.Scenarios.Uwu.UltimateAnnihilation.UltimateAnnihilationScenario",
+        "Members": []
+      },
+      {
+        "Dependency": "BossMod",
+        "Type": "BossMod.Stormblood.Ultimate.UWU.UWU",
+        "Members": [
+          {
+            "Name": ".ctor",
+            "Shapes": [
+              "M:Private, HideBySig, SpecialName, RTSpecialName:0:void(BossMod.WorldState,BossMod.Actor,System.ValueTuple\u00602\u003CBossMod.WPos,BossMod.ArenaBoundsCustom\u003E)",
+              "M:Private, Static, HideBySig, SpecialName, RTSpecialName:0:void()",
+              "M:Public, HideBySig, SpecialName, RTSpecialName:0:void(BossMod.WorldState,BossMod.Actor)"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "_mainIfrit",
+            "Shapes": [
+              "F:BossMod.Actor:Private:"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "Garuda",
+            "Shapes": [
+              "M:Public, HideBySig:0:BossMod.Actor()"
+            ],
+            "Bodies": [
+              "37090AB6D5DF2AEA12FF95ED1C347A46B8A0B6C138424C0E4C0F6F51453046A0"
+            ]
+          },
+          {
+            "Name": "Ifrit",
+            "Shapes": [
+              "M:Public, HideBySig:0:BossMod.Actor()"
+            ],
+            "Bodies": [
+              "006E5EE49B028710EE295F2CBF8DCA452B49F5CB2436170723ECE21FC76439EC"
+            ]
+          },
+          {
+            "Name": "Titan",
+            "Shapes": [
+              "M:Public, HideBySig:0:BossMod.Actor()"
+            ],
+            "Bodies": [
+              "01C525A90643DD422E7D255BCDC390E1FD7B08F284C2A5C9F18A42FA2F0C4977"
+            ]
+          },
+          {
+            "Name": "Ultima",
+            "Shapes": [
+              "M:Public, HideBySig:0:BossMod.Actor()"
+            ],
+            "Bodies": [
+              "EA256BB22E276C615731C04FADD29828B2FAFA80C3882AC5A42F51254DF68D33"
+            ]
+          },
+          {
+            "Name": "UpdateModule",
+            "Shapes": [
+              "M:Family, Virtual, HideBySig:0:System.Void()"
+            ],
+            "Bodies": [
+              "E75B9F20D3238C51D77F52992E72A47E7E513D1D3C204861BA7D45BE7CD1052C"
+            ]
+          }
+        ]
+      },
+      {
+        "Dependency": "BossMod",
+        "Type": "BossMod.Stormblood.Ultimate.UWU.OID",
+        "Members": [
+          {
+            "Name": "Garuda",
+            "Shapes": [
+              "F:BossMod.Stormblood.Ultimate.UWU.OID:Public, Static, Literal, HasDefault:8722"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "Ifrit",
+            "Shapes": [
+              "F:BossMod.Stormblood.Ultimate.UWU.OID:Public, Static, Literal, HasDefault:8730"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "Titan",
+            "Shapes": [
+              "F:BossMod.Stormblood.Ultimate.UWU.OID:Public, Static, Literal, HasDefault:8727"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "UltimaWeapon",
+            "Shapes": [
+              "F:BossMod.Stormblood.Ultimate.UWU.OID:Public, Static, Literal, HasDefault:8734"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "Aetheroplasm",
+            "Shapes": [
+              "F:BossMod.Stormblood.Ultimate.UWU.OID:Public, Static, Literal, HasDefault:8735"
+            ],
+            "Bodies": null
+          }
+        ]
+      },
+      {
+        "Dependency": "BossMod",
+        "Type": "BossMod.Stormblood.Ultimate.UWU.AID",
+        "Members": [
+          {
+            "Name": "UltimateAnnihilation",
+            "Shapes": [
+              "F:BossMod.Stormblood.Ultimate.UWU.AID:Public, Static, Literal, HasDefault:11596"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "WeightOfTheLand",
+            "Shapes": [
+              "F:BossMod.Stormblood.Ultimate.UWU.AID:Public, Static, Literal, HasDefault:11108"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "WeightOfTheLandAOE",
+            "Shapes": [
+              "F:BossMod.Stormblood.Ultimate.UWU.AID:Public, Static, Literal, HasDefault:11109"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "EyeOfTheStorm",
+            "Shapes": [
+              "F:BossMod.Stormblood.Ultimate.UWU.AID:Public, Static, Literal, HasDefault:11090"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "InfernoHowl",
+            "Shapes": [
+              "F:BossMod.Stormblood.Ultimate.UWU.AID:Public, Static, Literal, HasDefault:11099"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "FlamingCrush",
+            "Shapes": [
+              "F:BossMod.Stormblood.Ultimate.UWU.AID:Public, Static, Literal, HasDefault:11101"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "Mesohigh",
+            "Shapes": [
+              "F:BossMod.Stormblood.Ultimate.UWU.AID:Public, Static, Literal, HasDefault:11081"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "Aetheroplasm",
+            "Shapes": [
+              "F:BossMod.Stormblood.Ultimate.UWU.AID:Public, Static, Literal, HasDefault:11137"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "FeatherRain",
+            "Shapes": [
+              "F:BossMod.Stormblood.Ultimate.UWU.AID:Public, Static, Literal, HasDefault:11085"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "CrimsonCyclone",
+            "Shapes": [
+              "F:BossMod.Stormblood.Ultimate.UWU.AID:Public, Static, Literal, HasDefault:11103"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "LandslideBossAwakened",
+            "Shapes": [
+              "F:BossMod.Stormblood.Ultimate.UWU.AID:Public, Static, Literal, HasDefault:11121"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "LandslideHelperAwakened",
+            "Shapes": [
+              "F:BossMod.Stormblood.Ultimate.UWU.AID:Public, Static, Literal, HasDefault:11298"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "TankPurge",
+            "Shapes": [
+              "F:BossMod.Stormblood.Ultimate.UWU.AID:Public, Static, Literal, HasDefault:11143"
+            ],
+            "Bodies": null
+          }
+        ]
+      },
+      {
+        "Dependency": "BossMod",
+        "Type": "BossMod.Stormblood.Ultimate.UWU.IconID",
+        "Members": [
+          {
+            "Name": "FlamingCrush",
+            "Shapes": [
+              "F:BossMod.Stormblood.Ultimate.UWU.IconID:Public, Static, Literal, HasDefault:117"
+            ],
+            "Bodies": null
+          }
+        ]
+      },
+      {
+        "Dependency": "BossMod",
+        "Type": "BossMod.Stormblood.Ultimate.UWU.TetherID",
+        "Members": [
+          {
+            "Name": "Mesohigh",
+            "Shapes": [
+              "F:BossMod.Stormblood.Ultimate.UWU.TetherID:Public, Static, Literal, HasDefault:4"
+            ],
+            "Bodies": null
+          }
+        ]
+      },
+      {
+        "Dependency": "BossMod",
+        "Type": "BossMod.Stormblood.Ultimate.UWU.UWUStates",
+        "Members": [
+          {
+            "Name": "Phase4LahabreaUltima",
+            "Shapes": [
+              "M:Private, HideBySig:0:System.Void(System.UInt32)"
+            ],
+            "Bodies": [
+              "D367CA4A31A2D43413509388D3C619D51C23FC5C4853B536A858B84CE37680F3"
+            ]
+          },
+          {
+            "Name": "P4Annihilation",
+            "Shapes": [
+              "M:Private, HideBySig:0:System.Void(System.UInt32,System.Single)"
+            ],
+            "Bodies": [
+              "0EFDEC2681B23C22C6FF73E8910FE314A49F51271AA4A9FF418FBAA763EC228A"
+            ]
+          }
+        ]
+      }
+    ],
+    "AnoMech.Scenarios.Uwu.P3TitanGaols.UwuP3TitanGaolsScenario": [
+      {
+        "Dependency": "AnoMech",
+        "Type": "AnoMech.Scenarios.Uwu.P3TitanGaols.UwuP3TitanGaolsScenario",
+        "Members": []
+      },
+      {
+        "Dependency": "BossMod",
+        "Type": "BossMod.Stormblood.Ultimate.UWU.UWU",
+        "Members": [
+          {
+            "Name": ".ctor",
+            "Shapes": [
+              "M:Private, HideBySig, SpecialName, RTSpecialName:0:void(BossMod.WorldState,BossMod.Actor,System.ValueTuple\u00602\u003CBossMod.WPos,BossMod.ArenaBoundsCustom\u003E)",
+              "M:Private, Static, HideBySig, SpecialName, RTSpecialName:0:void()",
+              "M:Public, HideBySig, SpecialName, RTSpecialName:0:void(BossMod.WorldState,BossMod.Actor)"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "Garuda",
+            "Shapes": [
+              "M:Public, HideBySig:0:BossMod.Actor()"
+            ],
+            "Bodies": [
+              "37090AB6D5DF2AEA12FF95ED1C347A46B8A0B6C138424C0E4C0F6F51453046A0"
+            ]
+          },
+          {
+            "Name": "Ifrit",
+            "Shapes": [
+              "M:Public, HideBySig:0:BossMod.Actor()"
+            ],
+            "Bodies": [
+              "006E5EE49B028710EE295F2CBF8DCA452B49F5CB2436170723ECE21FC76439EC"
+            ]
+          },
+          {
+            "Name": "Titan",
+            "Shapes": [
+              "M:Public, HideBySig:0:BossMod.Actor()"
+            ],
+            "Bodies": [
+              "01C525A90643DD422E7D255BCDC390E1FD7B08F284C2A5C9F18A42FA2F0C4977"
+            ]
+          },
+          {
+            "Name": "Ultima",
+            "Shapes": [
+              "M:Public, HideBySig:0:BossMod.Actor()"
+            ],
+            "Bodies": [
+              "EA256BB22E276C615731C04FADD29828B2FAFA80C3882AC5A42F51254DF68D33"
+            ]
+          }
+        ]
+      },
+      {
+        "Dependency": "BossMod",
+        "Type": "BossMod.Stormblood.Ultimate.UWU.OID",
+        "Members": [
+          {
+            "Name": "Garuda",
+            "Shapes": [
+              "F:BossMod.Stormblood.Ultimate.UWU.OID:Public, Static, Literal, HasDefault:8722"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "Ifrit",
+            "Shapes": [
+              "F:BossMod.Stormblood.Ultimate.UWU.OID:Public, Static, Literal, HasDefault:8730"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "Titan",
+            "Shapes": [
+              "F:BossMod.Stormblood.Ultimate.UWU.OID:Public, Static, Literal, HasDefault:8727"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "UltimaWeapon",
+            "Shapes": [
+              "F:BossMod.Stormblood.Ultimate.UWU.OID:Public, Static, Literal, HasDefault:8734"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "BombBoulder",
+            "Shapes": [
+              "F:BossMod.Stormblood.Ultimate.UWU.OID:Public, Static, Literal, HasDefault:8728"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "GraniteGaol",
+            "Shapes": [
+              "F:BossMod.Stormblood.Ultimate.UWU.OID:Public, Static, Literal, HasDefault:8729"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "GaolSludge",
+            "Shapes": [
+              "F:BossMod.Stormblood.Ultimate.UWU.OID:Public, Static, Literal, HasDefault:2009480"
+            ],
+            "Bodies": null
+          }
+        ]
+      },
+      {
+        "Dependency": "BossMod",
+        "Type": "BossMod.Stormblood.Ultimate.UWU.AID",
+        "Members": [
+          {
+            "Name": "Geocrush2",
+            "Shapes": [
+              "F:BossMod.Stormblood.Ultimate.UWU.AID:Public, Static, Literal, HasDefault:11110"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "Upheaval",
+            "Shapes": [
+              "F:BossMod.Stormblood.Ultimate.UWU.AID:Public, Static, Literal, HasDefault:11111"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "Burst",
+            "Shapes": [
+              "F:BossMod.Stormblood.Ultimate.UWU.AID:Public, Static, Literal, HasDefault:11114"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "RockThrowBoss",
+            "Shapes": [
+              "F:BossMod.Stormblood.Ultimate.UWU.AID:Public, Static, Literal, HasDefault:11115"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "RockThrowHelper",
+            "Shapes": [
+              "F:BossMod.Stormblood.Ultimate.UWU.AID:Public, Static, Literal, HasDefault:11116"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "LandslideBoss",
+            "Shapes": [
+              "F:BossMod.Stormblood.Ultimate.UWU.AID:Public, Static, Literal, HasDefault:11119"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "LandslideHelper",
+            "Shapes": [
+              "F:BossMod.Stormblood.Ultimate.UWU.AID:Public, Static, Literal, HasDefault:11120"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "FreefireGaol",
+            "Shapes": [
+              "F:BossMod.Stormblood.Ultimate.UWU.AID:Public, Static, Literal, HasDefault:11118"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "GraniteImpactLong",
+            "Shapes": [
+              "F:BossMod.Stormblood.Ultimate.UWU.AID:Public, Static, Literal, HasDefault:11117"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "Tumult",
+            "Shapes": [
+              "F:BossMod.Stormblood.Ultimate.UWU.AID:Public, Static, Literal, HasDefault:11288"
+            ],
+            "Bodies": null
+          }
+        ]
+      },
+      {
+        "Dependency": "BossMod",
+        "Type": "BossMod.Stormblood.Ultimate.UWU.SID",
+        "Members": [
+          {
+            "Name": "Fetters",
+            "Shapes": [
+              "F:BossMod.Stormblood.Ultimate.UWU.SID:Public, Static, Literal, HasDefault:292"
+            ],
+            "Bodies": null
+          }
+        ]
+      },
+      {
+        "Dependency": "BossMod",
+        "Type": "BossMod.Stormblood.Ultimate.UWU.UWUStates",
+        "Members": [
+          {
+            "Name": "Phase3Titan",
+            "Shapes": [
+              "M:Private, HideBySig:0:System.Void(System.UInt32)"
+            ],
+            "Bodies": [
+              "620854D1B6C333BEEC3BC5AFA534484C616A88EC34F37E50C40BDE6152562FD3"
+            ]
+          },
+          {
+            "Name": "P3WeightOfTheLandGeocrush",
+            "Shapes": [
+              "M:Private, HideBySig:0:System.Void(System.UInt32,System.Single)"
+            ],
+            "Bodies": [
+              "BF8A50A6EFD465366B09806106EC1D24C9A6B79C10D3B0C03179FA2FAEFEF6EE"
+            ]
+          },
+          {
+            "Name": "P3GeocrushSide",
+            "Shapes": [
+              "M:Private, HideBySig:0:BossMod.StateMachineBuilder\u002BState(System.UInt32,System.Single,System.Boolean)"
+            ],
+            "Bodies": [
+              "4DFA098C50F76D4EF09DC1AE1FCD7E24194C175B03DCA0DCD2D09FE73141D32F"
+            ]
+          },
+          {
+            "Name": "P3UpheavalGaolsLandslideTumult",
+            "Shapes": [
+              "M:Private, HideBySig:0:System.Void(System.UInt32,System.Single)"
+            ],
+            "Bodies": [
+              "DC0E5A6186375A7869319A03D573EE60969B8F476F2BDD7F5FEC7DA2EC97A659"
+            ]
+          }
+        ]
+      },
+      {
+        "Dependency": "BossMod",
+        "Type": "BossMod.Stormblood.Ultimate.UWU.P3WeightOfTheLand",
+        "Members": []
+      },
+      {
+        "Dependency": "BossMod",
+        "Type": "BossMod.Actor",
+        "Members": [
+          {
+            "Name": "IsDestroyed",
+            "Shapes": [
+              "F:System.Boolean:Public:"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "IsTargetable",
+            "Shapes": [
+              "F:System.Boolean:Public:"
+            ],
+            "Bodies": null
+          }
+        ]
+      }
     ]
   },
   "CheckAnoLayouts": true

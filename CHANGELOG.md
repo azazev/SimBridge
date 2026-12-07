@@ -1,6 +1,20 @@
 # Changelog
 
-## Unreleased
+## 0.9.3
+
+New AnoMech simulations
+- The Weapon's Refrain (Ultimate): P3 Titan Gaols and P4 Ultimate Annihilation.
+
+SimBridge now supports 13 simulations. Both additions use BossMod Reborn's native UWU guidance. AnoMech's Titan Gaols has only Titan, so SimBridge builds BossMod's module with a stand-in for the absent Garuda (as it does for UCoB Exaflares) and enters at Titan's side Geocrush, so the native sequence stays aligned through Upheaval, the gaols, both Landslides and Tumult. Ultimate Annihilation enters at the Ultimate Annihilation cast.
+
+Other changes
+- The connect message no longer says BossMod rotation is temporarily disabled. Rotation is still held off during a connected simulation and restored afterwards.
+- Crystallize Time was checked against NAUR for all eight debuff and side combinations; see COMPATIBILITY.md.
+- Two compatibility groups were added for the new simulations (16 in total). The existing 14 groups are unchanged.
+
+Tested with BossMod Reborn 7.5.8.15, AnoMech 0.5.2.0 and Dalamud 15.0.4.2 (API 15).
+
+## 0.9.2 compatibility notes (documentation only)
 
 Documentation only. BossMod Reborn 7.5.8.15 is supported by 0.9.2 as released. Its changes to BossModule, AIManager, StateMachine and ActorState were reviewed and affect only drawing, performance and AI paths that SimBridge does not use. All ten offline test groups and all 14 installed compatibility groups passed with AnoMech 0.5.2.0, with no contract or fingerprint changes. A live check on Dalamud 15.0.4.2 connected Diamond Dust and Ultimate Suppression to their native BossMod modules and kept unsupported Tele-trouncing blocked.
 
