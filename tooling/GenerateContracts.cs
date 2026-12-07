@@ -7,7 +7,7 @@ using AnoBossBridge;
 var pluginStore = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "XIVLauncher", "installedPlugins");
 var hooks = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "XIVLauncher", "addon", "Hooks", "dev");
 var bossDir = Path.Combine(pluginStore, "BossModReborn", args[0]);
-var anoDir = Path.Combine(pluginStore, "AnoMech", "0.5.1.0");
+var anoDir = Path.Combine(pluginStore, "AnoMech", args.Length > 2 ? args[2] : "0.5.2.0"); // Titan Gaols and Ultimate Annihilation need 0.5.2.0
 AssemblyLoadContext.Default.Resolving += (_, name) =>
 {
     foreach (var dir in new[] { bossDir, anoDir, hooks })
@@ -109,7 +109,21 @@ foreach (var scenario in Compatibility.Scenarios)
         Add(scenario, B("BossMod.StateMachine"), "_activation _curTime");
         continue;
     }
-    if (scenario is Activation.PredationScenario or Activation.SuppressionScenario)
+    if (scenario == Activation.GaolsScenario)
+    {
+        // AnoMech spawns Titan only. Garuda is a destroyed constructor seed, so Garuda() must read it as absent.
+        const string uwu = "BossMod.Stormblood.Ultimate.UWU.";
+        Add(scenario, A(scenario));
+        Add(scenario, B(uwu + "UWU"), ".ctor");
+        Add(scenario, B(uwu + "UWU"), "Garuda Ifrit Titan Ultima", true);
+        Add(scenario, B(uwu + "OID"), "Garuda Ifrit Titan UltimaWeapon BombBoulder GraniteGaol GaolSludge");
+        Add(scenario, B(uwu + "AID"), "Geocrush2 Upheaval Burst RockThrowBoss RockThrowHelper LandslideBoss LandslideHelper FreefireGaol GraniteImpactLong Tumult");
+        Add(scenario, B(uwu + "SID"), "Fetters");
+        Add(scenario, B(uwu + "UWUStates"), "Phase3Titan P3UpheavalGaolsLandslideTumult", true);
+        Add(scenario, B("BossMod.Actor"), "IsDestroyed IsTargetable");
+        continue;
+    }
+    if (scenario is Activation.PredationScenario or Activation.SuppressionScenario or Activation.AnnihilationScenario)
     {
         const string uwu = "BossMod.Stormblood.Ultimate.UWU.";
         Add(scenario, A(scenario));
@@ -121,6 +135,14 @@ foreach (var scenario in Compatibility.Scenarios)
             Add(scenario, B(uwu + "OID"), "GarudaSister");
             Add(scenario, B(uwu + "AID"), "UltimateSuppression EruptionAOE MistralSongAdds GreatWhirlwind FeatherRain LightPillar LightPillarAOE AetherochemicalLaserCenter AetherochemicalLaserLeft AetherochemicalLaserRight Mesohigh FlamingCrush TankPurge");
             Add(scenario, B(uwu + "UWUStates"), "Phase5Ultima P5Suppression", true);
+        }
+        else if (scenario == Activation.AnnihilationScenario)
+        {
+            Add(scenario, B(uwu + "OID"), "Aetheroplasm");
+            Add(scenario, B(uwu + "AID"), "UltimateAnnihilation WeightOfTheLand WeightOfTheLandAOE EyeOfTheStorm InfernoHowl FlamingCrush Mesohigh Aetheroplasm FeatherRain CrimsonCyclone LandslideBossAwakened LandslideHelperAwakened TankPurge");
+            Add(scenario, B(uwu + "IconID"), "FlamingCrush");
+            Add(scenario, B(uwu + "TetherID"), "Mesohigh");
+            Add(scenario, B(uwu + "UWUStates"), "Phase4LahabreaUltima P4Annihilation", true);
         }
         else
         {
