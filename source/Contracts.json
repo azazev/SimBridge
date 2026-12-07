@@ -3615,6 +3615,24 @@
             ]
           },
           {
+            "Name": "P3WeightOfTheLandGeocrush",
+            "Shapes": [
+              "M:Private, HideBySig:0:System.Void(System.UInt32,System.Single)"
+            ],
+            "Bodies": [
+              "BF8A50A6EFD465366B09806106EC1D24C9A6B79C10D3B0C03179FA2FAEFEF6EE"
+            ]
+          },
+          {
+            "Name": "P3GeocrushSide",
+            "Shapes": [
+              "M:Private, HideBySig:0:BossMod.StateMachineBuilder\u002BState(System.UInt32,System.Single,System.Boolean)"
+            ],
+            "Bodies": [
+              "4DFA098C50F76D4EF09DC1AE1FCD7E24194C175B03DCA0DCD2D09FE73141D32F"
+            ]
+          },
+          {
             "Name": "P3UpheavalGaolsLandslideTumult",
             "Shapes": [
               "M:Private, HideBySig:0:System.Void(System.UInt32,System.Single)"
@@ -3624,6 +3642,11 @@
             ]
           }
         ]
+      },
+      {
+        "Dependency": "BossMod",
+        "Type": "BossMod.Stormblood.Ultimate.UWU.P3WeightOfTheLand",
+        "Members": []
       },
       {
         "Dependency": "BossMod",

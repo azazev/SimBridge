@@ -26,6 +26,7 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
     internal const string AnnihilationScenario = "AnoMech.Scenarios.Uwu.UltimateAnnihilation.UltimateAnnihilationScenario";
     internal const string GaolsScenario = "AnoMech.Scenarios.Uwu.P3TitanGaols.UwuP3TitanGaolsScenario";
     internal const uint GarudaOid = 0x2212, TitanOid = 0x2217;
+    internal const string UwuNamespace = "BossMod.Stormblood.Ultimate.UWU.";
     internal static bool IsSupported(string? scenario) => scenario is Scenario or DarklitScenario or RelativityScenario
         or CrystallizeScenario or DiamondScenario or FulgentScenario or LightRampantScenario or ParadiseScenario or PredationScenario or SuppressionScenario or ExaflaresScenario
         or AnnihilationScenario or GaolsScenario;
@@ -35,8 +36,10 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
         SuppressionScenario => (0x04000000u, 2.5f, "Ultimate Suppression"),
         PredationScenario => (0x03020000u, 2.5f, "Ultimate Predation"),
         AnnihilationScenario => (0x03040000u, 2.5f, "Ultimate Annihilation"),
-        // AnoMech opens with Titan's side Geocrush (native phase component); enter at the Upheaval cast that starts the gaols.
-        GaolsScenario => (0x02030000u, 13f, "Titan Gaols"),
+        // AnoMech opens with Titan's side Geocrush before Upheaval. Native cast-start states advance on any cast,
+        // so enter at that Geocrush cast to keep the native sequence aligned. The earlier "Disappear" state would
+        // also predict boulder burials that this simulation never spawns.
+        GaolsScenario => (0x02021001u, 5.5f, "Titan Gaols"),
         Scenario => (0x02030000u, 2.1f, "P3 Apocalypse"),
         DarklitScenario => (0x02100020u, 6.6f, "P4 Darklit Dragonsong"),
         RelativityScenario => (0x02010000u, 1f, "P3 Ultimate Relativity"),
@@ -499,6 +502,10 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
                 foreach (var name in scenarioName == DarklitScenario ? new[] { "P4AkhRhai", "P4FragmentOfFate" } : new[] { "P4FragmentOfFate" })
                     module.GetType().GetMethod("ActivateComponent")!.MakeGenericMethod(
                         module.GetType().Assembly.GetType("BossMod.Dawntrail.Ultimate.FRU." + name, true)!).Invoke(module, null);
+            // Natively still active from the skipped Weight of the Land puddles; the Reappear state deactivates it.
+            if (isGaols)
+                module.GetType().GetMethod("ActivateComponent")!.MakeGenericMethod(
+                    module.GetType().Assembly.GetType(UwuNamespace + "P3WeightOfTheLand", true)!).Invoke(module, null);
             Invoke(mgr, "LoadModule", module, false);
             registered = true;
             if (!List(mgr, "LoadedModules").Contains(module))

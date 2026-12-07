@@ -119,7 +119,9 @@ foreach (var scenario in Compatibility.Scenarios)
         Add(scenario, B(uwu + "OID"), "Garuda Ifrit Titan UltimaWeapon BombBoulder GraniteGaol GaolSludge");
         Add(scenario, B(uwu + "AID"), "Geocrush2 Upheaval Burst RockThrowBoss RockThrowHelper LandslideBoss LandslideHelper FreefireGaol GraniteImpactLong Tumult");
         Add(scenario, B(uwu + "SID"), "Fetters");
-        Add(scenario, B(uwu + "UWUStates"), "Phase3Titan P3UpheavalGaolsLandslideTumult", true);
+        // Entry is the Geocrush cast inside P3WeightOfTheLandGeocrush; P3WeightOfTheLand is supplied as natively active.
+        Add(scenario, B(uwu + "UWUStates"), "Phase3Titan P3WeightOfTheLandGeocrush P3GeocrushSide P3UpheavalGaolsLandslideTumult", true);
+        Add(scenario, B(uwu + "P3WeightOfTheLand"));
         Add(scenario, B("BossMod.Actor"), "IsDestroyed IsTargetable");
         continue;
     }

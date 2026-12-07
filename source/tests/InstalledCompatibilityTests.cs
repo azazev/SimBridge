@@ -210,14 +210,17 @@ internal static class InstalledCompatibilityTests
         if (!rejected) throw new Exception("Titan Gaols accepted another Titan.");
         var gaolsSetup = Activation.Entry(Activation.GaolsScenario);
         var gaolsEntry = Activation.FindState(Probe.Read(phases[Activation.GaolsPhase], "InitialState")!, gaolsSetup.State);
-        // Gaol target selection, bomb burst, both landslides and the Tumult raidwides.
-        foreach (uint offset in new uint[] { 0x10, 0x11, 0x20, 0x30, 0x1000 })
-            Activation.FindState(gaolsEntry, gaolsSetup.State + offset);
+        if (Convert.ToUInt32(Probe.Read(gaolsEntry, "ID")) != 0x02021001u)
+            throw new Exception("Titan Gaols must enter at the side Geocrush cast.");
+        // Geocrush end, Titan reappears, Upheaval, gaol target selection, bomb burst, both landslides and the Tumult raidwides.
+        foreach (uint state in new uint[] { 0x02021002, 0x02021003, 0x02030000, 0x02030010, 0x02030011, 0x02030020, 0x02030030, 0x02031000 })
+            Activation.FindState(gaolsEntry, state);
+        boss.GetType(Activation.UwuNamespace + "P3WeightOfTheLand", true);
 
         if (!Activation.IsSupported(Activation.PredationScenario) || !Activation.IsSupported(Activation.SuppressionScenario)
             || !Activation.IsSupported(Activation.AnnihilationScenario) || !Activation.IsSupported(Activation.GaolsScenario))
             throw new Exception("UWU scenario scope changed.");
-        Console.WriteLine("Predation: installed UWU actor binding, mismatched-actor rejection, phase entry, both dodge states, Feather Rain passed. Suppression opening cast, native overlap, lasers, Mesohigh, stack, Tank Purge and unsupported-scenario exclusion passed. Annihilation entry and native sequence passed. Titan Gaols seed isolation, Titan binding and rejection, Upheaval entry, gaols, landslides and Tumult passed.");
+        Console.WriteLine("Predation: installed UWU actor binding, mismatched-actor rejection, phase entry, both dodge states, Feather Rain passed. Suppression opening cast, native overlap, lasers, Mesohigh, stack, Tank Purge and unsupported-scenario exclusion passed. Annihilation entry and native sequence passed. Titan Gaols seed isolation, Titan binding and rejection, Geocrush entry, Upheaval, gaols, landslides and Tumult passed.");
     }
 }
 
