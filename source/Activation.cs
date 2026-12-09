@@ -27,11 +27,20 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
     internal const string GaolsScenario = "AnoMech.Scenarios.Uwu.P3TitanGaols.UwuP3TitanGaolsScenario";
     internal const uint GarudaOid = 0x2212, TitanOid = 0x2217;
     internal const string UwuNamespace = "BossMod.Stormblood.Ultimate.UWU.";
+    internal const string LimitCutScenario = "AnoMech.Scenarios.Tea.I1LimitCut.TeaI1LimitCutScenario";
+    internal const string WormholeScenario = "AnoMech.Scenarios.Tea.P3Wormhole.TeaP3WormholeScenario";
+    internal const string TeaNamespace = "BossMod.Shadowbringers.Ultimate.TEA.";
+    internal const int LimitCutPhase = 1, WormholePhase = 2;
+    internal const uint LivingLiquidOid = 0x2C47, BruteJusticeOid = 0x2C4C, CruiseChaserOid = 0x2C4E, AlexanderPrimeOid = 0x2C53;
     internal static bool IsSupported(string? scenario) => scenario is Scenario or DarklitScenario or RelativityScenario
         or CrystallizeScenario or DiamondScenario or FulgentScenario or LightRampantScenario or ParadiseScenario or PredationScenario or SuppressionScenario or ExaflaresScenario
-        or AnnihilationScenario or GaolsScenario;
+        or AnnihilationScenario or GaolsScenario or LimitCutScenario or WormholeScenario;
     internal static (uint State, float Delay, string Label) Entry(string scenario) => scenario switch
     {
+        // AnoMech's first Hawk Blasters land at 6.27 s; enter at the native "First aoe" condition.
+        LimitCutScenario => (0x01000010u, 6.3f, "Limit Cut"),
+        // Alexander Prime starts the Wormhole Formation cast at 1.0 s.
+        WormholeScenario => (0x02040000u, 1f, "Wormhole Formation"),
         ExaflaresScenario => (0x05030000u, 3f, "P5 Exaflares"),
         SuppressionScenario => (0x04000000u, 2.5f, "Ultimate Suppression"),
         PredationScenario => (0x03020000u, 2.5f, "Ultimate Predation"),
@@ -260,11 +269,12 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
         var scenarioName = scenario!.GetType().FullName!;
         var world = Read(boss, "_ws") ?? throw new InvalidOperationException("Bossmod world unavailable");
         var isUwu = scenarioName is PredationScenario or SuppressionScenario or AnnihilationScenario or GaolsScenario;
+        var isTea = scenarioName is LimitCutScenario or WormholeScenario;
         object? FindActor(uint oid)
         {
             var matches = Items(Read(Read(game, "World"), "Children")).Where(a =>
                 a.GetType().Name == "SimEnemy" && Convert.ToUInt32(Read(a, "BNpcBaseId")) == oid);
-            var sim = isUwu || scenarioName == ExaflaresScenario ? matches.SingleOrDefault() : matches.FirstOrDefault();
+            var sim = isUwu || isTea || scenarioName == ExaflaresScenario ? matches.SingleOrDefault() : matches.FirstOrDefault();
             if (sim == null) return null;
             var id = Convert.ToUInt64(Read(sim, "EntityId"));
             return id == 0 ? null : Items(Read(world, "Actors")).FirstOrDefault(a =>
@@ -291,6 +301,21 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
                 throw new InvalidOperationException("Titan Gaols spawned other primals; review required.");
             attempted = true;
             Attach(boss, world, titan, null, elapsed, scenarioName);
+            return;
+        }
+        if (isTea)
+        {
+            // AnoMech never spawns Living Liquid. Limit Cut has Brute Justice and Cruise Chaser only;
+            // Wormhole adds Alexander Prime.
+            var wormhole = scenarioName == WormholeScenario;
+            var bj = FindActor(BruteJusticeOid);
+            var cc = FindActor(CruiseChaserOid);
+            var alex = wormhole ? FindActor(AlexanderPrimeOid) : null;
+            if (bj == null || cc == null || wormhole && alex == null) return;
+            if (FindActor(LivingLiquidOid) != null || !wormhole && FindActor(AlexanderPrimeOid) != null)
+                throw new InvalidOperationException("TEA simulation spawned unexpected bosses; review required.");
+            attempted = true;
+            Attach(boss, world, cc, null, elapsed, scenarioName, tea: new TeaActors(bj, cc, alex));
             return;
         }
         if (isUwu)
@@ -376,6 +401,33 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
         }
     }
 
+    internal sealed record TeaActors(object BruteJustice, object CruiseChaser, object? AlexanderPrime)
+    {
+        internal void Bind(object encounter)
+        {
+            // Native TEA finds these lazily by OID in UpdateModule (??=); bind the simulation's own actors up front.
+            Write(encounter, "_bruteJustice", BruteJustice);
+            Write(encounter, "_cruiseChaser", CruiseChaser);
+            Write(encounter, "_alexPrime", AlexanderPrime);
+            if (!ReferenceEquals(Invoke(encounter, "BruteJustice"), BruteJustice)
+                || !ReferenceEquals(Invoke(encounter, "CruiseChaser"), CruiseChaser)
+                || !ReferenceEquals(Invoke(encounter, "AlexPrime"), AlexanderPrime)
+                || Invoke(encounter, "PerfectAlex") != null || Invoke(encounter, "LiquidHand") != null
+                || Read(Invoke(encounter, "BossP1"), "IsDestroyed") is not true)
+                throw new InvalidOperationException("TEA actor identities do not match this simulation.");
+        }
+    }
+
+    internal static object TeaSeed(object actor)
+    {
+        // Native TEA uses Living Liquid (P1) as its primary throughout the encounter. AnoMech's TEA
+        // simulations have no Living Liquid. This managed constructor argument never enters either world.
+        var seed = ConstructorSeed(actor, LivingLiquidOid);
+        Write(seed, "IsDestroyed", true);
+        Write(seed, "IsTargetable", false);
+        return seed;
+    }
+
     internal static object ConstructorSeed(object actor, uint oid)
     {
         var seed = typeof(object).GetMethod("MemberwiseClone", Flags)!.Invoke(actor, null)!;
@@ -420,7 +472,7 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
     }
 
     private void Attach(object boss, object world, object actor, object? oracle, double elapsed,
-        string scenarioName, UwuActors? uwuActors = null)
+        string scenarioName, UwuActors? uwuActors = null, TeaActors? tea = null)
     {
         var mgr = Read(boss, "_bossmod")!;
         if (List(mgr, "LoadedModules").Count != 0 || List(mgr, "PendingModules").Count != 0)
@@ -467,6 +519,13 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
                 BindGaols(module, actor);
                 phaseIndex = GaolsPhase;
             }
+            else if (tea != null)
+            {
+                var type = boss.GetType().Assembly.GetType(TeaNamespace + "TEA", true)!;
+                module = Activator.CreateInstance(type, [world, TeaSeed(actor)])!;
+                tea.Bind(module);
+                phaseIndex = scenarioName == WormholeScenario ? WormholePhase : LimitCutPhase;
+            }
             else
             {
                 // The constructor selects its state machine using P1's OID. Clone only the managed
@@ -489,7 +548,8 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
             Write(entry, "Duration", (float)Math.Max(0, setup.Delay - elapsed));
             Write(phase, "InitialState", entry);
             // Retail's phase completion condition expects the absent P1 actor to be dead
-            // (for Titan Gaols, the absent Garuda would end the Titan phase immediately).
+            // (for Titan Gaols, the absent Garuda would end the Titan phase immediately; TEA's
+            // BJ+CC and Alexander Prime checks read boss HP, which the simulation does not model).
             if (!isExaflares && uwuActors == null) Write(phase, "Update", null);
             var now = (DateTime)Read(world, "CurrentTime")!;
             if (isExaflares) StartExaflares(machine, now);
@@ -512,7 +572,7 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
                 throw new InvalidOperationException("Encounter module was not loaded. Enable it in Bossmod's supported fights settings.");
             Write(mgr, "ActiveModule", module);
             Invoke(Read(mgr, "ModuleActivated")!, "Fire", module);
-            var encounterName = isExaflares ? "UCoB" : uwuActors != null || isGaols ? "UWU" : "FRU";
+            var encounterName = isExaflares ? "UCoB" : uwuActors != null || isGaols ? "UWU" : tea != null ? "TEA" : "FRU";
             Report($"Connected: {encounterName} {setup.Label}.");
         }
         catch { Release(); throw; }

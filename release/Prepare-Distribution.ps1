@@ -11,9 +11,9 @@ $plugin = (Resolve-Path -LiteralPath $PluginDirectory).ProviderPath
 $out = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputDirectory)
 if (Test-Path -LiteralPath $out) { throw 'Output directory already exists; use a new -OutputDirectory.' }
 $expected = [ordered]@{
-    'AnoBossBridge.dll' = '21a15d047820a49db82594caa12e82f5a10d2bc38314ceb54533abe0fb0537bd'
-    'AnoBossBridge.deps.json' = 'f166ec090f1255f7136240ea5373d41e4956994a8b0c544c838701382967ade2'
-    'AnoBossBridge.json' = 'c1785b69bcca648cd129ee76c69900a951370870788fe044e68d3b96f95ae81f'
+    'AnoBossBridge.dll' = '5f665b32efbb7e6fb03bdc5446bad9a932fba6e616630a59e66ea870c1d3fb6a'
+    'AnoBossBridge.deps.json' = 'fda15393c328b6832ddde997168a30d8ee3a835eb9e44acbdd3d79f1c5f6620c'
+    'AnoBossBridge.json' = '1b564bf422064f1a7fa2cb5cd44f721b6401a2e656bf34d46df1a5f37690a6f8'
 }
 foreach ($name in $expected.Keys) {
     $path = Join-Path $plugin $name
@@ -33,7 +33,7 @@ if ($entry -isnot [System.Management.Automation.PSCustomObject]) { throw 'Expect
 foreach ($property in @('DownloadLinkInstall','DownloadLinkUpdate','IconUrl','LastUpdate','IsTestingExclusive','IsHide','Name','InternalName','AssemblyVersion','DalamudApiLevel','ApplicableVersion','Author')) {
     if ($null -eq $entry.PSObject.Properties[$property]) { throw "Missing store property: $property" }
 }
-foreach ($key in @('Name','InternalName','AssemblyVersion','DalamudApiLevel','ApplicableVersion','Author','Changelog')) {
+foreach ($key in @('Name','InternalName','AssemblyVersion','DalamudApiLevel','ApplicableVersion','Author','Changelog','RepoUrl')) {
     if ($entry.$key -ne $manifest.$key) { throw "Manifest/feed mismatch: $key" }
 }
 if ([Reflection.AssemblyName]::GetAssemblyName((Join-Path $plugin 'AnoBossBridge.dll')).Version.ToString() -ne $manifest.AssemblyVersion) { throw 'Assembly version mismatch' }
@@ -86,7 +86,7 @@ try {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'SOURCE.md') -Destination (Join-Path $binaryStage 'SOURCE.md')
     foreach ($path in $sourceFiles) { Copy-RelativeFile $root $sourceStage $path }
     $binaryZip = Join-Path $result 'latest.zip'
-    $sourceZip = Join-Path $result 'SimBridge-v0.9.3-source.zip'
+    $sourceZip = Join-Path $result 'SimBridge-v0.9.4-source.zip'
     [IO.Compression.ZipFile]::CreateFromDirectory($binaryStage,$binaryZip,[IO.Compression.CompressionLevel]::Optimal,$false)
     [IO.Compression.ZipFile]::CreateFromDirectory($sourceStage,$sourceZip,[IO.Compression.CompressionLevel]::Optimal,$false)
     Verify-ZipEntries $binaryZip (@($expected.Keys) + $noticeFiles + @('SOURCE.md')) $true

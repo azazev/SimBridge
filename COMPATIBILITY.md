@@ -1,5 +1,16 @@
 # Compatibility and known limitations
 
+## v0.9.4
+
+With BossMod Reborn 7.5.8.15 and AnoMech 0.5.3.0 on Dalamud 15.0.4.2 (API 15), the ten offline groups and all 18 installed compatibility groups passed; the same suite also passed with AnoMech 0.5.2.0. The two new groups (TEA Limit Cut and Wormhole Formation) were generated against these versions; the 16 existing groups are unchanged and regenerate identically from AnoMech 0.5.3.0.
+
+AnoMech 0.5.3.0 was reviewed against 0.5.2.0. In the supported scenarios the simulated timelines, action IDs and timings are the same. Differences: some statuses are now applied by the boss action instead of a separate timeline step (Apocalypse, Ultimate Annihilation's Searing Wind), Light Rampant adds a Weight of Light pairing step, UCoB Exaflares spawns Bahamut facing the other way, Wormhole body casts go through named actions, and the Ultimate Predation party AI was reworked. None of these change what BossMod's native modules read.
+
+Owner live checks on December 9, 2026, with a development build on AnoMech 0.5.3.0:
+- **TEA Limit Cut:** BossMod received all eight number markers and followed Hit 1, 3, 5 and 7 through the intermission end on time. The "Order: N" text and the first safe spot matched the simulation's AI, and the run succeeded.
+- **TEA Wormhole Formation:** every native state from Wormhole Formation through the chakrams, the three wormhole soaks, the stack and Enumerations matched the simulation. "Soak the wormhole!" appeared and the odd/even safe spots matched the simulation's AI. The run succeeded.
+- **Light Rampant** still connected and followed the native sequence on AnoMech 0.5.3.0.
+
 ## v0.9.3
 
 With BossMod Reborn 7.5.8.15 and AnoMech 0.5.2.0 on Dalamud 15.0.4.2 (API 15), the ten offline groups and all 16 installed compatibility groups passed. The two new groups (Titan Gaols and Ultimate Annihilation) were generated against these versions; the 14 existing groups are unchanged. BossMod's UWU module did not change between 7.5.8.14 and 7.5.8.15 apart from one Magitek Bits component outside the covered scenarios; v0.9.3 was only run against the installed 7.5.8.15.
@@ -66,6 +77,7 @@ BossMod's existing module decides what guidance is available. SimBridge does not
 - **Diamond Dust:** one intermittent Frigid Stone AOE-versus-cone-bait guidance mismatch was observed during private installer testing (M2, NA · Partner Swap). It was not reproduced in two subsequent attempts after reinstalling. The cause is unconfirmed; reinstalling is not an established fix. Diagnostics did not capture sufficient per-target assignment detail to rule out a synchronization edge case. Follow the simulation's actual markers when guidance disagrees and report the variation. This remains an experimental-beta investigation item.
 - **Crystallize Time:** all eight debuff and side combinations were tested (v0.9.3) and the owner confirmed NAUR compatibility. Red claw sides are set from AnoMech's NA priority; all other positions come from BossMod's native module and its Crystallize Time settings. The previously accepted rewind-position discrepancy was not re-examined separately. No additional markers are inserted.
 - **Titan Gaols:** AnoMech breaks the gaols about one to two seconds after the final Tumult hit, while BossMod's gaol component (gaol target circles and the freefire warnings around gaoled players) ends at that hit, as it would in the real fight where the gaols break earlier. For that last moment in the simulation the warnings may already be gone; sludge puddles are still shown. BossMod's "Gaols: A > B > C" order text needs BossMod party roles for the simulated party, which it does not have, so that text may not appear. Real encounters are unaffected.
+- **TEA Limit Cut and Wormhole Formation:** AnoMech starts both simulations after Living Liquid, so BossMod's module is built with Living Liquid already defeated and enters at the mechanic itself; earlier P1 and P2 states are skipped. Wormhole guidance follows BossMod's built-in strategy (odd numbers west, even east, soak order 5/6, 7/8, 1/2), which matches AnoMech's NAUR AI; other numbering strategies are not supported by BossMod's module. Each mechanic was checked live once (December 9, 2026); full role coverage is unverified.
 - **Paradise Regained:** limited in-game validation; full variation coverage is unverified.
 - **Other supported encounters:** selected configurations have been tested, but no exhaustive role/strategy certification is implied.
 - **Unsupported simulations:** SimBridge tries to prevent non-supported BossMod modules from lingering **only when it can positively identify simulation actors and its protection checks succeed**. It cannot provide this protection when unloaded, disabled or incompatible.

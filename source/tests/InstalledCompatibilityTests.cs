@@ -4,7 +4,7 @@ using AnoBossBridge;
 
 internal static class InstalledCompatibilityTests
 {
-    internal static string AnoVersion => Environment.GetEnvironmentVariable("SIMBRIDGE_TEST_ANOMECH_VERSION") ?? "0.5.2.0";
+    internal static string AnoVersion => Environment.GetEnvironmentVariable("SIMBRIDGE_TEST_ANOMECH_VERSION") ?? "0.5.3.0";
     internal static string AnoDirectory => Environment.GetEnvironmentVariable("SIMBRIDGE_TEST_ANOMECH_DIRECTORY")
         ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "XIVLauncher", "installedPlugins", "AnoMech", AnoVersion);
 
@@ -54,6 +54,7 @@ internal static class InstalledCompatibilityTests
                     nodes[type] = Activator.CreateInstance(type)!;
                 }
                 VerifyUwu(boss);
+                VerifyTea(boss);
                 VerifyExaflares(boss);
                 var watch = Stopwatch.StartNew();
                 var result = new Compatibility(boss, ano);
@@ -67,6 +68,69 @@ internal static class InstalledCompatibilityTests
             finally { context.Unload(); }
         }
         Console.WriteLine($"PASS 10/10: reviewed contracts and normalized behavior guards across installed BossMod {string.Join(", ", versions)} with AnoMech {AnoVersion}");
+    }
+
+    private static void VerifyTea(System.Reflection.Assembly boss)
+    {
+        object Bare(Type type) => System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(type);
+        var teaType = boss.GetType(Activation.TeaNamespace + "TEA", true)!;
+        var actor = boss.GetType("BossMod.Actor", true)!;
+        object Live(uint oid)
+        {
+            var a = Bare(actor);
+            Activation.Write(a, "OID", oid);
+            Activation.Write(a, "IsTargetable", true);
+            return a;
+        }
+        var bj = Live(Activation.BruteJusticeOid);
+        var cc = Live(Activation.CruiseChaserOid);
+        var alex = Live(Activation.AlexanderPrimeOid);
+
+        // AnoMech spawns no Living Liquid, so the native TEA primary is a destroyed constructor seed.
+        var seed = Activation.TeaSeed(cc);
+        if (!Equals(Probe.Read(seed, "OID"), Activation.LivingLiquidOid) || Probe.Read(seed, "IsDestroyed") is not true
+            || !Equals(Probe.Read(cc, "OID"), Activation.CruiseChaserOid) || Probe.Read(cc, "IsDestroyed") is not false
+            || Probe.Read(cc, "IsTargetable") is not true)
+            throw new Exception("TEA seed changed the live Cruise Chaser.");
+        object Encounter(object primary)
+        {
+            var encounter = Bare(teaType);
+            Activation.Write(encounter, "PrimaryActor", primary);
+            return encounter;
+        }
+        var limitCut = Encounter(seed);
+        new Activation.TeaActors(bj, cc, null).Bind(limitCut);
+        var wormhole = Encounter(Activation.TeaSeed(alex));
+        new Activation.TeaActors(bj, cc, alex).Bind(wormhole);
+        if (!ReferenceEquals(teaType.GetMethod("AlexPrime")!.Invoke(wormhole, null), alex)
+            || teaType.GetMethod("AlexPrime")!.Invoke(limitCut, null) != null)
+            throw new Exception("TEA Alexander Prime binding failed.");
+        var rejected = false;
+        try { new Activation.TeaActors(bj, cc, null).Bind(Encounter(Live(Activation.LivingLiquidOid))); }
+        catch (InvalidOperationException) { rejected = true; }
+        if (!rejected) throw new Exception("TEA accepted a live Living Liquid primary.");
+
+        var builder = Activator.CreateInstance(boss.GetType(Activation.TeaNamespace + "TEAStates", true)!, [limitCut])!;
+        var machine = builder.GetType().GetMethod("Build")!.Invoke(builder, null);
+        var phases = (System.Collections.IList)Probe.Read(machine, "Phases")!;
+        var lc = Activation.Entry(Activation.LimitCutScenario);
+        var lcInitial = Probe.Read(phases[Activation.LimitCutPhase], "InitialState")!;
+        if (Convert.ToUInt32(Probe.Read(lcInitial, "ID")) != 0x01000000u)
+            throw new Exception("TEA BJ+CC phase no longer opens with the intermission.");
+        var lcEntry = Activation.FindState(lcInitial, lc.State);
+        // Hits 1/3/5/7, J-Kick and the intermission end.
+        foreach (uint offset in new uint[] { 0x20, 0x30, 0x40, 0x50, 0x100, 0x101 })
+            Activation.FindState(lcEntry, 0x01000000u + offset);
+        var wh = Activation.Entry(Activation.WormholeScenario);
+        var whEntry = Activation.FindState(Probe.Read(phases[Activation.WormholePhase], "InitialState")!, wh.State);
+        // Formation, Void of Repentance, Super Jump, chakrams, Sacrament, Apocalyptic Ray, wormholes 1-3,
+        // Incinerating Heat, the final Limit Cut hit, Alexander's return and the Enumerations.
+        foreach (uint offset in new uint[] { 0x10, 0x100, 0x110, 0x120, 0x130, 0x140, 0x200, 0x210, 0x220, 0x230, 0x240, 0x250, 0x260, 0x300, 0x310, 0x320, 0x330, 0x340 })
+            Activation.FindState(whEntry, wh.State + offset);
+
+        if (!Activation.IsSupported(Activation.LimitCutScenario) || !Activation.IsSupported(Activation.WormholeScenario))
+            throw new Exception("TEA scenario scope changed.");
+        Console.WriteLine("TEA: Living Liquid seed isolation, Brute Justice/Cruise Chaser/Alexander Prime binding and rejection, Limit Cut intermission entry and hits, Wormhole Formation entry and native sequence passed.");
     }
 
     private static void VerifyExaflares(System.Reflection.Assembly boss)

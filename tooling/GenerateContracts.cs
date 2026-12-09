@@ -7,7 +7,7 @@ using AnoBossBridge;
 var pluginStore = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "XIVLauncher", "installedPlugins");
 var hooks = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "XIVLauncher", "addon", "Hooks", "dev");
 var bossDir = Path.Combine(pluginStore, "BossModReborn", args[0]);
-var anoDir = Path.Combine(pluginStore, "AnoMech", args.Length > 2 ? args[2] : "0.5.2.0"); // Titan Gaols and Ultimate Annihilation need 0.5.2.0
+var anoDir = Path.Combine(pluginStore, "AnoMech", args.Length > 2 ? args[2] : "0.5.3.0"); // Titan Gaols and Ultimate Annihilation need 0.5.2.0 or later; the v0.9.4 groups were checked against 0.5.3.0
 AssemblyLoadContext.Default.Resolving += (_, name) =>
 {
     foreach (var dir in new[] { bossDir, anoDir, hooks })
@@ -122,6 +122,39 @@ foreach (var scenario in Compatibility.Scenarios)
         // Entry is the Geocrush cast inside P3WeightOfTheLandGeocrush; P3WeightOfTheLand is supplied as natively active.
         Add(scenario, B(uwu + "UWUStates"), "Phase3Titan P3WeightOfTheLandGeocrush P3GeocrushSide P3UpheavalGaolsLandslideTumult", true);
         Add(scenario, B(uwu + "P3WeightOfTheLand"));
+        Add(scenario, B("BossMod.Actor"), "IsDestroyed IsTargetable");
+        continue;
+    }
+    if (scenario is Activation.LimitCutScenario or Activation.WormholeScenario)
+    {
+        // AnoMech spawns no Living Liquid; the TEA primary is a destroyed constructor seed and the
+        // simulation's bosses are bound to the native lazy fields. Phase indexes come from the TEAStates constructor.
+        const string tea = Activation.TeaNamespace;
+        var wormhole = scenario == Activation.WormholeScenario;
+        Add(scenario, A(scenario));
+        Add(scenario, A("AnoMech.Scenarios.Tea.TeaConstants+BNpcBaseId"), wormhole ? "BruteJustice CruiseChaser AlexanderPrime SteamChakram" : "BruteJustice CruiseChaser");
+        Add(scenario, B(tea + "TEA"), ".ctor _bruteJustice _cruiseChaser _alexPrime");
+        Add(scenario, B(tea + "TEA"), "BossP1 LiquidHand BruteJustice CruiseChaser AlexPrime PerfectAlex UpdateModule", true);
+        Add(scenario, B(tea + "TEAStates"), ".ctor", true);
+        Add(scenario, B(tea + "LimitCut"), "PlayerOrder");
+        Add(scenario, B(tea + "LimitCut"), "OnEventIcon OnEventCast Update", true);
+        if (wormhole)
+        {
+            Add(scenario, B(tea + "OID"), "BossP1 BruteJustice CruiseChaser AlexanderPrime SteamChakram Wormhole1");
+            Add(scenario, B(tea + "AID"), "WormholeFormation VoidOfRepentance SuperJump SuperJumpAOE EyeOfTheChakram SacramentWormhole ApocalypticRay ApocalypticRayAOE Repentance1 Repentance2 Repentance3 IncineratingHeat Enumeration AlphaSwordP2 SuperBlasstyChargeP3");
+            Add(scenario, B(tea + "IconID"), "Enumeration IncineratingHeat");
+            Add(scenario, B(tea + "TEAStates"), "Phase3AlexanderPrime P3WormholeFormation", true);
+            foreach (var name in new[] { "P3WormholeLimitCut", "P3WormholeRepentance", "P3WormholeSacrament", "P2EyeOfTheChakram", "P2SuperJump", "P3ApocalypticRay", "P3WormholeIncineratingHeat", "P3WormholeEnumeration" })
+                Add(scenario, B(tea + name));
+        }
+        else
+        {
+            Add(scenario, B(tea + "OID"), "BossP1 BruteJustice CruiseChaser AlexanderPrime");
+            Add(scenario, B(tea + "AID"), "HawkBlasterIntermission AlphaSwordP2 SuperBlasstyChargeP2 JKick");
+            Add(scenario, B(tea + "TEAStates"), "Phase2BruteJusticeCruiseChaser P2Intermission", true);
+            foreach (var name in new[] { "P2IntermissionLimitCut", "P2IntermissionHawkBlaster", "P2JKick" })
+                Add(scenario, B(tea + name));
+        }
         Add(scenario, B("BossMod.Actor"), "IsDestroyed IsTargetable");
         continue;
     }

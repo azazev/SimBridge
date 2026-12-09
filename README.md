@@ -4,15 +4,15 @@
 
 Developed by **azazev**.
 
-[v0.9.3](https://github.com/azazev/SimBridge/releases/tag/v0.9.3) is available through the SimBridge custom Dalamud repository.
+[v0.9.4](https://github.com/azazev/SimBridge/releases/tag/v0.9.4) is available through the SimBridge custom Dalamud repository.
 
-The v0.9.3 patch adds UWU Titan Gaols and Ultimate Annihilation with BossMod Reborn's native guidance and removes the rotation notice from the connect message. Crystallize Time was checked against NAUR for all eight debuffs. It targets BossMod Reborn 7.5.8.15 with AnoMech 0.5.2.0. Login is quiet. Entering an inn while SimBridge is ready displays one notice. The thirteen supported simulations are listed below.
+The v0.9.4 patch adds TEA Limit Cut and Wormhole Formation with BossMod Reborn's native guidance, and the plugin installer now shows the changelog. It targets BossMod Reborn 7.5.8.15 with AnoMech 0.5.3.0. Login is quiet. Entering an inn while SimBridge is ready displays one notice. The fifteen supported simulations are listed below.
 
 ## What it does
 
 SimBridge lets supported BossMod Reborn encounter modules operate within selected AnoMech simulations. It reuses the upstream module's existing encounter guidance.
 
-- Supports thirteen simulations across Futures Rewritten (Ultimate), The Weapon's Refrain (Ultimate), and The Unending Coil of Bahamut (Ultimate).
+- Supports fifteen simulations across Futures Rewritten (Ultimate), The Epic of Alexander (Ultimate), The Weapon's Refrain (Ultimate), and The Unending Coil of Bahamut (Ultimate).
 - Connects only when the corresponding simulation and supported BossMod module can be positively identified.
 - Keeps unsupported BossMod modules out of simulations when its simulation-protection checks succeed.
 - Recovers from supported dependency reload scenarios; reconnecting during a run requires a **fresh simulation**.
@@ -26,7 +26,7 @@ SimBridge lets supported BossMod Reborn encounter modules operate within selecte
 - [AnoMech](https://github.com/anomek/AnoMech)
 - [BossMod Reborn](https://github.com/FFXIV-CombatReborn/BossmodReborn)
 
-The verified live configuration for this development baseline was **AnoMech 0.5.2.0** and **BossMod Reborn 7.5.8.15**. Compatibility checks can accept other versions, but passing checks does not guarantee future behavior.
+The verified live configuration for this development baseline was **AnoMech 0.5.3.0** and **BossMod Reborn 7.5.8.15**. Compatibility checks can accept other versions, but passing checks does not guarantee future behavior.
 
 ## Supported content
 
@@ -40,6 +40,11 @@ The verified live configuration for this development baseline was **AnoMech 0.5.
 - P4 - Crystallize Time
 - P5 - Fulgent Blade
 - P5 - Paradise Regained
+
+### The Epic of Alexander (Ultimate) — TEA
+
+- P2 - Limit Cut
+- P3 - Wormhole Formation
 
 ### The Weapon's Refrain (Ultimate) — UWU
 

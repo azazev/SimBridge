@@ -14,7 +14,7 @@ internal sealed class Compatibility
             ?? throw new InvalidOperationException("Embedded compatibility profile missing"))!);
     internal static readonly string[] Scenarios = [Activation.Scenario, Activation.DarklitScenario, Activation.RelativityScenario,
         Activation.CrystallizeScenario, Activation.DiamondScenario, Activation.FulgentScenario, Activation.LightRampantScenario, Activation.ParadiseScenario, Activation.PredationScenario, Activation.SuppressionScenario, Activation.ExaflaresScenario,
-        Activation.AnnihilationScenario, Activation.GaolsScenario];
+        Activation.AnnihilationScenario, Activation.GaolsScenario, Activation.LimitCutScenario, Activation.WormholeScenario];
     internal Dictionary<string, string[]> Issues { get; } = [];
     internal string BossVersion { get; }
     internal string AnoVersion { get; }

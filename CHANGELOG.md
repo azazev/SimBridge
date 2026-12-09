@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.9.4
+
+New AnoMech simulations
+- The Epic of Alexander (Ultimate): Limit Cut (P2 intermission) and Wormhole Formation (P3).
+
+SimBridge now supports 15 simulations. Both additions use BossMod Reborn's native TEA guidance. AnoMech starts both simulations without Living Liquid, so SimBridge builds BossMod's TEA module with Living Liquid marked as already defeated, binds the simulated Brute Justice, Cruise Chaser and (for Wormhole) Alexander Prime, and enters the native sequence at the first Limit Cut hit or at the Wormhole Formation cast. BossMod's Limit Cut guidance reads the simulation's number markers; its Wormhole guidance uses odd west and even east with the 5/6, 7/8, 1/2 soak order, which matches AnoMech's NAUR AI.
+
+Other changes
+- The plugin installer now shows this changelog. The plugin manifest was missing the repository link that Dalamud uses to match it with the feed.
+- Two compatibility groups were added for the new simulations (18 in total). The existing 16 groups are unchanged.
+- AnoMech 0.5.3.0 is now the test baseline. Its changes were reviewed: the supported scenarios run the same timelines, and the existing groups pass unchanged on both 0.5.2.0 and 0.5.3.0.
+
+Tested with BossMod Reborn 7.5.8.15, AnoMech 0.5.3.0 and Dalamud 15.0.4.2 (API 15).
+
 ## 0.9.3
 
 New AnoMech simulations
