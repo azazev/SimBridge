@@ -4,7 +4,7 @@ using AnoBossBridge;
 
 internal static class InstalledCompatibilityTests
 {
-    internal static string AnoVersion => Environment.GetEnvironmentVariable("SIMBRIDGE_TEST_ANOMECH_VERSION") ?? "0.5.2.0";
+    internal static string AnoVersion => Environment.GetEnvironmentVariable("SIMBRIDGE_TEST_ANOMECH_VERSION") ?? "0.5.3.0";
     internal static string AnoDirectory => Environment.GetEnvironmentVariable("SIMBRIDGE_TEST_ANOMECH_DIRECTORY")
         ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "XIVLauncher", "installedPlugins", "AnoMech", AnoVersion);
 

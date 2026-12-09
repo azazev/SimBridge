@@ -7,7 +7,7 @@ using AnoBossBridge;
 var pluginStore = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "XIVLauncher", "installedPlugins");
 var hooks = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "XIVLauncher", "addon", "Hooks", "dev");
 var bossDir = Path.Combine(pluginStore, "BossModReborn", args[0]);
-var anoDir = Path.Combine(pluginStore, "AnoMech", args.Length > 2 ? args[2] : "0.5.2.0"); // Titan Gaols and Ultimate Annihilation need 0.5.2.0
+var anoDir = Path.Combine(pluginStore, "AnoMech", args.Length > 2 ? args[2] : "0.5.3.0"); // Titan Gaols and Ultimate Annihilation need 0.5.2.0 or later; the v0.9.4 groups were checked against 0.5.3.0
 AssemblyLoadContext.Default.Resolving += (_, name) =>
 {
     foreach (var dir in new[] { bossDir, anoDir, hooks })

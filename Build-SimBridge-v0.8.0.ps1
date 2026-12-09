@@ -15,14 +15,14 @@ if ($Mode -eq 'ValidateOnly') {
     return
 }
 $dll = Join-Path $root 'source\bin\Release\AnoBossBridge.dll'
-if ([Reflection.AssemblyName]::GetAssemblyName($dll).Version.ToString() -ne '0.9.3.0') { throw 'Unexpected assembly version' }
+if ([Reflection.AssemblyName]::GetAssemblyName($dll).Version.ToString() -ne '0.9.4.0') { throw 'Unexpected assembly version' }
 if ($Mode -eq 'BuildOnly') {
     Write-Output 'Build only: assembly version verified; offline tests not run and plugin folder not updated.'
     return
 }
 $manifest = Get-Content -LiteralPath (Join-Path $root 'plugin\AnoBossBridge.json') -Raw | ConvertFrom-Json
-if ($manifest.AssemblyVersion -ne '0.9.3.0' -or $manifest.InternalName -ne 'AnoBossBridge') { throw 'Manifest version or identity mismatch' }
+if ($manifest.AssemblyVersion -ne '0.9.4.0' -or $manifest.InternalName -ne 'AnoBossBridge') { throw 'Manifest version or identity mismatch' }
 $deps = Get-Content -LiteralPath (Join-Path $root 'plugin\AnoBossBridge.deps.json') -Raw | ConvertFrom-Json
-if (-not $deps.libraries.PSObject.Properties['AnoBossBridge/0.9.3.0']) { throw 'Dependency metadata version mismatch' }
+if (-not $deps.libraries.PSObject.Properties['AnoBossBridge/0.9.4.0']) { throw 'Dependency metadata version mismatch' }
 Copy-Item -LiteralPath $dll -Destination (Join-Path $root 'plugin\AnoBossBridge.dll') -Force
 Write-Output "Build and 10 offline test groups passed for selected BossMod target(s): $($BossModVersions -join ', '). Plugin folder ready for manual verification. Live tests remain separate."
