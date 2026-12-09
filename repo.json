@@ -3,7 +3,7 @@
     "Author": "azazev",
     "Name": "SimBridge",
     "InternalName": "AnoBossBridge",
-    "AssemblyVersion": "0.9.3.0",
+    "AssemblyVersion": "0.9.4.0",
     "Description": "An experimental Dalamud compatibility plugin connecting AnoMech simulations with BossMod Reborn encounter modules. Requires both plugins.",
     "Punchline": "Experimental AnoMech encounter activation for BossmodReborn.",
     "ApplicableVersion": "any",
@@ -18,10 +18,10 @@
     "RepoUrl": "https://github.com/azazev/SimBridge",
     "IsHide": false,
     "IsTestingExclusive": false,
-    "DownloadLinkInstall": "https://github.com/azazev/SimBridge/releases/download/v0.9.3/latest.zip",
-    "DownloadLinkUpdate": "https://github.com/azazev/SimBridge/releases/download/v0.9.3/latest.zip",
-    "LastUpdate": 1796609294,
-    "Changelog": "Adds UWU Titan Gaols and Ultimate Annihilation with BossMod Reborn's native guidance, bringing SimBridge to 13 simulations. The connect message no longer mentions BossMod rotation. Crystallize Time was checked against NAUR for all eight debuffs. Tested with BossMod Reborn 7.5.8.15 and AnoMech 0.5.2.0.",
+    "DownloadLinkInstall": "https://github.com/azazev/SimBridge/releases/download/v0.9.4/latest.zip",
+    "DownloadLinkUpdate": "https://github.com/azazev/SimBridge/releases/download/v0.9.4/latest.zip",
+    "LastUpdate": 1796854094,
+    "Changelog": "## What's Changed\n* Adds The Epic of Alexander (Ultimate): Limit Cut and Wormhole Formation, with BossMod Reborn's native guidance. SimBridge now supports 15 simulations.\n* The changelog now shows in the Dalamud plugin installer.\n* Tested with BossMod Reborn 7.5.8.15 and AnoMech 0.5.3.0.",
     "IconUrl": "https://raw.githubusercontent.com/azazev/SimBridge/main/assets/icon.png"
   }
 ]
