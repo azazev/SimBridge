@@ -3668,6 +3668,758 @@
           }
         ]
       }
+    ],
+    "AnoMech.Scenarios.Tea.I1LimitCut.TeaI1LimitCutScenario": [
+      {
+        "Dependency": "AnoMech",
+        "Type": "AnoMech.Scenarios.Tea.I1LimitCut.TeaI1LimitCutScenario",
+        "Members": []
+      },
+      {
+        "Dependency": "AnoMech",
+        "Type": "AnoMech.Scenarios.Tea.TeaConstants\u002BBNpcBaseId",
+        "Members": [
+          {
+            "Name": "BruteJustice",
+            "Shapes": [
+              "F:System.UInt32:Public, Static, Literal, HasDefault:11340"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "CruiseChaser",
+            "Shapes": [
+              "F:System.UInt32:Public, Static, Literal, HasDefault:11342"
+            ],
+            "Bodies": null
+          }
+        ]
+      },
+      {
+        "Dependency": "BossMod",
+        "Type": "BossMod.Shadowbringers.Ultimate.TEA.TEA",
+        "Members": [
+          {
+            "Name": ".ctor",
+            "Shapes": [
+              "M:Private, HideBySig, SpecialName, RTSpecialName:0:void(BossMod.WorldState,BossMod.Actor,System.ValueTuple\u00602\u003CBossMod.WPos,BossMod.ArenaBoundsCustom\u003E)",
+              "M:Public, HideBySig, SpecialName, RTSpecialName:0:void(BossMod.WorldState,BossMod.Actor)"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "_bruteJustice",
+            "Shapes": [
+              "F:BossMod.Actor:Private:"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "_cruiseChaser",
+            "Shapes": [
+              "F:BossMod.Actor:Private:"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "_alexPrime",
+            "Shapes": [
+              "F:BossMod.Actor:Private:"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "BossP1",
+            "Shapes": [
+              "M:Public, HideBySig:0:BossMod.Actor()"
+            ],
+            "Bodies": [
+              "469BD52D9B7B509853FFE6B1E26A8E06FE79A98D9F31B6BD6B26719EEB8D64FB"
+            ]
+          },
+          {
+            "Name": "LiquidHand",
+            "Shapes": [
+              "M:Public, HideBySig:0:BossMod.Actor()"
+            ],
+            "Bodies": [
+              "BD1BB26D41407D6EC84E275AAA07D98FDDCA897F501E2F8529679E33926AAA50"
+            ]
+          },
+          {
+            "Name": "BruteJustice",
+            "Shapes": [
+              "M:Public, HideBySig:0:BossMod.Actor()"
+            ],
+            "Bodies": [
+              "2667D27A0D34B315FCC57AC5590AB550224AECDEB3048B3B3C08F1B4F49B487A"
+            ]
+          },
+          {
+            "Name": "CruiseChaser",
+            "Shapes": [
+              "M:Public, HideBySig:0:BossMod.Actor()"
+            ],
+            "Bodies": [
+              "270AA64C8AE0D29232BBC208585257184E76E3411769D76F86C271900E008508"
+            ]
+          },
+          {
+            "Name": "AlexPrime",
+            "Shapes": [
+              "M:Public, HideBySig:0:BossMod.Actor()"
+            ],
+            "Bodies": [
+              "84EAD2803AF7C769E5DF69ED25F1467D7B4B07406F93C6F8DA312A03C1E4BE6A"
+            ]
+          },
+          {
+            "Name": "PerfectAlex",
+            "Shapes": [
+              "M:Public, HideBySig:0:BossMod.Actor()"
+            ],
+            "Bodies": [
+              "D867EA9A6C9D7B34287C0D39CA7F095E879A8715661CC97D4882F1B274F3AF90"
+            ]
+          },
+          {
+            "Name": "UpdateModule",
+            "Shapes": [
+              "M:Family, Virtual, HideBySig:0:System.Void()"
+            ],
+            "Bodies": [
+              "424CFDD2C46C0E35F076804ADA86C36A5A5F3A56F69978B394CF205908121C60"
+            ]
+          }
+        ]
+      },
+      {
+        "Dependency": "BossMod",
+        "Type": "BossMod.Shadowbringers.Ultimate.TEA.TEAStates",
+        "Members": [
+          {
+            "Name": ".ctor",
+            "Shapes": [
+              "M:Public, HideBySig, SpecialName, RTSpecialName:0:void(BossMod.Shadowbringers.Ultimate.TEA.TEA)"
+            ],
+            "Bodies": [
+              "80D19AF679888673BAE45371E97CB7E87051D6270B2F1FA03F26BA35A7B20F92"
+            ]
+          },
+          {
+            "Name": "Phase2BruteJusticeCruiseChaser",
+            "Shapes": [
+              "M:Private, HideBySig:0:System.Void(System.UInt32)"
+            ],
+            "Bodies": [
+              "177BF1724EE5C187B646594D31D8500ABC0B2531E811C4366FC47C44376FEC93"
+            ]
+          },
+          {
+            "Name": "P2Intermission",
+            "Shapes": [
+              "M:Private, HideBySig:0:System.Void(System.UInt32,System.Single)"
+            ],
+            "Bodies": [
+              "26E1D55FCA050421C3F663BF5098666FB02964887626F1CECD22B9A84003BD97"
+            ]
+          }
+        ]
+      },
+      {
+        "Dependency": "BossMod",
+        "Type": "BossMod.Shadowbringers.Ultimate.TEA.LimitCut",
+        "Members": [
+          {
+            "Name": "PlayerOrder",
+            "Shapes": [
+              "F:System.Int32[]:Public:"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "OnEventIcon",
+            "Shapes": [
+              "M:Public, Virtual, HideBySig:0:System.Void(BossMod.Actor,System.UInt32,System.UInt64)"
+            ],
+            "Bodies": [
+              "B52C7D554252CCF8968E79E5AF5FA7840E1242A2588C032D87CEC815748FC80E"
+            ]
+          },
+          {
+            "Name": "OnEventCast",
+            "Shapes": [
+              "M:Public, Virtual, HideBySig:0:System.Void(BossMod.Actor,BossMod.ActorCastEvent)"
+            ],
+            "Bodies": [
+              "B8837D7FB83E4BBA0EB4BF29054A5A41F3F3B31016A803AEF08EE36E7EC46A6A"
+            ]
+          },
+          {
+            "Name": "Update",
+            "Shapes": [
+              "M:Public, Virtual, HideBySig:0:System.Void()"
+            ],
+            "Bodies": [
+              "B8C516567B29A0C82CC321D650BC485440959FE50F0978948589E6D266F9F993"
+            ]
+          }
+        ]
+      },
+      {
+        "Dependency": "BossMod",
+        "Type": "BossMod.Shadowbringers.Ultimate.TEA.OID",
+        "Members": [
+          {
+            "Name": "BossP1",
+            "Shapes": [
+              "F:BossMod.Shadowbringers.Ultimate.TEA.OID:Public, Static, Literal, HasDefault:11335"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "BruteJustice",
+            "Shapes": [
+              "F:BossMod.Shadowbringers.Ultimate.TEA.OID:Public, Static, Literal, HasDefault:11340"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "CruiseChaser",
+            "Shapes": [
+              "F:BossMod.Shadowbringers.Ultimate.TEA.OID:Public, Static, Literal, HasDefault:11342"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "AlexanderPrime",
+            "Shapes": [
+              "F:BossMod.Shadowbringers.Ultimate.TEA.OID:Public, Static, Literal, HasDefault:11347"
+            ],
+            "Bodies": null
+          }
+        ]
+      },
+      {
+        "Dependency": "BossMod",
+        "Type": "BossMod.Shadowbringers.Ultimate.TEA.AID",
+        "Members": [
+          {
+            "Name": "HawkBlasterIntermission",
+            "Shapes": [
+              "F:BossMod.Shadowbringers.Ultimate.TEA.AID:Public, Static, Literal, HasDefault:18480"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "AlphaSwordP2",
+            "Shapes": [
+              "F:BossMod.Shadowbringers.Ultimate.TEA.AID:Public, Static, Literal, HasDefault:18484"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "SuperBlasstyChargeP2",
+            "Shapes": [
+              "F:BossMod.Shadowbringers.Ultimate.TEA.AID:Public, Static, Literal, HasDefault:19279"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "JKick",
+            "Shapes": [
+              "F:BossMod.Shadowbringers.Ultimate.TEA.AID:Public, Static, Literal, HasDefault:18516"
+            ],
+            "Bodies": null
+          }
+        ]
+      },
+      {
+        "Dependency": "BossMod",
+        "Type": "BossMod.Shadowbringers.Ultimate.TEA.P2IntermissionLimitCut",
+        "Members": []
+      },
+      {
+        "Dependency": "BossMod",
+        "Type": "BossMod.Shadowbringers.Ultimate.TEA.P2IntermissionHawkBlaster",
+        "Members": []
+      },
+      {
+        "Dependency": "BossMod",
+        "Type": "BossMod.Shadowbringers.Ultimate.TEA.P2JKick",
+        "Members": []
+      },
+      {
+        "Dependency": "BossMod",
+        "Type": "BossMod.Actor",
+        "Members": [
+          {
+            "Name": "IsDestroyed",
+            "Shapes": [
+              "F:System.Boolean:Public:"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "IsTargetable",
+            "Shapes": [
+              "F:System.Boolean:Public:"
+            ],
+            "Bodies": null
+          }
+        ]
+      }
+    ],
+    "AnoMech.Scenarios.Tea.P3Wormhole.TeaP3WormholeScenario": [
+      {
+        "Dependency": "AnoMech",
+        "Type": "AnoMech.Scenarios.Tea.P3Wormhole.TeaP3WormholeScenario",
+        "Members": []
+      },
+      {
+        "Dependency": "AnoMech",
+        "Type": "AnoMech.Scenarios.Tea.TeaConstants\u002BBNpcBaseId",
+        "Members": [
+          {
+            "Name": "BruteJustice",
+            "Shapes": [
+              "F:System.UInt32:Public, Static, Literal, HasDefault:11340"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "CruiseChaser",
+            "Shapes": [
+              "F:System.UInt32:Public, Static, Literal, HasDefault:11342"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "AlexanderPrime",
+            "Shapes": [
+              "F:System.UInt32:Public, Static, Literal, HasDefault:11347"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "SteamChakram",
+            "Shapes": [
+              "F:System.UInt32:Public, Static, Literal, HasDefault:11341"
+            ],
+            "Bodies": null
+          }
+        ]
+      },
+      {
+        "Dependency": "BossMod",
+        "Type": "BossMod.Shadowbringers.Ultimate.TEA.TEA",
+        "Members": [
+          {
+            "Name": ".ctor",
+            "Shapes": [
+              "M:Private, HideBySig, SpecialName, RTSpecialName:0:void(BossMod.WorldState,BossMod.Actor,System.ValueTuple\u00602\u003CBossMod.WPos,BossMod.ArenaBoundsCustom\u003E)",
+              "M:Public, HideBySig, SpecialName, RTSpecialName:0:void(BossMod.WorldState,BossMod.Actor)"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "_bruteJustice",
+            "Shapes": [
+              "F:BossMod.Actor:Private:"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "_cruiseChaser",
+            "Shapes": [
+              "F:BossMod.Actor:Private:"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "_alexPrime",
+            "Shapes": [
+              "F:BossMod.Actor:Private:"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "BossP1",
+            "Shapes": [
+              "M:Public, HideBySig:0:BossMod.Actor()"
+            ],
+            "Bodies": [
+              "469BD52D9B7B509853FFE6B1E26A8E06FE79A98D9F31B6BD6B26719EEB8D64FB"
+            ]
+          },
+          {
+            "Name": "LiquidHand",
+            "Shapes": [
+              "M:Public, HideBySig:0:BossMod.Actor()"
+            ],
+            "Bodies": [
+              "BD1BB26D41407D6EC84E275AAA07D98FDDCA897F501E2F8529679E33926AAA50"
+            ]
+          },
+          {
+            "Name": "BruteJustice",
+            "Shapes": [
+              "M:Public, HideBySig:0:BossMod.Actor()"
+            ],
+            "Bodies": [
+              "2667D27A0D34B315FCC57AC5590AB550224AECDEB3048B3B3C08F1B4F49B487A"
+            ]
+          },
+          {
+            "Name": "CruiseChaser",
+            "Shapes": [
+              "M:Public, HideBySig:0:BossMod.Actor()"
+            ],
+            "Bodies": [
+              "270AA64C8AE0D29232BBC208585257184E76E3411769D76F86C271900E008508"
+            ]
+          },
+          {
+            "Name": "AlexPrime",
+            "Shapes": [
+              "M:Public, HideBySig:0:BossMod.Actor()"
+            ],
+            "Bodies": [
+              "84EAD2803AF7C769E5DF69ED25F1467D7B4B07406F93C6F8DA312A03C1E4BE6A"
+            ]
+          },
+          {
+            "Name": "PerfectAlex",
+            "Shapes": [
+              "M:Public, HideBySig:0:BossMod.Actor()"
+            ],
+            "Bodies": [
+              "D867EA9A6C9D7B34287C0D39CA7F095E879A8715661CC97D4882F1B274F3AF90"
+            ]
+          },
+          {
+            "Name": "UpdateModule",
+            "Shapes": [
+              "M:Family, Virtual, HideBySig:0:System.Void()"
+            ],
+            "Bodies": [
+              "424CFDD2C46C0E35F076804ADA86C36A5A5F3A56F69978B394CF205908121C60"
+            ]
+          }
+        ]
+      },
+      {
+        "Dependency": "BossMod",
+        "Type": "BossMod.Shadowbringers.Ultimate.TEA.TEAStates",
+        "Members": [
+          {
+            "Name": ".ctor",
+            "Shapes": [
+              "M:Public, HideBySig, SpecialName, RTSpecialName:0:void(BossMod.Shadowbringers.Ultimate.TEA.TEA)"
+            ],
+            "Bodies": [
+              "80D19AF679888673BAE45371E97CB7E87051D6270B2F1FA03F26BA35A7B20F92"
+            ]
+          },
+          {
+            "Name": "Phase3AlexanderPrime",
+            "Shapes": [
+              "M:Private, HideBySig:0:System.Void(System.UInt32)"
+            ],
+            "Bodies": [
+              "2D54FF52DA8E3CE3DDF2DD912BEF2C204CBF28058414D5A301B50E1A8D6EF6C0"
+            ]
+          },
+          {
+            "Name": "P3WormholeFormation",
+            "Shapes": [
+              "M:Private, HideBySig:0:System.Void(System.UInt32,System.Single)"
+            ],
+            "Bodies": [
+              "32E737DF21B1A1BBA4BED26D8F10BA7B157412DF20097750940BC01B981933FA"
+            ]
+          }
+        ]
+      },
+      {
+        "Dependency": "BossMod",
+        "Type": "BossMod.Shadowbringers.Ultimate.TEA.LimitCut",
+        "Members": [
+          {
+            "Name": "PlayerOrder",
+            "Shapes": [
+              "F:System.Int32[]:Public:"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "OnEventIcon",
+            "Shapes": [
+              "M:Public, Virtual, HideBySig:0:System.Void(BossMod.Actor,System.UInt32,System.UInt64)"
+            ],
+            "Bodies": [
+              "B52C7D554252CCF8968E79E5AF5FA7840E1242A2588C032D87CEC815748FC80E"
+            ]
+          },
+          {
+            "Name": "OnEventCast",
+            "Shapes": [
+              "M:Public, Virtual, HideBySig:0:System.Void(BossMod.Actor,BossMod.ActorCastEvent)"
+            ],
+            "Bodies": [
+              "B8837D7FB83E4BBA0EB4BF29054A5A41F3F3B31016A803AEF08EE36E7EC46A6A"
+            ]
+          },
+          {
+            "Name": "Update",
+            "Shapes": [
+              "M:Public, Virtual, HideBySig:0:System.Void()"
+            ],
+            "Bodies": [
+              "B8C516567B29A0C82CC321D650BC485440959FE50F0978948589E6D266F9F993"
+            ]
+          }
+        ]
+      },
+      {
+        "Dependency": "BossMod",
+        "Type": "BossMod.Shadowbringers.Ultimate.TEA.OID",
+        "Members": [
+          {
+            "Name": "BossP1",
+            "Shapes": [
+              "F:BossMod.Shadowbringers.Ultimate.TEA.OID:Public, Static, Literal, HasDefault:11335"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "BruteJustice",
+            "Shapes": [
+              "F:BossMod.Shadowbringers.Ultimate.TEA.OID:Public, Static, Literal, HasDefault:11340"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "CruiseChaser",
+            "Shapes": [
+              "F:BossMod.Shadowbringers.Ultimate.TEA.OID:Public, Static, Literal, HasDefault:11342"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "AlexanderPrime",
+            "Shapes": [
+              "F:BossMod.Shadowbringers.Ultimate.TEA.OID:Public, Static, Literal, HasDefault:11347"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "SteamChakram",
+            "Shapes": [
+              "F:BossMod.Shadowbringers.Ultimate.TEA.OID:Public, Static, Literal, HasDefault:11341"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "Wormhole1",
+            "Shapes": [
+              "F:BossMod.Shadowbringers.Ultimate.TEA.OID:Public, Static, Literal, HasDefault:2007519"
+            ],
+            "Bodies": null
+          }
+        ]
+      },
+      {
+        "Dependency": "BossMod",
+        "Type": "BossMod.Shadowbringers.Ultimate.TEA.AID",
+        "Members": [
+          {
+            "Name": "WormholeFormation",
+            "Shapes": [
+              "F:BossMod.Shadowbringers.Ultimate.TEA.AID:Public, Static, Literal, HasDefault:18542"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "VoidOfRepentance",
+            "Shapes": [
+              "F:BossMod.Shadowbringers.Ultimate.TEA.AID:Public, Static, Literal, HasDefault:18534"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "SuperJump",
+            "Shapes": [
+              "F:BossMod.Shadowbringers.Ultimate.TEA.AID:Public, Static, Literal, HasDefault:18505"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "SuperJumpAOE",
+            "Shapes": [
+              "F:BossMod.Shadowbringers.Ultimate.TEA.AID:Public, Static, Literal, HasDefault:18506"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "EyeOfTheChakram",
+            "Shapes": [
+              "F:BossMod.Shadowbringers.Ultimate.TEA.AID:Public, Static, Literal, HasDefault:18517"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "SacramentWormhole",
+            "Shapes": [
+              "F:BossMod.Shadowbringers.Ultimate.TEA.AID:Public, Static, Literal, HasDefault:18519"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "ApocalypticRay",
+            "Shapes": [
+              "F:BossMod.Shadowbringers.Ultimate.TEA.AID:Public, Static, Literal, HasDefault:18507"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "ApocalypticRayAOE",
+            "Shapes": [
+              "F:BossMod.Shadowbringers.Ultimate.TEA.AID:Public, Static, Literal, HasDefault:18508"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "Repentance1",
+            "Shapes": [
+              "F:BossMod.Shadowbringers.Ultimate.TEA.AID:Public, Static, Literal, HasDefault:18537"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "Repentance2",
+            "Shapes": [
+              "F:BossMod.Shadowbringers.Ultimate.TEA.AID:Public, Static, Literal, HasDefault:18536"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "Repentance3",
+            "Shapes": [
+              "F:BossMod.Shadowbringers.Ultimate.TEA.AID:Public, Static, Literal, HasDefault:18535"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "IncineratingHeat",
+            "Shapes": [
+              "F:BossMod.Shadowbringers.Ultimate.TEA.AID:Public, Static, Literal, HasDefault:19025"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "Enumeration",
+            "Shapes": [
+              "F:BossMod.Shadowbringers.Ultimate.TEA.AID:Public, Static, Literal, HasDefault:18512"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "AlphaSwordP2",
+            "Shapes": [
+              "F:BossMod.Shadowbringers.Ultimate.TEA.AID:Public, Static, Literal, HasDefault:18484"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "SuperBlasstyChargeP3",
+            "Shapes": [
+              "F:BossMod.Shadowbringers.Ultimate.TEA.AID:Public, Static, Literal, HasDefault:18883"
+            ],
+            "Bodies": null
+          }
+        ]
+      },
+      {
+        "Dependency": "BossMod",
+        "Type": "BossMod.Shadowbringers.Ultimate.TEA.IconID",
+        "Members": [
+          {
+            "Name": "Enumeration",
+            "Shapes": [
+              "F:BossMod.Shadowbringers.Ultimate.TEA.IconID:Public, Static, Literal, HasDefault:65"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "IncineratingHeat",
+            "Shapes": [
+              "F:BossMod.Shadowbringers.Ultimate.TEA.IconID:Public, Static, Literal, HasDefault:93"
+            ],
+            "Bodies": null
+          }
+        ]
+      },
+      {
+        "Dependency": "BossMod",
+        "Type": "BossMod.Shadowbringers.Ultimate.TEA.P3WormholeLimitCut",
+        "Members": []
+      },
+      {
+        "Dependency": "BossMod",
+        "Type": "BossMod.Shadowbringers.Ultimate.TEA.P3WormholeRepentance",
+        "Members": []
+      },
+      {
+        "Dependency": "BossMod",
+        "Type": "BossMod.Shadowbringers.Ultimate.TEA.P3WormholeSacrament",
+        "Members": []
+      },
+      {
+        "Dependency": "BossMod",
+        "Type": "BossMod.Shadowbringers.Ultimate.TEA.P2EyeOfTheChakram",
+        "Members": []
+      },
+      {
+        "Dependency": "BossMod",
+        "Type": "BossMod.Shadowbringers.Ultimate.TEA.P2SuperJump",
+        "Members": []
+      },
+      {
+        "Dependency": "BossMod",
+        "Type": "BossMod.Shadowbringers.Ultimate.TEA.P3ApocalypticRay",
+        "Members": []
+      },
+      {
+        "Dependency": "BossMod",
+        "Type": "BossMod.Shadowbringers.Ultimate.TEA.P3WormholeIncineratingHeat",
+        "Members": []
+      },
+      {
+        "Dependency": "BossMod",
+        "Type": "BossMod.Shadowbringers.Ultimate.TEA.P3WormholeEnumeration",
+        "Members": []
+      },
+      {
+        "Dependency": "BossMod",
+        "Type": "BossMod.Actor",
+        "Members": [
+          {
+            "Name": "IsDestroyed",
+            "Shapes": [
+              "F:System.Boolean:Public:"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "IsTargetable",
+            "Shapes": [
+              "F:System.Boolean:Public:"
+            ],
+            "Bodies": null
+          }
+        ]
+      }
     ]
   },
   "CheckAnoLayouts": true
