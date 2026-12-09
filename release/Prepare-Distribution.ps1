@@ -33,7 +33,7 @@ if ($entry -isnot [System.Management.Automation.PSCustomObject]) { throw 'Expect
 foreach ($property in @('DownloadLinkInstall','DownloadLinkUpdate','IconUrl','LastUpdate','IsTestingExclusive','IsHide','Name','InternalName','AssemblyVersion','DalamudApiLevel','ApplicableVersion','Author')) {
     if ($null -eq $entry.PSObject.Properties[$property]) { throw "Missing store property: $property" }
 }
-foreach ($key in @('Name','InternalName','AssemblyVersion','DalamudApiLevel','ApplicableVersion','Author','Changelog')) {
+foreach ($key in @('Name','InternalName','AssemblyVersion','DalamudApiLevel','ApplicableVersion','Author','Changelog','RepoUrl')) {
     if ($entry.$key -ne $manifest.$key) { throw "Manifest/feed mismatch: $key" }
 }
 if ([Reflection.AssemblyName]::GetAssemblyName((Join-Path $plugin 'AnoBossBridge.dll')).Version.ToString() -ne $manifest.AssemblyVersion) { throw 'Assembly version mismatch' }

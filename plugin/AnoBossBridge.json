@@ -6,6 +6,7 @@
   "AssemblyVersion": "0.9.3.0",
   "Description": "AnoMech to BossmodReborn compatibility bridge. /simbridge opens controls. Enabled bridge limits simulation modules to supported scenarios; native mechanic guidance and real-fight settings unchanged. Dev mode provides diagnostics.",
   "Punchline": "Experimental AnoMech encounter activation for BossmodReborn.",
+  "RepoUrl": "https://github.com/azazev/SimBridge",
   "ApplicableVersion": "any",
   "DalamudApiLevel": 15,
   "Tags": [
