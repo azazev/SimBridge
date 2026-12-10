@@ -111,9 +111,9 @@ public sealed class Plugin : IDalamudPlugin
     {
         var territory = enteredTerritory;
         enteredTerritory = 0;
-        if (territory == 0 || !client.IsLoggedIn || !activation.ReadyForSimulations) return;
+        if (territory == 0 || !client.IsLoggedIn || activation.InnNotice is not { } notice) return;
         // Use the same inn classification as AnoMech. A missing sheet must not interrupt the bridge.
-        try { if (isInn(territory)) Say("Ready for supported simulations."); }
+        try { if (isInn(territory)) Say(notice); }
         catch (Exception e) { chat.PrintError($"[SimBridge] Could not check inn entry: {e.GetBaseException().Message}"); }
     }
 
@@ -200,7 +200,7 @@ public sealed class Plugin : IDalamudPlugin
                     }
                     break;
                 default:
-                    Say("Use /simbridge for controls, or enable, disable, status, start, stop. v0.9.4: FRU Paradise Regained, Light Rampant, Diamond Dust, Apocalypse, Ultimate Relativity, Darklit Dragonsong, Crystallize Time and Fulgent Blade. UWU Titan Gaols, Ultimate Predation, Ultimate Annihilation and Ultimate Suppression. UCoB P5 Exaflares. TEA Limit Cut and Wormhole Formation.");
+                    Say("Use /simbridge for controls, or enable, disable, status, start, stop. v0.9.5: FRU Paradise Regained, Light Rampant, Diamond Dust, Apocalypse, Ultimate Relativity, Darklit Dragonsong, Crystallize Time and Fulgent Blade. UWU Titan Gaols, Ultimate Predation, Ultimate Annihilation and Ultimate Suppression. UCoB P5 Exaflares. TEA Limit Cut and Wormhole Formation.");
                     break;
             }
         }
@@ -243,7 +243,7 @@ public sealed class Plugin : IDalamudPlugin
     {
         if (!windowOpen) return;
         ImGui.SetNextWindowSize(new Vector2(480, 210), ImGuiCond.FirstUseEver);
-        var visible = ImGui.Begin("SimBridge v0.9.4###AnoBossBridge", ref windowOpen);
+        var visible = ImGui.Begin("SimBridge v0.9.5###AnoBossBridge", ref windowOpen);
         try
         {
             if (!visible) return;
@@ -291,7 +291,7 @@ public sealed class Plugin : IDalamudPlugin
         $"bridge-{DateTime.UtcNow:yyyyMMdd-HHmmssfff}-{Guid.NewGuid().ToString("N")[..6]}.{extension}");
 
     private void Say(string message) => chat.Print($"[SimBridge] {message}");
-    private object BridgeStatus() => new { Version = "0.9.4", activation.Enabled, activation.Status, Roles = activation.RoleDiagnostics, Exaflares = activation.ExaflaresDiagnostics, SimulationLock = activation.LockDiagnostics, Compatibility = activation.CompatibilityDiagnostics };
+    private object BridgeStatus() => new { Version = "0.9.5", activation.Enabled, activation.Status, Roles = activation.RoleDiagnostics, Exaflares = activation.ExaflaresDiagnostics, SimulationLock = activation.LockDiagnostics, Compatibility = activation.CompatibilityDiagnostics };
 
     private object Capture(Probe source)
     {

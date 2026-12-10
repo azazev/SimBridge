@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Troubleshooting guide
+    url: https://github.com/azazev/SimBridge/blob/main/TROUBLESHOOTING.md
+    about: Quick checks for common problems before opening an issue.
+  - name: Supported simulations and known limitations
+    url: https://github.com/azazev/SimBridge/blob/main/COMPATIBILITY.md
+    about: What SimBridge supports and the limitations already known.

@@ -39,14 +39,14 @@ internal static class ResilienceTests
         Compatibility Validate(Assembly b, Assembly a) { ++validations; return new(b, a, all); }
         Ano.Game = new Game { Status = "Running", ActiveScenario = new AnoMech.Scenarios.Fru.P2DiamondDust.FruP2DiamondDustScenario() };
         object? ano = new Ano(); object? boss = new Boss();
-        using var activation = new Activation(command => command == "/bmr" ? boss : ano, notices.Add, Validate);
+        using var activation = new Activation(command => command == "/bmr" ? boss : ano, notices.Add, Validate, Sync);
         activation.Enable();
         var savedAno = ano;
         ano = null; activation.Tick();
-        Check(!activation.ReadyForSimulations && notices.Count == 0, "Startup and dependency waits are silent");
+        Check(!activation.ReadyForSimulations && notices.Count == 0 && activation.InnNotice == null, "Startup and dependency waits are silent");
         ano = savedAno;
         Ano.Game.Status = "Offline"; activation.Tick();
-        Check(activation.ReadyForSimulations && notices.Count == 0, "Healthy idle status is queryable without chat");
+        Check(activation.ReadyForSimulations && notices.Count == 0 && activation.InnNotice == Activation.ReadyNotice, "Healthy idle status is queryable without chat");
         Ano.Game.Status = "Running"; activation.Tick();
         var old = (Boss)boss;
         Check(old._ws.Modified.Subscribers == 1 && validations == 1, "Validated once and subscribed");
@@ -77,15 +77,53 @@ internal static class ResilienceTests
 
         // Shared mechanic failure must not disable the independently verified gate.
         var failedCore = all with { Groups = new(all.Groups) { ["Activation"] = [requirement] } };
-        using var unavailable = new Activation(command => command == "/bmr" ? boss : ano, _ => { }, (b, a) => new(b, a, failedCore));
+        using var unavailable = new Activation(command => command == "/bmr" ? boss : ano, _ => { }, (b, a) => new(b, a, failedCore), Sync);
         unavailable.Enable(); unavailable.Tick();
         Check(previousWorld.Modified.Subscribers == 1 && unavailable.Status.Contains("activation unavailable"), "Core activation contract can fail with lock intact");
+        Check(unavailable.InnNotice is { } core && core.StartsWith("Paused until SimBridge is updated for BossMod Reborn ") && !core.Contains("AnoMech")
+            && core.Contains("real fights are unaffected"), "A BossMod change that pauses everything is explained on inn entry");
         unavailable.Dispose();
 
         var failedLock = all with { Groups = new(all.Groups) { ["SimulationLock"] = [requirement] } };
-        using var lockUnavailable = new Activation(command => command == "/bmr" ? boss : ano, _ => { }, (b, a) => new(b, a, failedLock));
+        using var lockUnavailable = new Activation(command => command == "/bmr" ? boss : ano, _ => { }, (b, a) => new(b, a, failedLock), Sync);
         lockUnavailable.Enable(); lockUnavailable.Tick();
         Check(previousWorld.Modified.Subscribers == 0 && lockUnavailable.Status.Contains("Integration paused"), "Failed lock contract never advertises protection or activates a mechanic");
+        Check(lockUnavailable.InnNotice?.StartsWith("Paused until SimBridge is updated for BossMod Reborn ") == true, "Failed lock is explained on inn entry");
+        lockUnavailable.Dispose();
+
+        // One mechanic paused by an AnoMech change: the bridge stays ready and names what is paused and why.
+        Ano.Game.Status = "Offline";
+        var failedDiamond = all with { Groups = new(all.Groups) { [Activation.DiamondScenario] = [requirement with { Dependency = "AnoMech" }] } };
+        using var partial = new Activation(command => command == "/bmr" ? boss : ano, _ => { }, (b, a) => new(b, a, failedDiamond), Sync);
+        partial.Enable(); partial.Tick();
+        Check(partial.ReadyForSimulations && partial.InnNotice is { } some && some.StartsWith(Activation.ReadyNotice + " Paused until SimBridge is updated for AnoMech ")
+            && some.EndsWith(": P2 Diamond Dust. Details: /simbridge status.") && !some.Contains("BossMod Reborn"), "A partial pause names the paused mechanic and the updated dependency");
+        partial.Dispose(); Check(partial.InnNotice == null, "A disabled bridge has no inn notice");
+
+        // The check runs off the draw thread: nothing is allowed or announced until it finishes,
+        // and a result for dependencies that were replaced meanwhile is ignored.
+        var checks = new List<Func<Compatibility>>(); var pending = new List<TaskCompletionSource<Compatibility>>(); var quiet = new List<string>();
+        Task<Compatibility> Deferred(Func<Compatibility> check) { checks.Add(check); pending.Add(new()); return pending[^1].Task; }
+        var firstWorld = ((Boss)boss)._ws;
+        using var background = new Activation(command => command == "/bmr" ? boss : ano, quiet.Add, (b, a) => new(b, a, all), Deferred);
+        background.Enable(); background.Tick(); background.Tick();
+        Check(checks.Count == 1 && !background.ReadyForSimulations && background.InnNotice == null && background.Status.StartsWith("Checking compatibility")
+            && firstWorld.Modified.Subscribers == 0 && quiet.Count == 0, "Nothing is allowed or announced while the check runs");
+        boss = new Boss(); background.Tick();
+        Check(checks.Count == 2, "A dependency reload during the check starts a new one");
+        pending[0].SetResult(checks[0]()); background.Tick();
+        Check(!background.ReadyForSimulations && background.Status.StartsWith("Checking compatibility"), "A result for replaced dependencies is ignored");
+        pending[1].SetResult(checks[1]()); background.Tick();
+        Check(background.ReadyForSimulations && background.InnNotice == Activation.ReadyNotice && ((Boss)boss)._ws.Modified.Subscribers == 1 && quiet.Count == 0,
+            "The finished check arms the bridge on the next frame");
+        background.Dispose();
+        using var broken = new Activation(command => command == "/bmr" ? boss : ano, _ => { }, (b, a) => throw new InvalidOperationException("injected"), Sync);
+        broken.Enable(); broken.Tick();
+        Check(!broken.ReadyForSimulations && broken.Status.Contains("Compatibility check failed: injected")
+            && broken.InnNotice?.StartsWith("Paused until SimBridge is updated") == true, "A check that throws pauses the bridge and explains it");
+        broken.Dispose();
+        var real = Task.Run(() => new Compatibility(typeof(ResilienceTests).Assembly, typeof(ResilienceTests).Assembly, all)).Result;
+        Check(real.Allows("Discovery") && real.CheckMilliseconds >= 0, "The check works off the calling thread and records its duration");
 
         // Failed unload keeps ownership so a later cleanup attempt can finish.
         var manager = new Manager { ThrowUnload = true }; var owned = new SimulationGateTests.Module(actor); manager.LoadedModules.Add(owned);
@@ -97,8 +135,9 @@ internal static class ResilienceTests
         Check(ReferenceEquals(Get(cleanup, "module"), owned) && ReferenceEquals(rotation.Preset, saved), "Failed unload preserves ownership and still restores rotation");
         manager.ThrowUnload = false; cleanup.Dispose();
         Check(owned.Disposals == 1 && Get(cleanup, "module") == null, "Cleanup retry succeeds once");
-        Console.WriteLine("PASS 9/10: future versions, changed signatures/bodies, AnoMech checks, feature isolation, validation caching, reload/restart fencing and cleanup retry");
+        Console.WriteLine("PASS 9/10: future versions, changed signatures/bodies, AnoMech checks, feature isolation, validation caching, reload/restart fencing, background compatibility check and cleanup retry");
     }
+    private static Task<Compatibility> Sync(Func<Compatibility> check) => Task.FromResult(check());
     private static void Set(object target, string field, object value) => target.GetType().GetField(field, BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(target, value);
     private static object? Get(object target, string field) => target.GetType().GetField(field, BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(target);
     private sealed class Ano { public static Game Game { get; set; } = new(); }

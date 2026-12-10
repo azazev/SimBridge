@@ -5,8 +5,11 @@ using static AnoBossBridge.Probe;
 namespace AnoBossBridge;
 
 // Contract-checked adapter. SimulationGate only owns positively identified simulation modules.
+// The compatibility check reads hundreds of BossMod and AnoMech methods. It runs off the game's draw thread
+// (runCheck, Task.Run by default) so loading or updating a dependency never freezes the game; until it
+// finishes, nothing is allowed. Tests pass a synchronous runner.
 internal sealed class Activation(Func<string, object?> findPlugin, Action<string> say,
-    Func<Assembly, Assembly, Compatibility>? validate = null) : IDisposable
+    Func<Assembly, Assembly, Compatibility>? validate = null, Func<Func<Compatibility>, Task<Compatibility>>? runCheck = null) : IDisposable
 {
     internal const string Scenario = "AnoMech.Scenarios.Fru.P3Apocalypse.FruP3ApocalypseScenario";
     internal const string DarklitScenario = "AnoMech.Scenarios.Fru.P4DarklitDragonsong.FruP4DarklitDragonsongScenario";
@@ -74,6 +77,7 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
     private RoleSync? roles;
     private SimulationGate? gate;
     private Compatibility? compatibility;
+    private Task<Compatibility>? pendingCheck;
     private object? boundBoss, boundAno, boundGame, boundWorld, boundManager;
     private bool wasBound, waitForFresh;
     private string? runError, cleanupError;
@@ -94,6 +98,41 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
         && compatibility != null && Compatibility.Scenarios.Any(compatibility.Allows);
     internal bool Enabled { get; private set; }
     internal string Status { get; private set; } = "Disabled";
+    internal const string ReadyNotice = "Ready for supported simulations.";
+
+    // Shown on inn entry. A dependency update that SimBridge has not been checked against pauses the bridge
+    // (fail-closed); say so in plain words instead of staying silent. Loading and reconnect waits stay quiet.
+    internal string? InnNotice
+    {
+        get
+        {
+            if (!Enabled || compatibility is not { } checks) return null;
+            if (ReadyForSimulations)
+            {
+                var paused = Compatibility.Scenarios.Where(s => !checks.Allows(s)).ToArray();
+                return paused.Length == 0 ? ReadyNotice
+                    : $"{ReadyNotice} Paused until SimBridge is updated for {ChangedDependency(checks, paused)}: "
+                        + string.Join(", ", paused.Select(s => Entry(s).Label)) + ". Details: /simbridge status.";
+            }
+            var blocked = new[] { "Discovery", "SimulationLock", "Activation" }.Where(g => !checks.Allows(g)).ToArray();
+            if (blocked.Length == 0)
+            {
+                if (Compatibility.Scenarios.Any(checks.Allows)) return null;
+                blocked = Compatibility.Scenarios;
+            }
+            return $"Paused until SimBridge is updated for {ChangedDependency(checks, blocked)}. Simulations run without "
+                + "BossMod guidance; real fights are unaffected. Details: /simbridge status.";
+        }
+    }
+
+    private static string ChangedDependency(Compatibility checks, IEnumerable<string> groups)
+    {
+        var errors = groups.SelectMany(g => checks.Issues.GetValueOrDefault(g) ?? []).ToArray();
+        var boss = errors.Any(e => e.StartsWith("BossMod:", StringComparison.Ordinal));
+        var ano = errors.Any(e => e.StartsWith("AnoMech:", StringComparison.Ordinal));
+        string bossName = "BossMod Reborn " + checks.BossVersion, anoName = "AnoMech " + checks.AnoVersion;
+        return boss == ano ? bossName + " and " + anoName : boss ? bossName : anoName;
+    }
 
     internal void Enable()
     {
@@ -102,6 +141,7 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
         Enabled = true;
         boundBoss = boundAno = boundGame = boundWorld = boundManager = null;
         compatibility = null;
+        pendingCheck = null;
         wasBound = waitForFresh = false;
         runError = null;
         attempted = false;
@@ -133,13 +173,23 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
             ResetSession();
             boundAno = ano; boundBoss = boss;
             boundGame = boundWorld = boundManager = null;
-            compatibility = boss != null && ano != null ? (validate?.Invoke(boss.GetType().Assembly, ano.GetType().Assembly)
-                ?? new Compatibility(boss.GetType().Assembly, ano.GetType().Assembly)) : null;
+            compatibility = null;
+            pendingCheck = boss != null && ano != null ? StartCheck(boss.GetType().Assembly, ano.GetType().Assembly) : null;
         }
         if (boss == null || ano == null)
         {
             Report("Waiting for AnoMech and BossMod to load. Simulation lock unavailable.", announce: false);
             return;
+        }
+        if (pendingCheck != null)
+        {
+            if (!pendingCheck.IsCompleted)
+            {
+                Report("Checking compatibility with BossMod and AnoMech. Simulation lock unavailable.", announce: false);
+                return;
+            }
+            compatibility = pendingCheck.Result;
+            pendingCheck = null;
         }
         if (compatibility == null || !compatibility.Allows("Discovery"))
         {
@@ -200,6 +250,22 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
             catch (Exception cleanup) { cleanupError = cleanup.GetBaseException().Message; }
             Report("This simulation disconnected: " + runError + ". Simulation lock active; start a fresh run after resolving the issue.");
         }
+    }
+
+    private Task<Compatibility> StartCheck(Assembly boss, Assembly ano)
+    {
+        Compatibility Check()
+        {
+            try { return validate?.Invoke(boss, ano) ?? new Compatibility(boss, ano); }
+            catch (Exception e)
+            {
+                // Fail closed: only Discovery is listed, and it is blocked, so nothing is allowed.
+                var failed = new Compatibility(boss, ano, new ContractProfile(new() { ["Discovery"] = [] }));
+                failed.Block("Discovery", "Compatibility check failed: " + e.GetBaseException().Message);
+                return failed;
+            }
+        }
+        return (runCheck ?? (check => Task.Run(check)))(Check);
     }
 
     private void ResetSession()
@@ -659,6 +725,7 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
         catch (Exception e) { cleanupError = e.GetBaseException().Message; throw; }
         boundBoss = boundAno = boundGame = boundWorld = boundManager = null;
         compatibility = null;
+        pendingCheck = null;
         Status = "Disabled";
     }
 }

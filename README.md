@@ -4,9 +4,9 @@
 
 Developed by **azazev**.
 
-[v0.9.4](https://github.com/azazev/SimBridge/releases/tag/v0.9.4) is available through the SimBridge custom Dalamud repository.
+[v0.9.5](https://github.com/azazev/SimBridge/releases/tag/v0.9.5) is available through the SimBridge custom Dalamud repository.
 
-The v0.9.4 patch adds TEA Limit Cut and Wormhole Formation with BossMod Reborn's native guidance, and the plugin installer now shows the changelog. It targets BossMod Reborn 7.5.8.15 with AnoMech 0.5.3.0. Login is quiet. Entering an inn while SimBridge is ready displays one notice. The fifteen supported simulations are listed below.
+The v0.9.5 patch is a stability update: SimBridge no longer freezes the game for about a second after login, and it now tells you in the inn when a BossMod Reborn or AnoMech update has paused it. It targets BossMod Reborn 7.5.8.15 with AnoMech 0.5.3.0. Login is quiet. Entering an inn while SimBridge is ready displays one notice. The fifteen supported simulations are listed below.
 
 ## What it does
 
@@ -78,7 +78,7 @@ Install **SimBridge** by **azazev** from the plugin installer. See [Installation
 
 ## Reporting issues
 
-Follow [TROUBLESHOOTING.md](TROUBLESHOOTING.md) before opening a GitHub Issue. Include dependency versions and exact steps; review logs before sharing them.
+Check [TROUBLESHOOTING.md](TROUBLESHOOTING.md) first, then open a [bug report](https://github.com/azazev/SimBridge/issues/new/choose). The form asks for the simulation, what happened and the file that `/simbridge status` saves. Review any file before sharing it.
 
 ## AI-assisted development
 
