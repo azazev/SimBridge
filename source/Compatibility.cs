@@ -21,14 +21,16 @@ internal sealed class Compatibility
     internal Guid BossBuild { get; }
     internal Guid AnoBuild { get; }
     internal Type? ExaflarePoolType { get; private set; }
+    internal long CheckMilliseconds { get; }
     internal bool Allows(string group) => Issues.TryGetValue(group, out var errors) && errors.Length == 0;
     internal string Reason(string group) => string.Join("; ", Issues.GetValueOrDefault(group) ?? ["Compatibility was not checked"]);
     internal void Block(string group, string error) => Issues[group] = [error];
     internal object Snapshot() => new { BossVersion, AnoVersion, BossBuild, AnoBuild,
-        Validation = "Runtime contracts and guarded methods; live testing is separate", Issues };
+        Validation = "Runtime contracts and guarded methods; live testing is separate", CheckMilliseconds, Issues };
 
     internal Compatibility(Assembly boss, Assembly ano, ContractProfile? profile = null)
     {
+        var timer = System.Diagnostics.Stopwatch.StartNew();
         BossVersion = boss.GetName().Version?.ToString() ?? "unknown";
         AnoVersion = ano.GetName().Version?.ToString() ?? "unknown";
         BossBuild = boss.ManifestModule.ModuleVersionId;
@@ -65,6 +67,7 @@ internal sealed class Compatibility
             }
             Issues[group] = errors.ToArray();
         }
+        CheckMilliseconds = timer.ElapsedMilliseconds;
     }
 
     private static void ValidateSessionStatus(Assembly ano)
