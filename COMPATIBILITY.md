@@ -1,5 +1,15 @@
 # Compatibility and known limitations
 
+## v0.9.5
+
+Stability update with no contract changes: the 18 compatibility groups are the same as in v0.9.4 and pass with BossMod Reborn 7.5.8.15 and AnoMech 0.5.3.0 on Dalamud 15.0.4.2 (API 15), together with the ten offline groups.
+
+Owner live checks on December 10, 2026, with a development build:
+- The inn notice still reads "Ready for supported simulations." when everything is compatible.
+- After a cold start of the game, Dalamud's log recorded no SimBridge frame delays (the previous session showed 1.4 s about 30 seconds after login). The status file reported 18 clean groups and a 60 ms background check.
+
+The paused-bridge messages cannot be triggered live while every check passes; offline tests cover a BossMod change that pauses everything, an AnoMech change that pauses one simulation, a check that fails, and a dependency reload during a check.
+
 ## v0.9.4
 
 With BossMod Reborn 7.5.8.15 and AnoMech 0.5.3.0 on Dalamud 15.0.4.2 (API 15), the ten offline groups and all 18 installed compatibility groups passed; the same suite also passed with AnoMech 0.5.2.0. The two new groups (TEA Limit Cut and Wormhole Formation) were generated against these versions; the 16 existing groups are unchanged and regenerate identically from AnoMech 0.5.3.0.

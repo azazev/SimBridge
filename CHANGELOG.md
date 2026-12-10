@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.9.5
+
+Stability update. No new simulations; the 15 supported simulations and their compatibility checks are unchanged.
+
+- **No more game freeze from SimBridge.** The compatibility check reads hundreds of BossMod Reborn and AnoMech methods. It ran inside the game's drawing step, which froze the game for about 1.4 seconds once after login (and again whenever BossMod or AnoMech reloaded). It now runs in the background. Until it finishes, nothing is allowed, exactly as before: the bridge stays unarmed and silent. After a cold start of the game, Dalamud's log showed no SimBridge delays, and the check took 60 ms in the background.
+- **Clear message when SimBridge pauses itself.** When an update to BossMod Reborn or AnoMech changes something SimBridge relies on, SimBridge stops for safety. Entering an inn now says which update caused it, that simulations run without BossMod guidance and that real fights are unaffected, and points to `/simbridge status`. If only some simulations are paused, the usual ready notice names them.
+- **Bug report form.** New GitHub issues use a short form that asks for the simulation, what happened and the `/simbridge status` file. TROUBLESHOOTING.md explains the pause message.
+- The status file now records how long the compatibility check took (`CheckMilliseconds`).
+
+Tested with BossMod Reborn 7.5.8.15, AnoMech 0.5.3.0 and Dalamud 15.0.4.2 (API 15).
+
 ## 0.9.4
 
 New AnoMech simulations

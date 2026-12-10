@@ -28,9 +28,9 @@ if (-not (Test-Path -LiteralPath $globals -PathType Leaf)) { throw 'Missing trac
 $attributes = Join-Path $PSScriptRoot 'AssemblyInfo.cs'
 @'
 using System.Reflection;
-[assembly: AssemblyVersion("0.9.4.0")]
-[assembly: AssemblyFileVersion("0.9.4.0")]
-[assembly: AssemblyInformationalVersion("0.9.4")]
+[assembly: AssemblyVersion("0.9.5.0")]
+[assembly: AssemblyFileVersion("0.9.5.0")]
+[assembly: AssemblyInformationalVersion("0.9.5")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETCoreApp,Version=v10.0")]
 [assembly: System.Runtime.Versioning.SupportedOSPlatform("windows7.0")]
 '@ | Set-Content -LiteralPath $attributes -Encoding utf8

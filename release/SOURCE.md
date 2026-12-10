@@ -1,8 +1,8 @@
-# Source access for SimBridge v0.9.4
+# Source access for SimBridge v0.9.5
 
-The release provides SimBridge-v0.9.4-source.zip alongside latest.zip and SHA256SUMS.txt. BUILDING.md describes the Windows build. SimBridge's contributions use AGPL-3.0-or-later. Upstream notices accompany the plugin.
+The release provides SimBridge-v0.9.5-source.zip alongside latest.zip and SHA256SUMS.txt. BUILDING.md describes the Windows build. SimBridge's contributions use AGPL-3.0-or-later. Upstream notices accompany the plugin.
 
-https://github.com/azazev/SimBridge/releases/tag/v0.9.4
+https://github.com/azazev/SimBridge/releases/tag/v0.9.5
 
 ## Release references
 
