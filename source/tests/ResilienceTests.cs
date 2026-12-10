@@ -43,10 +43,10 @@ internal static class ResilienceTests
         activation.Enable();
         var savedAno = ano;
         ano = null; activation.Tick();
-        Check(!activation.ReadyForSimulations && notices.Count == 0, "Startup and dependency waits are silent");
+        Check(!activation.ReadyForSimulations && notices.Count == 0 && activation.InnNotice == null, "Startup and dependency waits are silent");
         ano = savedAno;
         Ano.Game.Status = "Offline"; activation.Tick();
-        Check(activation.ReadyForSimulations && notices.Count == 0, "Healthy idle status is queryable without chat");
+        Check(activation.ReadyForSimulations && notices.Count == 0 && activation.InnNotice == Activation.ReadyNotice, "Healthy idle status is queryable without chat");
         Ano.Game.Status = "Running"; activation.Tick();
         var old = (Boss)boss;
         Check(old._ws.Modified.Subscribers == 1 && validations == 1, "Validated once and subscribed");
@@ -80,12 +80,25 @@ internal static class ResilienceTests
         using var unavailable = new Activation(command => command == "/bmr" ? boss : ano, _ => { }, (b, a) => new(b, a, failedCore));
         unavailable.Enable(); unavailable.Tick();
         Check(previousWorld.Modified.Subscribers == 1 && unavailable.Status.Contains("activation unavailable"), "Core activation contract can fail with lock intact");
+        Check(unavailable.InnNotice is { } core && core.StartsWith("Paused until SimBridge is updated for BossMod Reborn ") && !core.Contains("AnoMech")
+            && core.Contains("real fights are unaffected"), "A BossMod change that pauses everything is explained on inn entry");
         unavailable.Dispose();
 
         var failedLock = all with { Groups = new(all.Groups) { ["SimulationLock"] = [requirement] } };
         using var lockUnavailable = new Activation(command => command == "/bmr" ? boss : ano, _ => { }, (b, a) => new(b, a, failedLock));
         lockUnavailable.Enable(); lockUnavailable.Tick();
         Check(previousWorld.Modified.Subscribers == 0 && lockUnavailable.Status.Contains("Integration paused"), "Failed lock contract never advertises protection or activates a mechanic");
+        Check(lockUnavailable.InnNotice?.StartsWith("Paused until SimBridge is updated for BossMod Reborn ") == true, "Failed lock is explained on inn entry");
+        lockUnavailable.Dispose();
+
+        // One mechanic paused by an AnoMech change: the bridge stays ready and names what is paused and why.
+        Ano.Game.Status = "Offline";
+        var failedDiamond = all with { Groups = new(all.Groups) { [Activation.DiamondScenario] = [requirement with { Dependency = "AnoMech" }] } };
+        using var partial = new Activation(command => command == "/bmr" ? boss : ano, _ => { }, (b, a) => new(b, a, failedDiamond));
+        partial.Enable(); partial.Tick();
+        Check(partial.ReadyForSimulations && partial.InnNotice is { } some && some.StartsWith(Activation.ReadyNotice + " Paused until SimBridge is updated for AnoMech ")
+            && some.EndsWith(": P2 Diamond Dust. Details: /simbridge status.") && !some.Contains("BossMod Reborn"), "A partial pause names the paused mechanic and the updated dependency");
+        partial.Dispose(); Check(partial.InnNotice == null, "A disabled bridge has no inn notice");
 
         // Failed unload keeps ownership so a later cleanup attempt can finish.
         var manager = new Manager { ThrowUnload = true }; var owned = new SimulationGateTests.Module(actor); manager.LoadedModules.Add(owned);

@@ -34,6 +34,10 @@ internal static class UiTests
         Check(chat.Messages.Count == 1, "Late dependency recovery inside an inn stays quiet");
         client.Enter(1); client.Enter(2); host.UiBuilder.Frame();
         Check(chat.Messages.SequenceEqual([notice, notice]), "Re-entry can notify again");
+        activation.DependenciesReady = false; activation.PausedNotice = "Paused until SimBridge is updated for BossMod Reborn 9.9.9.9.";
+        client.Enter(1); client.Enter(2); host.UiBuilder.Frame();
+        Check(chat.Messages.Count == 3 && chat.Messages[2] == "[SimBridge] " + activation.PausedNotice, "A paused bridge explains itself on inn entry");
+        activation.DependenciesReady = true; activation.PausedNotice = null; chat.Messages.RemoveAt(2);
         Check(host.UiBuilder.Subscribers == 3, "Both Dalamud callbacks and Draw registered");
         Check(commands.Commands.ContainsKey("/simbridge") && !commands.Commands.ContainsKey("/anobridge"), "Only renamed command registered");
         host.UiBuilder.Main(); host.UiBuilder.Frame();
@@ -242,6 +246,8 @@ namespace AnoBossBridge
         public bool Enabled { get; private set; }
         public bool DependenciesReady = true;
         public bool ReadyForSimulations => Enabled && DependenciesReady;
+        public string? PausedNotice;
+        public string? InnNotice => !Enabled ? null : DependenciesReady ? "Ready for supported simulations." : PausedNotice;
         public bool ThrowOnTick;
         public string Status => Enabled ? "Armed" : "Disabled";
         public object? RoleDiagnostics => null; public object? ExaflaresDiagnostics => null;

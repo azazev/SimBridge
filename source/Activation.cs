@@ -94,6 +94,41 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
         && compatibility != null && Compatibility.Scenarios.Any(compatibility.Allows);
     internal bool Enabled { get; private set; }
     internal string Status { get; private set; } = "Disabled";
+    internal const string ReadyNotice = "Ready for supported simulations.";
+
+    // Shown on inn entry. A dependency update that SimBridge has not been checked against pauses the bridge
+    // (fail-closed); say so in plain words instead of staying silent. Loading and reconnect waits stay quiet.
+    internal string? InnNotice
+    {
+        get
+        {
+            if (!Enabled || compatibility is not { } checks) return null;
+            if (ReadyForSimulations)
+            {
+                var paused = Compatibility.Scenarios.Where(s => !checks.Allows(s)).ToArray();
+                return paused.Length == 0 ? ReadyNotice
+                    : $"{ReadyNotice} Paused until SimBridge is updated for {ChangedDependency(checks, paused)}: "
+                        + string.Join(", ", paused.Select(s => Entry(s).Label)) + ". Details: /simbridge status.";
+            }
+            var blocked = new[] { "Discovery", "SimulationLock", "Activation" }.Where(g => !checks.Allows(g)).ToArray();
+            if (blocked.Length == 0)
+            {
+                if (Compatibility.Scenarios.Any(checks.Allows)) return null;
+                blocked = Compatibility.Scenarios;
+            }
+            return $"Paused until SimBridge is updated for {ChangedDependency(checks, blocked)}. Simulations run without "
+                + "BossMod guidance; real fights are unaffected. Details: /simbridge status.";
+        }
+    }
+
+    private static string ChangedDependency(Compatibility checks, IEnumerable<string> groups)
+    {
+        var errors = groups.SelectMany(g => checks.Issues.GetValueOrDefault(g) ?? []).ToArray();
+        var boss = errors.Any(e => e.StartsWith("BossMod:", StringComparison.Ordinal));
+        var ano = errors.Any(e => e.StartsWith("AnoMech:", StringComparison.Ordinal));
+        string bossName = "BossMod Reborn " + checks.BossVersion, anoName = "AnoMech " + checks.AnoVersion;
+        return boss == ano ? bossName + " and " + anoName : boss ? bossName : anoName;
+    }
 
     internal void Enable()
     {

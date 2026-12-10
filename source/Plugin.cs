@@ -111,9 +111,9 @@ public sealed class Plugin : IDalamudPlugin
     {
         var territory = enteredTerritory;
         enteredTerritory = 0;
-        if (territory == 0 || !client.IsLoggedIn || !activation.ReadyForSimulations) return;
+        if (territory == 0 || !client.IsLoggedIn || activation.InnNotice is not { } notice) return;
         // Use the same inn classification as AnoMech. A missing sheet must not interrupt the bridge.
-        try { if (isInn(territory)) Say("Ready for supported simulations."); }
+        try { if (isInn(territory)) Say(notice); }
         catch (Exception e) { chat.PrintError($"[SimBridge] Could not check inn entry: {e.GetBaseException().Message}"); }
     }
 
