@@ -1,0 +1,77 @@
+name: Bug report
+description: Something in SimBridge did not work as expected.
+title: "[Scenario] short description"
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Before you start, run `/simbridge status` in game. It prints a short status line and saves a status file you can attach below.
+        Please read anything you attach first and remove character names or other personal details.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What happened?
+      options:
+        - SimBridge says it is paused after a BossMod Reborn or AnoMech update
+        - No BossMod guidance in a supported simulation
+        - BossMod guidance looks wrong for this mechanic
+        - A BossMod module stayed after the simulation ended
+        - Something else
+    validations:
+      required: true
+  - type: dropdown
+    id: scenario
+    attributes:
+      label: Simulation
+      description: The AnoMech simulation you were running, if any.
+      options:
+        - Not in a simulation
+        - FRU P2 Diamond Dust
+        - FRU P2 Light Rampant
+        - FRU P3 Ultimate Relativity
+        - FRU P3 Apocalypse
+        - FRU P4 Darklit Dragonsong
+        - FRU P4 Crystallize Time
+        - FRU P5 Fulgent Blade
+        - FRU P5 Paradise Regained
+        - TEA P2 Limit Cut
+        - TEA P3 Wormhole Formation
+        - UWU P3 Titan Gaols
+        - UWU P4 Ultimate Predation
+        - UWU P4 Ultimate Annihilation
+        - UWU P4 Ultimate Suppression
+        - UCoB P5 Exaflares
+        - Another simulation (not supported)
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What did you see, and what did you expect?
+      description: Include your role, the strategy or BossMod settings you use, and roughly when in the mechanic it happened.
+    validations:
+      required: true
+  - type: dropdown
+    id: fresh
+    attributes:
+      label: Does it happen again in a fresh simulation?
+      options:
+        - "Yes, every time"
+        - "Sometimes"
+        - "No, only once"
+        - "Did not try"
+  - type: textarea
+    id: status
+    attributes:
+      label: Status file
+      description: |
+        `/simbridge status` saves a status file and prints its path. Drag the file here, or paste its contents.
+        It lists the SimBridge, BossMod Reborn and AnoMech versions and the result of each compatibility check.
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics recording (optional)
+      description: For wrong or missing guidance, a recording helps a lot. See [TROUBLESHOOTING.md](https://github.com/azazev/SimBridge/blob/main/TROUBLESHOOTING.md#diagnostics) for how to record one. Drag the file here.

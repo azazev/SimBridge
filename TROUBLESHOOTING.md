@@ -7,6 +7,7 @@ SimBridge is experimental. Confirm that **AnoMech** and **BossMod Reborn** are i
 | Symptom | What to check |
 | --- | --- |
 | `/simbridge` does not open | Confirm SimBridge is loaded in Dalamud; ensure there isn't a second development copy |
+| Chat says SimBridge is paused until it is updated for a BossMod Reborn or AnoMech version | Expected after an upstream update that SimBridge has not been checked against yet. The paused simulations run without BossMod guidance; real fights are unaffected. Check for a SimBridge update; if none appears after a few days, open a bug report with the `/simbridge status` file |
 | No BossMod guidance in a simulation | Confirm the encounter is on [the supported list](COMPATIBILITY.md), check `/simbridge status`, and try a fresh simulation |
 | Compatibility warning | Record the versions and exact failed contract group; an upstream update may require review |
 | Reloaded BossMod during a run | Exit the simulation and start a **new** attempt; mid-run reattachment is intentionally blocked |
@@ -26,7 +27,11 @@ SimBridge is experimental. Confirm that **AnoMech** and **BossMod Reborn** are i
 
 Do not upload full logs automatically or post private information in public issue threads.
 
-## Suggested GitHub issue report
+## Reporting a bug
+
+Open a [bug report](https://github.com/azazev/SimBridge/issues/new/choose) on GitHub. The form asks for the simulation, what happened and the `/simbridge status` file. If you prefer to write the issue by hand, include the following.
+
+### Suggested GitHub issue report
 
 **Title:** [Scenario] short description
 
@@ -45,7 +50,7 @@ Do not upload full logs automatically or post private information in public issu
 
 ## Unsupported mechanics
 
-Only the eight scenarios listed in [COMPATIBILITY.md](COMPATIBILITY.md) are currently integration targets. Unsupported AnoMech simulations should not trigger BossMod modules through SimBridge.
+Only the simulations listed in the [README](README.md#supported-content) are currently integration targets. Unsupported AnoMech simulations should not trigger BossMod modules through SimBridge.
 
 ## Privacy
 
