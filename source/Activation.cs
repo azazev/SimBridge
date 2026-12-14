@@ -200,8 +200,8 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
             return;
         }
         var game = Read(ano.GetType(), "Game");
-        var currentManager = Read(boss, "_bossmod");
-        var currentWorld = Read(boss, "_ws");
+        var currentManager = BossManager(boss);
+        var currentWorld = BossWorld(boss);
         if (!ReferenceEquals(game, boundGame) || !ReferenceEquals(currentWorld, boundWorld) || !ReferenceEquals(currentManager, boundManager))
         {
             ResetSession();
@@ -294,7 +294,7 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
             runError = null;
             waitForFresh = false;
         }
-        if (module != null && (!ReferenceEquals(owner, boss) || !ReferenceEquals(manager, Read(boss, "_bossmod")))) Release();
+        if (module != null && (!ReferenceEquals(owner, boss) || !ReferenceEquals(manager, BossManager(boss)))) Release();
         if (!running || !IsSupported(scenario?.GetType().FullName) || boss == null)
         {
             Release();
@@ -323,7 +323,7 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
                 Release();
                 Report("Bossmod unloaded the bridge module. Restart the simulation to retry.");
             }
-            else if (Read(Read(boss, "_ai"), "Beh") != null || Read(planner!, "PlanSuspended") is not true)
+            else if (Read(BossAi(boss), "Beh") != null || Read(planner!, "PlanSuspended") is not true)
                 throw new InvalidOperationException("Bossmod AI or plan pause changed during the test; bridge disconnected.");
             else roles?.Sync(module);
             return;
@@ -336,7 +336,7 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
             return;
         }
         var scenarioName = scenario!.GetType().FullName!;
-        var world = Read(boss, "_ws") ?? throw new InvalidOperationException("Bossmod world unavailable");
+        var world = BossWorld(boss) ?? throw new InvalidOperationException("Bossmod world unavailable");
         var isUwu = scenarioName is PredationScenario or SuppressionScenario or AnnihilationScenario or GaolsScenario;
         var isTea = scenarioName is LimitCutScenario or WormholeScenario;
         object? FindActor(uint oid)
@@ -543,16 +543,16 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
     private void Attach(object boss, object world, object actor, object? oracle, double elapsed,
         string scenarioName, UwuActors? uwuActors = null, TeaActors? tea = null)
     {
-        var mgr = Read(boss, "_bossmod")!;
+        var mgr = BossManager(boss)!;
         if (List(mgr, "LoadedModules").Count != 0 || List(mgr, "PendingModules").Count != 0)
             throw new InvalidOperationException("Another Bossmod module is loaded. Close the demo/encounter before testing.");
-        if (Read(Read(boss, "_ai"), "Beh") != null)
+        if (Read(BossAi(boss), "Beh") != null)
             throw new InvalidOperationException("Turn Bossmod AI off before enabling the bridge.");
 
         owner = boss;
         manager = mgr;
         savedOverride = (bool)Read(mgr, "_activeModuleOverridden")!;
-        planner = Read(boss, "_planner")!;
+        planner = BossPlanner(boss)!;
         // Leave a pause the player already chose untouched; only a pause made here is undone later.
         if (Read(planner, "PlanSuspended") is not true)
         {

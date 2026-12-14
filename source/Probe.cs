@@ -15,8 +15,8 @@ internal sealed class Probe(Func<string, object?> findPlugin) : IDisposable
         var ano = findPlugin("/anomech");
         var boss = findPlugin("/bmr");
         var game = ano == null ? null : Read(ano.GetType(), "Game");
-        var manager = Read(boss, "_bossmod");
-        var world = Read(boss, "_ws");
+        var manager = BossManager(boss);
+        var world = BossWorld(boss);
         Observe(world);
 
         var actors = Items(Read(world, "Actors")).ToArray();
@@ -127,6 +127,13 @@ internal sealed class Probe(Func<string, object?> findPlugin) : IDisposable
             return result;
         }
     }
+
+    // BossMod 7.5.8.16+: the /bmr handler is PluginCommands. It holds the same AI manager and planner as the
+    // plugin, and the planner holds the plugin's module manager, whose world state is the plugin's world.
+    internal static object? BossPlanner(object? boss) => Read(boss, "planner");
+    internal static object? BossManager(object? boss) => Read(BossPlanner(boss), "Bossmods");
+    internal static object? BossWorld(object? boss) => Read(BossManager(boss), "WorldState");
+    internal static object? BossAi(object? boss) => Read(boss, "ai");
 
     internal static object? Read(object? target, string name)
     {

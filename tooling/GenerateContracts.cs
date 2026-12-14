@@ -51,9 +51,8 @@ void ObjectID(string group, uint id)
 }
 const string discovery = "Discovery", gate = "SimulationLock", core = "Activation";
 var game = PathType(discovery, A("AnoMech.Plugin"), "Game");
-PathType(discovery, B("BossMod.Plugin"), "_bossmod"); PathType(discovery, B("BossMod.Plugin"), "_ws");
-// 7.5.8.16+: /bmr belongs to PluginCommands; its settings callback targets the plugin instance.
-Add(discovery, B("BossMod.PluginCommands"), "openSettings");
+// 7.5.8.16+: /bmr belongs to PluginCommands. Its planner holds the plugin's module manager and world state.
+PathType(discovery, B("BossMod.PluginCommands"), "planner.Bossmods.WorldState");
 Add(gate, game, "ActiveScenario Status World");
 Add(gate, game, "get_ActiveScenario get_Status", true);
 // The two reviewed session-state layouts are validated by Compatibility.
@@ -77,9 +76,9 @@ Add(core, PathType(core, game, "Events"), "get_Elapsed", true);
 var slots = PathType(core, game, "World.Party.slots");
 Add(core, slots.GetElementType()!, "EntityId");
 EnumShape(core, PathType(core, game, "World.Party.PlayerRole"));
-PathType(core, B("BossMod.Plugin"), "_ai.Beh");
+PathType(core, B("BossMod.PluginCommands"), "ai.Beh");
 // 7.5.8.16 removed RotationModuleManager; its plan pause replaces the old ForceDisable preset.
-var planner = PathType(core, B("BossMod.Plugin"), "_planner"); Add(core, planner, "PlanSuspended SuspendReason");
+var planner = PathType(core, B("BossMod.PluginCommands"), "planner"); Add(core, planner, "PlanSuspended SuspendReason");
 Add(core, planner, "Suspend set_PlanSuspended", true);
 Add(core, B("BossMod.BossModuleManager"), "_activeModuleOverridden ActiveModule ModuleActivated");
 Add(core, B("BossMod.BossModuleManager"), "LoadModule", true);

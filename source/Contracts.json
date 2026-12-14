@@ -16,19 +16,12 @@
       },
       {
         "Dependency": "BossMod",
-        "Type": "BossMod.Plugin",
+        "Type": "BossMod.PluginCommands",
         "Members": [
           {
-            "Name": "_bossmod",
+            "Name": "planner",
             "Shapes": [
-              "F:BossMod.BossModuleManager:Private:"
-            ],
-            "Bodies": null
-          },
-          {
-            "Name": "_ws",
-            "Shapes": [
-              "F:BossMod.WorldState:Private:"
+              "F:BossMod.Autorotation.PlanManager:Private, InitOnly:"
             ],
             "Bodies": null
           }
@@ -36,12 +29,25 @@
       },
       {
         "Dependency": "BossMod",
-        "Type": "BossMod.PluginCommands",
+        "Type": "BossMod.Autorotation.PlanManager",
         "Members": [
           {
-            "Name": "openSettings",
+            "Name": "Bossmods",
             "Shapes": [
-              "F:System.Action\u00601\u003CSystem.String\u003E:Private, InitOnly:"
+              "P:BossMod.BossModuleManager:Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName::"
+            ],
+            "Bodies": null
+          }
+        ]
+      },
+      {
+        "Dependency": "BossMod",
+        "Type": "BossMod.BossModuleManager",
+        "Members": [
+          {
+            "Name": "WorldState",
+            "Shapes": [
+              "F:BossMod.WorldState:Public, InitOnly:"
             ],
             "Bodies": null
           }
@@ -526,19 +532,19 @@
       },
       {
         "Dependency": "BossMod",
-        "Type": "BossMod.Plugin",
+        "Type": "BossMod.PluginCommands",
         "Members": [
           {
-            "Name": "_ai",
+            "Name": "ai",
             "Shapes": [
-              "F:BossMod.AI.AIManager:Private:"
+              "F:BossMod.AI.AIManager:Private, InitOnly:"
             ],
             "Bodies": null
           },
           {
-            "Name": "_planner",
+            "Name": "planner",
             "Shapes": [
-              "F:BossMod.Autorotation.PlanManager:Private:"
+              "F:BossMod.Autorotation.PlanManager:Private, InitOnly:"
             ],
             "Bodies": null
           }
