@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.9.6
+
+Compatibility update for BossMod Reborn 7.5.8.16. No new simulations; the 15 supported simulations are unchanged.
+
+- **Works with BossMod Reborn 7.5.8.16.** That BossMod release is a large rewrite. It moved the `/bmr` command and replaced the rotation system, so SimBridge paused every simulation with "/bmr does not expose the expected plugin instance". SimBridge now reaches BossMod through the new command handler.
+- **Rotation held off with BossMod's plan pause.** During a connected simulation SimBridge pauses BossMod's plan (shown as "Paused by SimBridge during a simulation") and lifts the pause afterwards. A pause you set yourself is left alone.
+- **FRU Diamond Dust.** BossMod 7.5.8.16 recalculates the safe spot after the first kick using party roles. SimBridge now supplies the simulated roles for that step too, so the spot moves in or out after the kick.
+- **FRU Apocalypse with NAUR.** BossMod's new "Use NAUR strats" option picks the Darkest Dance baiter from its own setting. SimBridge sets it to the off-tank as well, so the simulation matches with NAUR on or off.
+- BossMod Reborn 7.5.8.15 and older are no longer accepted; the parts SimBridge used there were removed upstream.
+- A new offline check reads the installed BossMod and confirms which class registers `/bmr`, so a future move fails in testing instead of in game.
+
+Tested with BossMod Reborn 7.5.8.16, AnoMech 0.5.3.0 and Dalamud 15.0.4.3 (API 15).
+
 ## 0.9.5
 
 Stability update. No new simulations; the 15 supported simulations and their compatibility checks are unchanged.

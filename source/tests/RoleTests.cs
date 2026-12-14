@@ -21,18 +21,29 @@ sync.Sync(fake);
 Check(waited && water.States[0].InitialGroup == 2 && water.States[0].InitialPosition == 1
     && water.States[slots[0]].AssignedGroup == 2 && water.States[slots[4]].AssignedGroup == 1
     && !ReferenceEquals(original, water.Config) && !original.P3ApocalypseStaticSpreads
-    && water.Config.P3ApocalypseStaticSpreads && water.Config.P3DarkestDanceOTBait,
+    && water.Config.P3ApocalypseStaticSpreads && water.Config.P3DarkestDanceOTBait
+    && water.Config.NAURDarkestDanceBaiter == FRUConfig.NAURDarkestDance.OffTank && original.NAURDarkestDanceBaiter == FRUConfig.NAURDarkestDance.MainTank,
     "component sync waits for statuses, writes structs and isolates configuration");
-var preset = new object();
-var forced = new object();
-var rotation = new FakeRotation { Preset = forced };
+var planner = new FakePlanner();
+planner.Suspend(Activation.PlanPauseReason);
 var manager = new FakeManager(fake);
 using var activation = new Activation(_ => null, _ => { });
 void Set(string name, object value) => typeof(Activation).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(activation, value);
-Set("module", fake); Set("manager", manager); Set("rotation", rotation); Set("savedPreset", preset); Set("forceDisable", forced); Set("registered", true); Set("roles", sync);
+Set("module", fake); Set("manager", manager); Set("planner", planner); Set("pausedPlan", true); Set("registered", true); Set("roles", sync);
 activation.Dispose(); activation.Dispose();
-Check(fake.Disposals == 1 && manager.LoadedModules.Count == 0 && ReferenceEquals(rotation.Preset, preset)
-    && activation.RoleDiagnostics == null && !original.P3ApocalypseStaticSpreads, "cleanup removes mapping and restores rotation exactly once");
+Check(fake.Disposals == 1 && manager.LoadedModules.Count == 0 && !planner.PlanSuspended && planner.SuspendReason == ""
+    && activation.RoleDiagnostics == null && !original.P3ApocalypseStaticSpreads, "cleanup removes mapping and lifts its own plan pause exactly once");
+foreach (var (madeHere, userRepaused) in new[] { (false, false), (true, true) })
+{
+    var kept = new FakePlanner();
+    if (madeHere) { kept.Suspend(Activation.PlanPauseReason); kept.PlanSuspended = false; }
+    if (userRepaused || !madeHere) kept.PlanSuspended = true;
+    using var other = new Activation(_ => null, _ => { });
+    typeof(Activation).GetField("planner", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(other, kept);
+    typeof(Activation).GetField("pausedPlan", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(other, madeHere);
+    other.Dispose();
+    Check(kept.PlanSuspended && kept.SuspendReason == "Suspended manually", "a plan pause chosen by the player is never lifted");
+}
 
 var permutations = 0;
 for (var tank = 0; tank < 2; ++tank)
@@ -199,6 +210,8 @@ sealed class FRUConfig
     public bool P3ApocalypseUptime = true;
     public bool P3DarkestDanceOTBait = false;
     public float P3ApocalypseDarkWater1ReferenceDirection = 0;
+    public enum NAURDarkestDance { OffTank, MainTank }
+    public NAURDarkestDance NAURDarkestDanceBaiter = NAURDarkestDance.MainTank;
 }
 sealed class P3ApocalypseDarkWater
 {
@@ -222,7 +235,14 @@ sealed class FakeModule(object water) : IDisposable
     public int Disposals;
     public void Dispose() => ++Disposals;
 }
-sealed class FakeRotation { public object? Preset; }
+sealed class FakePlanner
+{
+    // Mirrors BossMod 7.5.8.16 PlanManager: the setter keeps an existing reason and labels a new manual pause.
+    private bool suspended;
+    public string SuspendReason { get; private set; } = "";
+    public bool PlanSuspended { get => suspended; set { SuspendReason = value ? suspended ? SuspendReason : "Suspended manually" : ""; suspended = value; } }
+    public void Suspend(string reason) { PlanSuspended = true; SuspendReason = reason; }
+}
 sealed class Signal { public void Fire(object module) { } }
 sealed class FakeManager(FakeModule module)
 {

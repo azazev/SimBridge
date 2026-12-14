@@ -10,10 +10,11 @@ internal sealed class NativeDiamondSync(int[] slots, ulong[] ids)
 {
     private const BindingFlags Private = BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
     private readonly HashSet<object> initialized = new(ReferenceEqualityComparer.Instance);
-    private bool rolesSupplied, baitReady, knockbackReady;
+    private readonly HashSet<object> kickApplied = new(ReferenceEqualityComparer.Instance);
+    private bool rolesSupplied, baitReady, baitAfterKick, knockbackReady;
     private uint? twinAction;
     private string twinOrientation = "Awaiting first Twin cast";
-    internal object Snapshot() => new { Guidance = "BossMod native", SimulationRolesSupplied = rolesSupplied, NativeBaitPositionReady = baitReady, NativeKnockbackPositionReady = knockbackReady, TwinCastAction = twinAction, TwinOrientation = twinOrientation };
+    internal object Snapshot() => new { Guidance = "BossMod native", SimulationRolesSupplied = rolesSupplied, NativeBaitPositionReady = baitReady, NativeBaitUpdatedAfterKick = baitAfterKick, NativeKnockbackPositionReady = knockbackReady, TwinCastAction = twinAction, TwinOrientation = twinOrientation };
 
     internal void Sync(object module)
     {
@@ -23,8 +24,12 @@ internal sealed class NativeDiamondSync(int[] slots, ulong[] ids)
         var knockback = components.FirstOrDefault(c => c.GetType().Name == "P2HeavenlyStrike");
         var baitNeedsInit = bait != null && !initialized.Contains(bait) && Read(bait, "_out") != null
             && Read(bait, "_supportsBaitCones") != null && Read(bait, "_conesAtCardinals") != null;
+        // BossMod 7.5.8.16+ recalculates the spots through the same role lookup once the first kick
+        // resolves, so the simulated roles must be supplied for that second native calculation too.
+        var baitNeedsKick = bait != null && !kickApplied.Contains(bait) && (baitNeedsInit || initialized.Contains(bait))
+            && Read(bait, "_kickResolved") is true;
         var knockbackNeedsInit = knockback != null && !initialized.Contains(knockback);
-        if (!baitNeedsInit && !knockbackNeedsInit) return;
+        if (!baitNeedsInit && !baitNeedsKick && !knockbackNeedsInit) return;
 
         var party = Read(Read(module, "WorldState"), "Party")!;
         var assignmentType = module.GetType().Assembly.GetType("BossMod.GroupAssignment", true)!;
@@ -34,6 +39,7 @@ internal sealed class NativeDiamondSync(int[] slots, ulong[] ids)
         {
             // Respect an already valid native assignment. Do not replace user choices.
             if (baitNeedsInit) { initialized.Add(bait!); baitReady = HasPosition(bait!, "_safeOffs"); }
+            if (baitNeedsKick) kickApplied.Add(bait!);
             if (knockbackNeedsInit) { initialized.Add(knockback!); knockbackReady = HasPosition(knockback!, "_safeDirs"); }
             return;
         }
@@ -46,7 +52,7 @@ internal sealed class NativeDiamondSync(int[] slots, ulong[] ids)
         var roleType = assignments.GetType().GetGenericArguments()[1];
         WithTemporaryRoles(assignments, contentIds, roleType, () =>
         {
-            if (baitNeedsInit)
+            if (baitNeedsInit || baitNeedsKick)
                 bait!.GetType().GetMethod("InitIfReady", Private)!.Invoke(bait, null);
             if (knockbackNeedsInit)
             {
@@ -58,6 +64,7 @@ internal sealed class NativeDiamondSync(int[] slots, ulong[] ids)
         });
         rolesSupplied = true;
         if (baitNeedsInit) { initialized.Add(bait!); baitReady = HasPosition(bait!, "_safeOffs"); }
+        if (baitNeedsKick) { kickApplied.Add(bait!); baitAfterKick = HasPosition(bait!, "_safeOffs"); }
         if (knockbackNeedsInit) { initialized.Add(knockback!); knockbackReady = HasPosition(knockback!, "_safeDirs"); }
     }
 

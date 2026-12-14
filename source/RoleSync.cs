@@ -112,6 +112,9 @@ internal sealed class RoleSync(int[] partySlots, ulong[] entityIds, int playerRo
                     Activation.Write(copy, "P3ApocalypseUptime", false);
                     Activation.Write(copy, "P3DarkestDanceOTBait", true);
                     Activation.Write(copy, "P3ApocalypseDarkWater1ReferenceDirection", -90f);
+                    // BossMod 7.5.8.16 NAUR mode takes the Darkest Dance baiter from its own option; keep the off-tank in both modes.
+                    var naurBaiter = copy.GetType().GetField("NAURDarkestDanceBaiter")!.FieldType;
+                    Activation.Write(copy, "NAURDarkestDanceBaiter", Enum.Parse(naurBaiter, "OffTank"));
                     field.SetValue(component, copy);
                 }
             }

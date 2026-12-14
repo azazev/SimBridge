@@ -51,7 +51,8 @@ void ObjectID(string group, uint id)
 }
 const string discovery = "Discovery", gate = "SimulationLock", core = "Activation";
 var game = PathType(discovery, A("AnoMech.Plugin"), "Game");
-PathType(discovery, B("BossMod.Plugin"), "_bossmod"); PathType(discovery, B("BossMod.Plugin"), "_ws");
+// 7.5.8.16+: /bmr belongs to PluginCommands. Its planner holds the plugin's module manager and world state.
+PathType(discovery, B("BossMod.PluginCommands"), "planner.Bossmods.WorldState");
 Add(gate, game, "ActiveScenario Status World");
 Add(gate, game, "get_ActiveScenario get_Status", true);
 // The two reviewed session-state layouts are validated by Compatibility.
@@ -75,8 +76,10 @@ Add(core, PathType(core, game, "Events"), "get_Elapsed", true);
 var slots = PathType(core, game, "World.Party.slots");
 Add(core, slots.GetElementType()!, "EntityId");
 EnumShape(core, PathType(core, game, "World.Party.PlayerRole"));
-PathType(core, B("BossMod.Plugin"), "_ai.Beh");
-var rotation = PathType(core, B("BossMod.Plugin"), "_rotation"); Add(core, rotation, "Preset ForceDisable");
+PathType(core, B("BossMod.PluginCommands"), "ai.Beh");
+// 7.5.8.16 removed RotationModuleManager; its plan pause replaces the old ForceDisable preset.
+var planner = PathType(core, B("BossMod.PluginCommands"), "planner"); Add(core, planner, "PlanSuspended SuspendReason");
+Add(core, planner, "Suspend set_PlanSuspended", true);
 Add(core, B("BossMod.BossModuleManager"), "_activeModuleOverridden ActiveModule ModuleActivated");
 Add(core, B("BossMod.BossModuleManager"), "LoadModule", true);
 Add(core, B("BossMod.WorldState"), "Party CurrentTime");
@@ -209,7 +212,7 @@ void Roles(string group)
 var dd = Activation.DiamondScenario;
 ObjectID(dd, 0x45A0);
 Roles(dd);
-Add(dd, B("P2DiamondDustSafespots"), "_out _supportsBaitCones _conesAtCardinals _safeOffs");
+Add(dd, B("P2DiamondDustSafespots"), "_out _supportsBaitCones _conesAtCardinals _kickResolved _safeOffs");
 Add(dd, B("P2DiamondDustSafespots"), "InitIfReady", true);
 Add(dd, B("P2HeavenlyStrike"), "_safeDirs"); Add(dd, B("P2HeavenlyStrike"), "BuildSafeDirs", true);
 Add(dd, B("P2TwinStillnessSilence"), "AOEs _source NumCasts"); Add(dd, B("P2TwinStillnessSilence"), "OnCastStarted", true);
@@ -226,7 +229,8 @@ Add(lr, B("BossMod.Components.GenericTowers+Tower"), "Activation ForbiddenSoaker
 var ap = Activation.Scenario;
 Add(ap, B("P3ApocalypseDarkWater"), "_config States NumStatuses _swaps");
 Add(ap, B("P3ApocalypseDarkWater+State"), "Order InitialGroup InitialPosition AssignedGroup AssignedPosition");
-Add(ap, B("FRUConfig"), "P3ApocalypseStaticSpreads P3ApocalypseUptime P3DarkestDanceOTBait P3ApocalypseDarkWater1ReferenceDirection");
+Add(ap, B("FRUConfig"), "P3ApocalypseStaticSpreads P3ApocalypseUptime P3DarkestDanceOTBait P3ApocalypseDarkWater1ReferenceDirection NAURDarkestDanceBaiter");
+EnumShape(ap, B("FRUConfig+NAURDarkestDance"));
 var ur = Activation.RelativityScenario;
 Add(ur, B("P3UltimateRelativity"), "_numYellowTethers States _relNorth");
 Add(ur, B("P3UltimateRelativity+PlayerState"), "FireOrder HaveDarkBlizzard RewindOrder AssignedDir LaserOrder"); Add(ur, B("BossMod.WDir"), "X Z");

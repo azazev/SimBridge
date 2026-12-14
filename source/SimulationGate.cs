@@ -95,7 +95,7 @@ internal sealed class SimulationGate(Func<object?> getGame, Func<object?> getOwn
                 }
                 if (ReferenceEquals(module, getOwnedModule()))
                 {
-                    // Activation owns its full teardown, including rotation restoration.
+                    // Activation owns its full teardown, including lifting its BossMod plan pause.
                     continue;
                 }
                 // Only Activation's correctly initialized module is permitted, even for an

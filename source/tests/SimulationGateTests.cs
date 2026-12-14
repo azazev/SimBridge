@@ -183,6 +183,7 @@ internal static class SimulationGateTests
         public Module? ActiveModule;
         public Signal ModuleDeactivated = new();
         public int Deactivations; public bool ThrowUnload = false; public bool _activeModuleOverridden = false;
+        public World? WorldState;
         public Manager() => ModuleDeactivated.Subscribe(_ => ++Deactivations);
         private void UnloadModule(int index)
         {

@@ -55,7 +55,7 @@ internal static class ResilienceTests
         var faultActor = new SimulationGateTests.Actor(25, 0x459F);
         var faultOwned = new SimulationGateTests.Module(faultActor); old._bossmod.LoadedModules.Add(faultOwned);
         Set(activation, "module", faultOwned); Set(activation, "manager", old._bossmod); Set(activation, "owner", old); Set(activation, "registered", true);
-        // Fixture intentionally lacks _ai; this exercises the actual exception path, not a status injection.
+        // Fixture intentionally lacks ai; this exercises the actual exception path, not a status injection.
         activation.Tick();
         Check(faultOwned.Disposals == 1 && Get(activation, "runError") != null && old._ws.Modified.Subscribers == 1,
             "Actual mechanic exception tears down ownership without dropping the gate");
@@ -127,12 +127,12 @@ internal static class ResilienceTests
 
         // Failed unload keeps ownership so a later cleanup attempt can finish.
         var manager = new Manager { ThrowUnload = true }; var owned = new SimulationGateTests.Module(actor); manager.LoadedModules.Add(owned);
-        var saved = new object(); var forced = new object(); var rotation = new FakeRotation { Preset = forced };
+        var planner = new FakePlanner(); planner.Suspend(Activation.PlanPauseReason);
         using var cleanup = new Activation(_ => null, _ => { });
-        Set(cleanup, "module", owned); Set(cleanup, "manager", manager); Set(cleanup, "rotation", rotation);
-        Set(cleanup, "savedPreset", saved); Set(cleanup, "forceDisable", forced); Set(cleanup, "registered", true);
+        Set(cleanup, "module", owned); Set(cleanup, "manager", manager); Set(cleanup, "planner", planner);
+        Set(cleanup, "pausedPlan", true); Set(cleanup, "registered", true);
         try { cleanup.Dispose(); } catch (InvalidOperationException) { }
-        Check(ReferenceEquals(Get(cleanup, "module"), owned) && ReferenceEquals(rotation.Preset, saved), "Failed unload preserves ownership and still restores rotation");
+        Check(ReferenceEquals(Get(cleanup, "module"), owned) && !planner.PlanSuspended, "Failed unload preserves ownership and still lifts the plan pause");
         manager.ThrowUnload = false; cleanup.Dispose();
         Check(owned.Disposals == 1 && Get(cleanup, "module") == null, "Cleanup retry succeeds once");
         Console.WriteLine("PASS 9/10: future versions, changed signatures/bodies, AnoMech checks, feature isolation, validation caching, reload/restart fencing, background compatibility check and cleanup retry");
@@ -141,7 +141,9 @@ internal static class ResilienceTests
     private static void Set(object target, string field, object value) => target.GetType().GetField(field, BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(target, value);
     private static object? Get(object target, string field) => target.GetType().GetField(field, BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(target);
     private sealed class Ano { public static Game Game { get; set; } = new(); }
-    private sealed class Boss { public World _ws = new(); public Manager _bossmod = new(); }
+    // Same layout as BossMod 7.5.8.16 PluginCommands: planner.Bossmods.WorldState. No "ai" field on purpose (see above).
+    private sealed class Boss { public Planner planner = new(); public World _ws => planner.Bossmods.WorldState!; public Manager _bossmod => planner.Bossmods; }
+    private sealed class Planner { public Manager Bossmods { get; } = new() { WorldState = new() }; }
 }
 namespace AnoMech.Scenarios.Fru.P2DiamondDust { internal sealed class FruP2DiamondDustScenario; }
 

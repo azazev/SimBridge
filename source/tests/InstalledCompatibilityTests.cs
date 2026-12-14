@@ -53,6 +53,7 @@ internal static class InstalledCompatibilityTests
                     var type = boss.GetType(name, true)!;
                     nodes[type] = Activator.CreateInstance(type)!;
                 }
+                VerifyCommandOwner(boss);
                 VerifyUwu(boss);
                 VerifyTea(boss);
                 VerifyExaflares(boss);
@@ -206,6 +207,25 @@ internal static class InstalledCompatibilityTests
         }
         if (Convert.ToInt32(Probe.Read(component, "NumCasts")) != 36) throw new Exception("Incomplete native exaflare sequence.");
         Console.WriteLine("UCoB: isolated Twintania seed, live Bahamut identity, native P5-only entry, six lines and 36 effects through native handlers passed.");
+    }
+
+    // SimBridge reaches BossMod through the /bmr handler. Read the IL string literals of the constructor that
+    // registers it, so a move of the command to another class fails here rather than only in game.
+    private static void VerifyCommandOwner(System.Reflection.Assembly boss)
+    {
+        static string[] Literals(System.Reflection.MethodBase method)
+        {
+            var il = method.GetMethodBody()?.GetILAsByteArray() ?? [];
+            var found = new List<string>();
+            for (var i = 0; i + 4 < il.Length; ++i)
+                if (il[i] == 0x72) // ldstr <token>
+                    try { found.Add(method.Module.ResolveString(BitConverter.ToInt32(il, i + 1))); } catch (ArgumentException) { }
+            return found.ToArray();
+        }
+        var owners = boss.GetTypes().Where(t => t.GetConstructors(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic)
+            .Any(c => Literals(c).Contains("/bmr"))).Select(t => t.FullName).ToArray();
+        if (owners.Length != 1 || owners[0] != "BossMod.PluginCommands")
+            throw new Exception("/bmr is registered by " + (owners.Length == 0 ? "no constructor" : string.Join(", ", owners)) + "; SimBridge expects BossMod.PluginCommands");
     }
 
     private static void VerifyUwu(System.Reflection.Assembly boss)

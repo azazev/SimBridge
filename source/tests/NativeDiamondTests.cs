@@ -29,7 +29,17 @@ internal static class NativeDiamondTests
             Check(bait.Calls == 1 && bait._safeOffs[0].X == 100 + player, "native initializer receives correct simulated roles for every seat");
             Check(config.Assignments.OrderBy(k => k.Key).SequenceEqual(before), "real and unrelated assignments restored");
             bait._safeOffs[0] = new(987, 654); sync.Sync(module);
-            Check(bait.Calls == 1 && bait._safeOffs[0].X == 987, "do not overwrite native post-cast updates");
+            Check(bait.Calls == 1 && bait._safeOffs[0].X == 987, "do not overwrite native updates before the kick resolves");
+            bait._kickResolved = true; sync.Sync(module);
+            Check(bait.Calls == 2 && bait._safeOffs[0].X == 104 + player, "post-kick native recalculation receives the same simulated roles");
+            Check(config.Assignments.OrderBy(k => k.Key).SequenceEqual(before), "restore after post-kick recalculation");
+            bait._safeOffs[0] = new(987, 654); sync.Sync(module);
+            Check(bait.Calls == 2 && bait._safeOffs[0].X == 987, "post-kick recalculation runs once");
+            var lateKick = new B.P2DiamondDustSafespots(module) { _out = false, _supportsBaitCones = true, _conesAtCardinals = true, _kickResolved = true };
+            module.Components = [lateKick]; sync.Sync(module);
+            Check(lateKick.Calls == 1 && lateKick._safeOffs[0].X == 104 + player, "a single call covers a kick that resolved before initialization");
+            sync.Sync(module); Check(lateKick.Calls == 1, "late initialization is not repeated");
+            module.Components = [bait];
             var kb = new B.P2HeavenlyStrike(); module.Components.Add(kb); sync.Sync(module);
             Check(kb._safeDirs[0].X == 200 + player, "native knockback calculation receives same roles");
             Check(config.Assignments.OrderBy(k => k.Key).SequenceEqual(before), "restore after knockback calculation");
@@ -89,6 +99,7 @@ namespace BossMod
     internal sealed class P2DiamondDustSafespots(TestModule module)
     {
         internal bool? _out, _supportsBaitCones, _conesAtCardinals;
+        internal bool _kickResolved;
         internal TestDir[] _safeOffs = new TestDir[8];
         internal int Calls;
         internal bool Throw;
@@ -99,7 +110,8 @@ namespace BossMod
             if (slots.Length != 8) throw new Exception("native assignment failure");
             if (Throw) throw new Exception("native callback failure");
             // A deliberately non-geometric sentinel: bridge must invoke, not duplicate, this native calculation.
-            for (var r = 0; r < 8; ++r) _safeOffs[slots[r]] = new(100 + r, 17);
+            // Native 7.5.8.16 moves the spots after the kick resolves; the sentinel shifts by 4 to show that.
+            for (var r = 0; r < 8; ++r) _safeOffs[slots[r]] = new(100 + r + (_kickResolved ? 4 : 0), 17);
         }
     }
     internal sealed class P2HeavenlyStrike
