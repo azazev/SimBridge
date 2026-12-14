@@ -1,5 +1,25 @@
 # Compatibility and known limitations
 
+## v0.9.6
+
+Compatibility update for BossMod Reborn 7.5.8.16 (tag commit 078172423ccddae143b63d073adde920d71b61f0; upstream PR #1419, "The big BMR update"). The ten offline groups and all 18 installed compatibility groups pass with BossMod Reborn 7.5.8.16 and AnoMech 0.5.3.0 on Dalamud 15.0.4.3 (API 15). BossMod Reborn 7.5.8.15 and older are not accepted.
+
+Upstream changes reviewed before the contracts were updated:
+- `/bmr` is registered by `BossMod.PluginCommands`, and `RotationModuleManager` was removed. SimBridge reads the module manager, world state, AI manager and planner from `PluginCommands` (the same instances the plugin holds) and pauses the plan with `PlanManager.Suspend` instead of the old `ForceDisable` preset. It lifts only a pause it made, and only while the pause still carries its own reason.
+- `BossModuleManager.LoadModule` and `UnloadModule` only gained a quiet-logging switch.
+- The FRUStates phases P2DiamondDust, P2LightRampant, P3UltimateRelativity, P4DarklitDragonsong, P4CrystallizeTime and P5FulgentBlade only add raidwide-damage marker components.
+- `P2HeavenlyStrike.BuildSafeDirs` and `P2BrightHunger1.RebuildTowers` read renamed, NAUR-aware config properties; the calculations are unchanged.
+- `P2DiamondDustSafespots.InitIfReady` now also sets the post-kick radius, and the kick handler calls it instead of moving the spots directly. It resolves party roles, so SimBridge supplies the simulated roles for that call too.
+- FRU gained a "Use NAUR strats" option. For Apocalypse, SimBridge's configuration copy also sets the NAUR Darkest Dance baiter to the off-tank. The other forced Apocalypse settings already match NAUR's fixed values.
+
+Owner live checks on December 13, 2026, with a development build:
+- `/simbridge status` reported BossMod Reborn 7.5.8.16 with all 18 groups clean (122 ms background check).
+- FRU Diamond Dust connected. The native safe spot was set at the in/out cast and recalculated right after the kick.
+- UWU Ultimate Predation and UCoB P5 Exaflares connected and ran through their phases with BossMod guidance.
+- Dalamud's log showed no errors from SimBridge or BossMod.
+
+Known limitation with NAUR mode: BossMod's NAUR puddle spot in Light Rampant depends on the partner's party role, which the simulated party members do not have, so a puddle baiter gets no NAUR spot in simulations. Without NAUR the guidance is unchanged.
+
 ## v0.9.5
 
 Stability update with no contract changes: the 18 compatibility groups are the same as in v0.9.4 and pass with BossMod Reborn 7.5.8.15 and AnoMech 0.5.3.0 on Dalamud 15.0.4.2 (API 15), together with the ten offline groups.
