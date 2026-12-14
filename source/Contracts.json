@@ -33,6 +33,19 @@
             "Bodies": null
           }
         ]
+      },
+      {
+        "Dependency": "BossMod",
+        "Type": "BossMod.PluginCommands",
+        "Members": [
+          {
+            "Name": "openSettings",
+            "Shapes": [
+              "F:System.Action\u00601\u003CSystem.String\u003E:Private, InitOnly:"
+            ],
+            "Bodies": null
+          }
+        ]
       }
     ],
     "SimulationLock": [
@@ -199,7 +212,7 @@
               "M:Private, HideBySig:0:System.Void(System.Int32)"
             ],
             "Bodies": [
-              "16F393D11B489A46D15AE6A0FCF232FA480C2981CF8B3421A3413E57F2EC3010"
+              "70679CF5879233650EB5E1D411D59B2B08953624D1D6639E1DA0F405EA780EA3"
             ]
           }
         ]
@@ -523,9 +536,9 @@
             "Bodies": null
           },
           {
-            "Name": "_rotation",
+            "Name": "_planner",
             "Shapes": [
-              "F:BossMod.Autorotation.RotationModuleManager:Private:"
+              "F:BossMod.Autorotation.PlanManager:Private:"
             ],
             "Bodies": null
           }
@@ -546,21 +559,39 @@
       },
       {
         "Dependency": "BossMod",
-        "Type": "BossMod.Autorotation.RotationModuleManager",
+        "Type": "BossMod.Autorotation.PlanManager",
         "Members": [
           {
-            "Name": "Preset",
+            "Name": "PlanSuspended",
             "Shapes": [
-              "P:BossMod.Autorotation.Preset:Public, HideBySig, SpecialName:Public, HideBySig, SpecialName:"
+              "P:System.Boolean:Public, HideBySig, SpecialName:Public, HideBySig, SpecialName:"
             ],
             "Bodies": null
           },
           {
-            "Name": "ForceDisable",
+            "Name": "SuspendReason",
             "Shapes": [
-              "F:BossMod.Autorotation.Preset:Public, Static, InitOnly:"
+              "P:System.String:Public, HideBySig, SpecialName:Private, HideBySig, SpecialName:"
             ],
             "Bodies": null
+          },
+          {
+            "Name": "Suspend",
+            "Shapes": [
+              "M:Public, HideBySig:0:System.Void(System.String)"
+            ],
+            "Bodies": [
+              "311AE95073AEFE85AB392EDE20FA985FBED1467CAA39A596D585D843FCA3E716"
+            ]
+          },
+          {
+            "Name": "set_PlanSuspended",
+            "Shapes": [
+              "M:Public, HideBySig, SpecialName:0:System.Void(System.Boolean)"
+            ],
+            "Bodies": [
+              "8D954E8DC8D8545C2D65E3F6F17DD42616C62609C6F5D74646222608187E1D6F"
+            ]
           }
         ]
       },
@@ -595,7 +626,7 @@
               "M:Private, HideBySig:0:System.Void(BossMod.BossModule,System.Boolean)"
             ],
             "Bodies": [
-              "C6A3D8D58913DEEAD2735413F09DF3F229F3D338CE559379DEE26A0ABE96D2FB"
+              "70DB98E8067A0E5A321153CB8676E41251EB918638D21A473268EF67554A1972"
             ]
           }
         ]
@@ -1007,6 +1038,33 @@
               "F:System.Single:Public:"
             ],
             "Bodies": null
+          },
+          {
+            "Name": "NAURDarkestDanceBaiter",
+            "Shapes": [
+              "F:BossMod.Dawntrail.Ultimate.FRU.FRUConfig\u002BNAURDarkestDance:Public:"
+            ],
+            "Bodies": null
+          }
+        ]
+      },
+      {
+        "Dependency": "BossMod",
+        "Type": "BossMod.Dawntrail.Ultimate.FRU.FRUConfig\u002BNAURDarkestDance",
+        "Members": [
+          {
+            "Name": "OffTank",
+            "Shapes": [
+              "F:BossMod.Dawntrail.Ultimate.FRU.FRUConfig\u002BNAURDarkestDance:Public, Static, Literal, HasDefault:0"
+            ],
+            "Bodies": null
+          },
+          {
+            "Name": "MainTank",
+            "Shapes": [
+              "F:BossMod.Dawntrail.Ultimate.FRU.FRUConfig\u002BNAURDarkestDance:Public, Static, Literal, HasDefault:1"
+            ],
+            "Bodies": null
           }
         ]
       }
@@ -1113,7 +1171,7 @@
               "M:Private, HideBySig:0:System.Void(System.UInt32,System.Single)"
             ],
             "Bodies": [
-              "C938F210AC35E1C80CC1DAA9AD388CD01F6091092D231BE29013FF095BCC89D7"
+              "62C9E8E7840EA8D602B3502D143C216DCF1D54A7FC1D6436FEF6676B6493C966"
             ]
           }
         ]
@@ -1330,7 +1388,7 @@
               "M:Private, HideBySig:0:System.Void(System.UInt32,System.Single)"
             ],
             "Bodies": [
-              "4CA1190F1FB89C93B8BD079D4E935DBCDC4101FF70273F382DB437798DA4C3D9"
+              "A8A4D9A8D2136882B90E5313C39C2CEDD97057C6E084054D242BE8CB53E2B188"
             ]
           }
         ]
@@ -1526,7 +1584,7 @@
               "M:Private, HideBySig:0:System.Void(System.UInt32,System.Single)"
             ],
             "Bodies": [
-              "128EADAD4D1C85C34BDCDBB3858FC0863B153124382D665B661943F322413D9B"
+              "618C62D4AA6046D9C215757938C6D3B50C4E5A86B3C2A442E51637FF4140C740"
             ]
           }
         ]
@@ -1714,7 +1772,7 @@
               "M:Private, HideBySig:0:System.Void(System.UInt32,System.Single)"
             ],
             "Bodies": [
-              "18CFE4E95A0E892D0169928ACD764B2124DF07BE5B2921FF1678AABB4B6315C7"
+              "16D50E1FE816411EDDA14AFD087C52BB1A460D073124758718F6B2DAA93F1953"
             ]
           }
         ]
@@ -1849,6 +1907,13 @@
             "Bodies": null
           },
           {
+            "Name": "_kickResolved",
+            "Shapes": [
+              "F:System.Boolean:Private:"
+            ],
+            "Bodies": null
+          },
+          {
             "Name": "_safeOffs",
             "Shapes": [
               "F:BossMod.WDir[]:Private, InitOnly:"
@@ -1861,7 +1926,7 @@
               "M:Private, HideBySig:0:System.Void()"
             ],
             "Bodies": [
-              "9443060B03E9DC5C254ECBF146B07776D332CC3E579F3370A0A73290D6B2F914"
+              "EB7A8300B54E5BF48CBA2A524650DA93DCE3D3E1B468014876518C92BF5C81E5"
             ]
           }
         ]
@@ -1883,7 +1948,7 @@
               "M:Private, Static, HideBySig:0:BossMod.WDir[](BossMod.BossModule)"
             ],
             "Bodies": [
-              "695976E8F60EC1C106EAD574D238AF9D431737171F662218B163744D7BDC9A15"
+              "A3DC3EB40E72128E87264636951EF5150B8DF32C17C2718D91BEC68FCC8B97AC"
             ]
           }
         ]
@@ -1985,7 +2050,7 @@
             "Name": ".ctor",
             "Shapes": [
               "M:Private, Static, HideBySig, SpecialName, RTSpecialName:0:void()",
-              "M:Public, HideBySig, SpecialName, RTSpecialName:0:void(System.Numerics.Vector4&)",
+              "M:Public, HideBySig, SpecialName, RTSpecialName:0:void(System.Numerics.Vector4\u0026)",
               "M:Public, HideBySig, SpecialName, RTSpecialName:0:void(System.Single)"
             ],
             "Bodies": null
@@ -2125,7 +2190,7 @@
               "M:Private, HideBySig:0:System.Void(System.UInt32,System.Single)"
             ],
             "Bodies": [
-              "281C94C62818F9FB83C89AC0FB9216EB1807984E5BB487845BFBF8BC51726D5B"
+              "54B62D911334BDDFF6070803E1A1BB582B2A8B29F8477549C80A313C6CEFAF0A"
             ]
           }
         ]
@@ -2219,7 +2284,7 @@
               "M:Private, HideBySig:0:System.Void(System.UInt32,System.Single)"
             ],
             "Bodies": [
-              "55C7A7DEBB8DA0ABFFFABDD3FF7878A40DD07DBF44DD1D8940E5B722386E08E2"
+              "9B82924E63CF8C773B9F7BDEE112EEC341617AB308FD8530C7BF9231F0FBF7DD"
             ]
           }
         ]
@@ -2359,7 +2424,7 @@
               "M:Private, HideBySig:0:System.Void()"
             ],
             "Bodies": [
-              "3874638C19E4BAF71516AD32CE02E055E055C1A10FC6D744B6B7E80BA271D9D8"
+              "DDBEED675664DF738D8D21A3130074C5B2BDA99262B8666B7E662B29716DA9C6"
             ]
           }
         ]

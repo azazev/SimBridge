@@ -131,6 +131,10 @@ public sealed class Plugin : IDalamudPlugin
         if (!commands.Commands.TryGetValue(command, out var info)) return null;
         var target = info.Handler.Target;
         var expected = command == "/bmr" ? "BossMod.Plugin" : "AnoMech.Plugin";
+        // BossMod 7.5.8.16 registers /bmr from a PluginCommands helper; its settings callback is the plugin itself.
+        if (command == "/bmr" && target?.GetType().FullName == "BossMod.PluginCommands")
+            target = (target.GetType().GetField("openSettings", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                ?.GetValue(target) as Delegate)?.Target;
         if (target?.GetType().FullName != expected)
             throw new InvalidOperationException($"{command} does not expose the expected plugin instance");
         return target;

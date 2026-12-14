@@ -71,7 +71,10 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
         _ => throw new InvalidOperationException("Unsupported scenario")
     };
     private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
-    private object? owner, manager, module, rotation, savedPreset, forceDisable, lastScenario;
+    // BossMod 7.5.8.16 replaced the rotation preset with a planner that has its own pause switch.
+    internal const string PlanPauseReason = "Paused by SimBridge during a simulation";
+    private object? owner, manager, module, planner, lastScenario;
+    private bool pausedPlan;
     private double lastElapsed = double.MaxValue;
     private bool attempted, savedOverride;
     private RoleSync? roles;
@@ -320,8 +323,8 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
                 Release();
                 Report("Bossmod unloaded the bridge module. Restart the simulation to retry.");
             }
-            else if (Read(Read(boss, "_ai"), "Beh") != null || !ReferenceEquals(Read(rotation, "Preset"), forceDisable))
-                throw new InvalidOperationException("Bossmod AI or rotation changed during the test; bridge disconnected.");
+            else if (Read(Read(boss, "_ai"), "Beh") != null || Read(planner!, "PlanSuspended") is not true)
+                throw new InvalidOperationException("Bossmod AI or plan pause changed during the test; bridge disconnected.");
             else roles?.Sync(module);
             return;
         }
@@ -549,10 +552,13 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
         owner = boss;
         manager = mgr;
         savedOverride = (bool)Read(mgr, "_activeModuleOverridden")!;
-        rotation = Read(boss, "_rotation")!;
-        savedPreset = Read(rotation, "Preset");
-        forceDisable = Read(rotation.GetType(), "ForceDisable")!;
-        Write(rotation, "Preset", forceDisable);
+        planner = Read(boss, "_planner")!;
+        // Leave a pause the player already chose untouched; only a pause made here is undone later.
+        if (Read(planner, "PlanSuspended") is not true)
+        {
+            Invoke(planner, "Suspend", PlanPauseReason);
+            pausedPlan = true;
+        }
         try
         {
             int phaseIndex;
@@ -688,13 +694,15 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
         catch (Exception e) { failure = e; }
         try
         {
-            if (rotation != null && ReferenceEquals(Read(rotation, "Preset"), forceDisable))
-                Write(rotation, "Preset", savedPreset);
+            if (planner != null && pausedPlan && Read(planner, "PlanSuspended") is true
+                && Equals(Read(planner, "SuspendReason"), PlanPauseReason))
+                Write(planner, "PlanSuspended", false);
         }
         catch (Exception e) { failure = failure == null ? e : new AggregateException(failure, e); }
         // Preserve ownership after a failed cleanup so disable/re-enable can retry it.
         if (failure != null) throw new InvalidOperationException("Owned module cleanup failed: " + failure.GetBaseException().Message, failure);
-        module = owner = manager = rotation = savedPreset = forceDisable = null;
+        module = owner = manager = planner = null;
+        pausedPlan = false;
         roles = null;
         registered = false;
     }

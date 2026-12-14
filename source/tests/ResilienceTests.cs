@@ -127,12 +127,12 @@ internal static class ResilienceTests
 
         // Failed unload keeps ownership so a later cleanup attempt can finish.
         var manager = new Manager { ThrowUnload = true }; var owned = new SimulationGateTests.Module(actor); manager.LoadedModules.Add(owned);
-        var saved = new object(); var forced = new object(); var rotation = new FakeRotation { Preset = forced };
+        var planner = new FakePlanner(); planner.Suspend(Activation.PlanPauseReason);
         using var cleanup = new Activation(_ => null, _ => { });
-        Set(cleanup, "module", owned); Set(cleanup, "manager", manager); Set(cleanup, "rotation", rotation);
-        Set(cleanup, "savedPreset", saved); Set(cleanup, "forceDisable", forced); Set(cleanup, "registered", true);
+        Set(cleanup, "module", owned); Set(cleanup, "manager", manager); Set(cleanup, "planner", planner);
+        Set(cleanup, "pausedPlan", true); Set(cleanup, "registered", true);
         try { cleanup.Dispose(); } catch (InvalidOperationException) { }
-        Check(ReferenceEquals(Get(cleanup, "module"), owned) && ReferenceEquals(rotation.Preset, saved), "Failed unload preserves ownership and still restores rotation");
+        Check(ReferenceEquals(Get(cleanup, "module"), owned) && !planner.PlanSuspended, "Failed unload preserves ownership and still lifts the plan pause");
         manager.ThrowUnload = false; cleanup.Dispose();
         Check(owned.Disposals == 1 && Get(cleanup, "module") == null, "Cleanup retry succeeds once");
         Console.WriteLine("PASS 9/10: future versions, changed signatures/bodies, AnoMech checks, feature isolation, validation caching, reload/restart fencing, background compatibility check and cleanup retry");

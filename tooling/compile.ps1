@@ -3,7 +3,7 @@ param(
     [ValidateSet('BuildAndValidate','BuildOnly','ValidateOnly')]
     [string]$Mode = 'BuildAndValidate',
     [ValidateNotNullOrEmpty()]
-    [string[]]$BossModVersions = @('7.5.8.15')
+    [string[]]$BossModVersions = @('7.5.8.16')
 )
 $ErrorActionPreference = 'Stop'
 $taskRoot = Split-Path $PSScriptRoot -Parent
