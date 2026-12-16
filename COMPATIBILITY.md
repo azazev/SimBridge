@@ -20,6 +20,8 @@ Owner live checks on December 13, 2026, with a development build:
 
 Known limitation with NAUR mode: BossMod's NAUR puddle spot in Light Rampant depends on the partner's party role, which the simulated party members do not have, so a puddle baiter gets no NAUR spot in simulations. Without NAUR the guidance is unchanged.
 
+BossMod Reborn 7.5.8.17 (tag commit e124067459b88725080afa1bc9c8301c18d330a7) is also supported by v0.9.6 without changes. Upstream, this release added personal NAUR Wroth Flames assignments for DSR, a replay uploader and new replay windows, a terrain check in AI pathfinding, UI colour changes (including the BossModule hint text), IPC timers based on BossMod's world clock instead of the PC clock, and fixes to dungeon, alliance and quest modules. The FRU, UWU, UCoB and TEA modules, BossModuleManager, PlanManager, WorldState and PartyRolesConfig did not change. With AnoMech 0.5.3.0 on Dalamud 15.0.4.3 (API 15), the ten offline groups and all 18 installed compatibility groups passed against 7.5.8.17 using the released v0.9.6 DLL, with no fingerprint changes. On December 16, 2026, an owner live check with the installed v0.9.6 showed BossMod Reborn 7.5.8.17 with all 18 groups clean (39 ms background check), and FRU P5 Fulgent Blade connected to BossMod's native FRU module, ran through the Exaline states and cleaned up after the attempt, with no SimBridge errors. This was a module-loading check, not a mechanic or strategy sweep.
+
 ## v0.9.5
 
 Stability update with no contract changes: the 18 compatibility groups are the same as in v0.9.4 and pass with BossMod Reborn 7.5.8.15 and AnoMech 0.5.3.0 on Dalamud 15.0.4.2 (API 15), together with the ten offline groups.
