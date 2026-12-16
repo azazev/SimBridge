@@ -13,6 +13,10 @@ Compatibility update for BossMod Reborn 7.5.8.16. No new simulations; the 15 sup
 
 Tested with BossMod Reborn 7.5.8.16, AnoMech 0.5.3.0 and Dalamud 15.0.4.3 (API 15).
 
+## 0.9.6 compatibility notes (documentation only)
+
+Documentation only. BossMod Reborn 7.5.8.17 is supported by 0.9.6 as released. Its changes (DSR NAUR Wroth Flames assignments, a replay uploader, AI pathfinding terrain, UI colours and IPC timers) do not touch the FRU, UWU, UCoB or TEA modules or the members SimBridge relies on. All ten offline test groups and all 18 installed compatibility groups passed with AnoMech 0.5.3.0, with no contract or fingerprint changes. A live check on Dalamud 15.0.4.3 connected FRU P5 Fulgent Blade to BossMod's native FRU module and cleaned up afterwards.
+
 ## 0.9.5
 
 Stability update. No new simulations; the 15 supported simulations and their compatibility checks are unchanged.
