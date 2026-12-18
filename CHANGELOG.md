@@ -15,6 +15,8 @@ Tested with BossMod Reborn 7.5.8.16, AnoMech 0.5.3.0 and Dalamud 15.0.4.3 (API 1
 
 ## 0.9.6 compatibility notes (documentation only)
 
+Documentation only. BossMod Reborn 7.5.8.19 (and 7.5.8.18) is supported by 0.9.6 as released. Its changes (DMU and TOP strats, dungeon, alliance and trial fixes, and one BossMod AI soak distance in FRU Akh Morn) do not touch the members SimBridge relies on or the covered scenarios. All ten offline test groups and all 18 installed compatibility groups passed with AnoMech 0.5.3.0, with no contract or fingerprint changes. A live check on Dalamud 15.0.4.3 connected FRU P2 Light Rampant to BossMod's native FRU module, completed successfully and cleaned up afterwards.
+
 Documentation only. BossMod Reborn 7.5.8.17 is supported by 0.9.6 as released. Its changes (DSR NAUR Wroth Flames assignments, a replay uploader, AI pathfinding terrain, UI colours and IPC timers) do not touch the FRU, UWU, UCoB or TEA modules or the members SimBridge relies on. All ten offline test groups and all 18 installed compatibility groups passed with AnoMech 0.5.3.0, with no contract or fingerprint changes. A live check on Dalamud 15.0.4.3 connected FRU P5 Fulgent Blade to BossMod's native FRU module and cleaned up afterwards.
 
 ## 0.9.5
