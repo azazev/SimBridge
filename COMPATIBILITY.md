@@ -1,5 +1,16 @@
 # Compatibility and known limitations
 
+## v0.9.7
+
+Compatibility update for BossMod Reborn 7.5.8.33 (tag commit 7ad6970e0e96f4c3f137933df72f69fabf62db96). The ten offline groups and all 18 installed compatibility groups pass with BossMod Reborn 7.5.8.33 and AnoMech 0.5.3.0 on Dalamud 15.0.4.3 (API 15). The only contract change is the reviewed `TEAStates` constructor fingerprint in the two TEA groups; with BossMod Reborn 7.5.8.19 and older those two groups report a changed body, and the other 16 groups still pass.
+
+Upstream changes reviewed (7.5.8.19...7.5.8.33, 24 commits):
+- TEA gained a "Use NAUR strats" option (7.5.8.21). The `TEAStates` constructor now activates `P1NaurProteans` in phase 1 and `P2NaurHints` in phase 2. Both are hint-only components that draw and add hints only when the NAUR option is on, and they react only to the phase 1 proteans and to the phase 2 Link-up, Missile Command and Super Jump casts, not to Limit Cut or Wormhole Formation. Other TEA components read renamed, NAUR-aware config properties.
+- UWU and UCoB gained the same option. Their components read new NAUR-aware properties, which return the old settings when NAUR is off. No guarded UWU or UCoB member changed.
+- FRU, `BossModuleManager`, `PlanManager`, `WorldState` and `PartyRolesConfig` did not change. Other changes were localization (Crowdin), the replay uploader, TOP and DSR NAUR strats, and fixes to unrelated modules.
+
+Known limitation with NAUR mode in UWU and UCoB: the NAUR choices for the UWU Mesohigh east tether and Beyond Limits puddles, and for the UCoB Hatch and Liquid Hell baiter, depend on the party roles of the simulated party members, which they do not have. In simulations those spots may follow the non-NAUR defaults. Without NAUR the guidance is unchanged.
+
 ## v0.9.6
 
 Compatibility update for BossMod Reborn 7.5.8.16 (tag commit 078172423ccddae143b63d073adde920d71b61f0; upstream PR #1419, "The big BMR update"). The ten offline groups and all 18 installed compatibility groups pass with BossMod Reborn 7.5.8.16 and AnoMech 0.5.3.0 on Dalamud 15.0.4.3 (API 15). BossMod Reborn 7.5.8.15 and older are not accepted.

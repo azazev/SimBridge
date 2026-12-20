@@ -3,7 +3,7 @@
     "Author": "azazev",
     "Name": "SimBridge",
     "InternalName": "AnoBossBridge",
-    "AssemblyVersion": "0.9.6.0",
+    "AssemblyVersion": "0.9.7.0",
     "Description": "An experimental Dalamud compatibility plugin connecting AnoMech simulations with BossMod Reborn encounter modules. Requires both plugins.",
     "Punchline": "Experimental AnoMech encounter activation for BossmodReborn.",
     "ApplicableVersion": "any",
@@ -18,10 +18,10 @@
     "RepoUrl": "https://github.com/azazev/SimBridge",
     "IsHide": false,
     "IsTestingExclusive": false,
-    "DownloadLinkInstall": "https://github.com/azazev/SimBridge/releases/download/v0.9.6/latest.zip",
-    "DownloadLinkUpdate": "https://github.com/azazev/SimBridge/releases/download/v0.9.6/latest.zip",
+    "DownloadLinkInstall": "https://github.com/azazev/SimBridge/releases/download/v0.9.7/latest.zip",
+    "DownloadLinkUpdate": "https://github.com/azazev/SimBridge/releases/download/v0.9.7/latest.zip",
     "LastUpdate": 0,
-    "Changelog": "## What's Changed\n* Works with BossMod Reborn 7.5.8.16. That update moved BossMod's /bmr command and replaced its rotation system, which paused every SimBridge simulation.\n* During a simulation, SimBridge now uses BossMod's new plan pause and lifts it afterwards. A pause you set yourself is left alone.\n* FRU Diamond Dust: the safe spot moves after the kick with BossMod 7.5.8.16.\n* FRU Apocalypse: the Darkest Dance baiter stays the off-tank when BossMod's new NAUR option is on.\n* Tested with BossMod Reborn 7.5.8.16 and AnoMech 0.5.3.0.",
+    "Changelog": "## What's Changed\n* Works with BossMod Reborn 7.5.8.33. BossMod's new TEA NAUR option changed how the TEA fight is set up, which paused the TEA Limit Cut and Wormhole Formation simulations.\n* The other 13 simulations are unchanged.\n* Tested with BossMod Reborn 7.5.8.33 and AnoMech 0.5.3.0.",
     "IconUrl": "https://raw.githubusercontent.com/azazev/SimBridge/main/assets/icon.png"
   }
 ]
