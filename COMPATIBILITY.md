@@ -9,6 +9,11 @@ Upstream changes reviewed (7.5.8.19...7.5.8.33, 24 commits):
 - UWU and UCoB gained the same option. Their components read new NAUR-aware properties, which return the old settings when NAUR is off. No guarded UWU or UCoB member changed.
 - FRU, `BossModuleManager`, `PlanManager`, `WorldState` and `PartyRolesConfig` did not change. Other changes were localization (Crowdin), the replay uploader, TOP and DSR NAUR strats, and fixes to unrelated modules.
 
+Owner live check on December 20, 2026, with the v0.9.7 development build on Dalamud 15.0.4.3:
+- `/simbridge status` reported SimBridge 0.9.7 and BossMod Reborn 7.5.8.33 with all 18 groups clean (43 ms background check).
+- TEA Limit Cut connected to BossMod's native TEA module, which ran through the Limit Cut hits to the end of the intermission. AnoMech reported the attempt as succeeded, and SimBridge released the module afterwards.
+- Dalamud's log showed no errors from SimBridge or BossMod. TEA Wormhole Formation was covered by the offline native-sequence test only.
+
 Known limitation with NAUR mode in UWU and UCoB: the NAUR choices for the UWU Mesohigh east tether and Beyond Limits puddles, and for the UCoB Hatch and Liquid Hell baiter, depend on the party roles of the simulated party members, which they do not have. In simulations those spots may follow the non-NAUR defaults. Without NAUR the guidance is unchanged.
 
 ## v0.9.6
