@@ -1,0 +1,93 @@
+# Early warning for BossMod Reborn and AnoMech updates.
+# Every three hours this reads both public Dalamud feeds. When it sees a version pair it has not reported
+# yet, it downloads both plugins and the current stable Dalamud, runs SimBridge's reviewed compatibility
+# contracts against them (tooling/Check-Upstream.ps1) and opens one issue with the result.
+# It is read-only: it never edits Contracts.json, builds a release or touches repo.json.
+name: Upstream compatibility check
+
+on:
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Check and open an issue even if this version pair was already reported'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: upstream-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read upstream versions
+        id: versions
+        shell: pwsh
+        env:
+          FORCE: ${{ inputs.force }}
+        run: |
+          function Get-Version([string]$Url, [string]$Name) {
+            foreach ($p in (Invoke-RestMethod -Uri $Url)) { if ($p.InternalName -eq $Name) { return [string]$p.AssemblyVersion } }
+            throw "$Name is missing from $Url"
+          }
+          $boss = Get-Version 'https://raw.githubusercontent.com/FFXIV-CombatReborn/CombatRebornRepo/main/pluginmaster.json' 'BossModReborn'
+          $ano = Get-Version 'https://raw.githubusercontent.com/anomek/MyDalamudPlugins/master/pluginmaster.json' 'AnoMech'
+          foreach ($v in @($boss, $ano)) { if ($v -notmatch '^\d+(\.\d+){1,3}$') { throw "Unexpected version text in a feed: $v" } }
+          gh label create upstream-check --color FBCA04 --description 'Automatic BossMod Reborn / AnoMech compatibility check' --force
+          $prefix = "Upstream check: BossMod Reborn $boss with AnoMech $ano"
+          $seen = @(gh issue list --label upstream-check --state all --limit 300 --json title | ConvertFrom-Json | Where-Object { $_.title.StartsWith($prefix) })
+          $run = ($seen.Count -eq 0) -or ($env:FORCE -eq 'true')
+          Write-Output "BossMod $boss, AnoMech $ano; already reported: $($seen.Count -gt 0); running check: $run"
+          "prefix=$prefix", "run=$($run.ToString().ToLower())" | Add-Content -LiteralPath $env:GITHUB_OUTPUT -Encoding utf8
+
+      - uses: actions/setup-dotnet@v4
+        if: steps.versions.outputs.run == 'true'
+        with:
+          dotnet-version: '10.0.100'
+
+      - name: Run SimBridge compatibility contracts
+        id: check
+        if: steps.versions.outputs.run == 'true'
+        shell: pwsh
+        run: ./tooling/Check-Upstream.ps1 -DotnetRoot $env:DOTNET_ROOT -WorkDirectory "$env:RUNNER_TEMP/upstream"
+
+      - name: Open an issue with the result
+        if: steps.versions.outputs.run == 'true'
+        shell: pwsh
+        env:
+          PREFIX: ${{ steps.versions.outputs.prefix }}
+          BOSS: ${{ steps.check.outputs.boss }}
+          DALAMUD: ${{ steps.check.outputs.dalamud }}
+          STATUS: ${{ steps.check.outputs.status }}
+          REPORT: ${{ steps.check.outputs.report }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          $passed = $env:STATUS -eq 'pass'
+          $baseline = [regex]::Match((Get-Content -Raw tooling/compile.ps1), "BossModVersions = @\('([^']+)'\)").Groups[1].Value
+          $title = $env:PREFIX + $(if ($passed) { ': all groups pass' } else { ': simulations paused' })
+          $intro = if ($passed) {
+            'No action is needed for players: the released SimBridge accepts this version pair. If you like, record it in COMPATIBILITY.md and CHANGELOG.md after a quick in-game check.'
+          } else {
+            '**The released SimBridge pauses the simulations in the groups below with this version pair.** Review the upstream change for the listed members before updating any fingerprint in source/Contracts.json, then prepare a SimBridge update.'
+          }
+          $body = @(
+            $intro, '',
+            (Get-Content -Raw -LiteralPath $env:REPORT), '',
+            "Upstream: [BossMod Reborn $env:BOSS](https://github.com/FFXIV-CombatReborn/BossmodReborn/releases/tag/$env:BOSS), [changes since the $baseline baseline](https://github.com/FFXIV-CombatReborn/BossmodReborn/compare/$baseline...$env:BOSS). Checked with Dalamud $env:DALAMUD by [this workflow run]($env:RUN_URL).", '',
+            'This check covers the reviewed contracts only (offline reflection). It is not a live test.'
+          ) -join "`n"
+          gh issue create --title $title --body $body --label upstream-check --assignee $env:OWNER
