@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.9.7
+
+Compatibility update for BossMod Reborn 7.5.8.33. No new simulations; the 15 supported simulations are unchanged.
+
+- **TEA Limit Cut and Wormhole Formation work again.** BossMod Reborn 7.5.8.21 added a "Use NAUR strats" option to TEA, which adds two NAUR hint components to the TEA phase setup. SimBridge guards that setup, so with BossMod 7.5.8.21 and later both TEA simulations stayed paused with "behavior changed; review required". The change was reviewed and the guard now accepts it. The other 13 simulations were not affected.
+- BossMod also added NAUR options to UWU and UCoB. With NAUR off, their guidance is the same as before. With NAUR on, a few spots that depend on party roles may not match NAUR in a simulation; see COMPATIBILITY.md.
+- With BossMod Reborn 7.5.8.19 and older, the two TEA simulations are not accepted by this release; the other 13 are.
+
+Tested with BossMod Reborn 7.5.8.33, AnoMech 0.5.3.0 and Dalamud 15.0.4.3 (API 15).
+
 ## 0.9.6
 
 Compatibility update for BossMod Reborn 7.5.8.16. No new simulations; the 15 supported simulations are unchanged.
