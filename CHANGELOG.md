@@ -10,6 +10,10 @@ Compatibility update for BossMod Reborn 7.5.8.33. No new simulations; the 15 sup
 
 Tested with BossMod Reborn 7.5.8.33, AnoMech 0.5.3.0 and Dalamud 15.0.4.3 (API 15).
 
+## 0.9.7 compatibility notes (documentation only)
+
+Documentation only. BossMod Reborn 7.5.8.34 is supported by 0.9.7 as released. Its changes (Chinese translations, the E10S savage module, Shadowbringers skirmishes, AI movement-mode IPC and fixes to unrelated modules) do not touch the FRU, UWU, UCoB or TEA modules or the members SimBridge relies on. All ten offline test groups and all 18 installed compatibility groups passed with AnoMech 0.5.3.0, with no contract or fingerprint changes. An in-game status check on Dalamud 15.0.4.3 showed all 18 groups clean.
+
 ## 0.9.6
 
 Compatibility update for BossMod Reborn 7.5.8.16. No new simulations; the 15 supported simulations are unchanged.
