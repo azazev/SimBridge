@@ -1,12 +1,14 @@
 # SimBridge
 
-**An experimental Dalamud compatibility plugin connecting AnoMech simulations with BossMod Reborn encounter modules. Requires both plugins.**
+**A Final Fantasy XIV (FFXIV) Dalamud plugin for practicing Ultimate mechanics. It shows BossMod Reborn's guidance inside AnoMech simulations of Futures Rewritten (FRU), The Epic of Alexander (TEA), The Weapon's Refrain (UWU) and The Unending Coil of Bahamut (UCoB). Requires both plugins.**
 
-Developed by **azazev**.
+Developed by **azazev**. SimBridge is experimental.
+
+**Install:** add `https://raw.githubusercontent.com/azazev/SimBridge/main/repo.json` under **Dalamud Settings → Experimental → Custom Plugin Repositories**, then install **SimBridge** from the plugin installer. See [Installation](#installation) for details.
 
 [v0.9.7](https://github.com/azazev/SimBridge/releases/tag/v0.9.7) is available through the SimBridge custom Dalamud repository.
 
-The v0.9.7 patch restores the two TEA simulations after BossMod Reborn added NAUR strats to TEA. It targets BossMod Reborn 7.5.8.33 with AnoMech 0.5.3.0. Login is quiet. Entering an inn while SimBridge is ready displays one notice. The fifteen supported simulations are listed below.
+The v0.9.7 patch restores the two TEA simulations after BossMod Reborn added NAUR strats to TEA. It targets BossMod Reborn 7.5.8.33 with AnoMech 0.5.3.0, and also works with BossMod Reborn 7.5.8.34. Login is quiet. Entering an inn while SimBridge is ready displays one notice. The fifteen supported simulations are listed below.
 
 ## What it does
 
