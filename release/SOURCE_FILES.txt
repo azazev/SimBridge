@@ -47,6 +47,8 @@ source/tests/SimulationGateTests.cs
 source/tests/UiTests.cs
 tooling/GenerateContracts.cs
 tooling/GlobalUsings.cs
+tooling/CheckUpstream.cs
+tooling/Check-Upstream.ps1
 tooling/compile.ps1
 tooling/PrintFingerprints.cs
 tooling/Print-Fingerprints.ps1

@@ -41,6 +41,14 @@ For a custom .NET installation, also pass -DotnetRoot with the root directory co
 
 Missing selected versions, incorrect assembly versions, or failing contracts/tests are errors, not silently skipped tests. The final test output explicitly identifies the versions checked. A successful single-target run does not newly validate the other historical target. BuildOnly is not a release validation.
 
+## Upstream early warning
+
+The workflow `.github/workflows/upstream-check.yml` runs every three hours on GitHub and can also be started by hand from the Actions tab. It reads the public BossMod Reborn and AnoMech Dalamud feeds. When it sees a version pair it has not reported, it downloads both plugins and the current stable Dalamud, runs the reviewed contracts in `source/Contracts.json` against them, and opens one issue labeled `upstream-check` saying either that all groups pass or which groups are paused. It is read-only: it never edits fingerprints, builds a release or changes `repo.json`. A reported issue means the upstream change needs review before any fingerprint is updated.
+
+The same check runs locally without touching installed plugins:
+
+    .\tooling\Check-Upstream.ps1 -DotnetRoot "$env:ProgramFiles\dotnet" -WorkDirectory "$env:TEMP\simbridge-upstream"
+
 ## Verify output
 
 For the full build-and-validate command, inspect VALIDATION.txt (compiler/test output; final wrapper messages may appear only in the console), and confirm the three matching files in plugin:
