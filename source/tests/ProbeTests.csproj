@@ -7,7 +7,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="RoleTests.cs;NewMechanicTests.cs;NativeDiamondTests.cs;NativeTwinTests.cs;NativeLightRampantTests.cs;ContractTests.cs;SimulationGateTests.cs;ResilienceTests.cs;InstalledCompatibilityTests.cs" />
-    <Compile Include="../*.cs" Exclude="../Plugin.cs" />
+    <Compile Include="../*.cs" Exclude="../Plugin.cs;../Window.cs" />
     <EmbeddedResource Include="../Contracts.json" LogicalName="SimBridge.Contracts.json" />
   </ItemGroup>
 </Project>

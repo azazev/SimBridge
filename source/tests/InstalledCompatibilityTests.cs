@@ -53,6 +53,11 @@ internal static class InstalledCompatibilityTests
                     var type = boss.GetType(name, true)!;
                     nodes[type] = Activator.CreateInstance(type)!;
                 }
+                var warmed = Warmup.Run(boss, CancellationToken.None);
+                if (warmed.Methods < 1000 || warmed.Skipped != 0 || warmed.Cancelled || warmed.Error != null) throw new Exception("Unexpected warm-up result: " + warmed);
+                foreach (var name in new[] { "Dawntrail.Ultimate.FRU.FRU", "Shadowbringers.Ultimate.TEA.TEA", "Stormblood.Ultimate.UWU.UWU", "Stormblood.Ultimate.UCOB.UCOB" })
+                    if (boss.GetType("BossMod." + name) == null || boss.GetType("BossMod." + name + "States") == null) throw new Exception("Warm-up fight missing: " + name);
+                Console.WriteLine($"Warm-up: {warmed.Methods} BossMod methods prepared in {warmed.Milliseconds} ms.");
                 VerifyCommandOwner(boss);
                 VerifyUwu(boss);
                 VerifyTea(boss);

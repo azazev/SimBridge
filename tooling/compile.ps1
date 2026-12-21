@@ -3,7 +3,7 @@ param(
     [ValidateSet('BuildAndValidate','BuildOnly','ValidateOnly')]
     [string]$Mode = 'BuildAndValidate',
     [ValidateNotNullOrEmpty()]
-    [string[]]$BossModVersions = @('7.5.8.33')
+    [string[]]$BossModVersions = @('7.5.8.34')
 )
 $ErrorActionPreference = 'Stop'
 $taskRoot = Split-Path $PSScriptRoot -Parent
@@ -28,9 +28,9 @@ if (-not (Test-Path -LiteralPath $globals -PathType Leaf)) { throw 'Missing trac
 $attributes = Join-Path $PSScriptRoot 'AssemblyInfo.cs'
 @'
 using System.Reflection;
-[assembly: AssemblyVersion("0.9.7.0")]
-[assembly: AssemblyFileVersion("0.9.7.0")]
-[assembly: AssemblyInformationalVersion("0.9.7")]
+[assembly: AssemblyVersion("0.9.8.0")]
+[assembly: AssemblyFileVersion("0.9.8.0")]
+[assembly: AssemblyInformationalVersion("0.9.8")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETCoreApp,Version=v10.0")]
 [assembly: System.Runtime.Versioning.SupportedOSPlatform("windows7.0")]
 '@ | Set-Content -LiteralPath $attributes -Encoding utf8
@@ -39,7 +39,7 @@ $common += Get-ChildItem -LiteralPath $refs -Filter '*.dll' | ForEach-Object { '
 if ($Mode -ne 'ValidateOnly') {
     $pluginArgs = $common + @('/target:library', '/platform:x64', ('/out:"' + (Join-Path $release 'AnoBossBridge.dll') + '"'))
     $pluginArgs += @('Dalamud.dll','Dalamud.Common.dll','Lumina.dll','Lumina.Excel.dll','Dalamud.Bindings.ImGui.dll') | ForEach-Object { '/reference:"' + (Join-Path $dalamud $_) + '"' }
-    $pluginArgs += @($globals, $attributes, (Join-Path $projectRoot 'Plugin.cs'), (Join-Path $projectRoot 'Probe.cs'), (Join-Path $projectRoot 'Activation.cs'), (Join-Path $projectRoot 'Compatibility.cs'), (Join-Path $projectRoot 'ContractShape.cs'), (Join-Path $projectRoot 'SimulationGate.cs'), (Join-Path $projectRoot 'RoleSync.cs'), (Join-Path $projectRoot 'DarklitSync.cs'), (Join-Path $projectRoot 'RelativitySync.cs'), (Join-Path $projectRoot 'CrystallizeSync.cs'), (Join-Path $projectRoot 'NativeDiamondSync.cs'), (Join-Path $projectRoot 'NativeLightRampantSync.cs')) | ForEach-Object { '"' + $_ + '"' }
+    $pluginArgs += @($globals, $attributes, (Join-Path $projectRoot 'Plugin.cs'), (Join-Path $projectRoot 'Window.cs'), (Join-Path $projectRoot 'Probe.cs'), (Join-Path $projectRoot 'Activation.cs'), (Join-Path $projectRoot 'Warmup.cs'), (Join-Path $projectRoot 'Compatibility.cs'), (Join-Path $projectRoot 'ContractShape.cs'), (Join-Path $projectRoot 'SimulationGate.cs'), (Join-Path $projectRoot 'RoleSync.cs'), (Join-Path $projectRoot 'DarklitSync.cs'), (Join-Path $projectRoot 'RelativitySync.cs'), (Join-Path $projectRoot 'CrystallizeSync.cs'), (Join-Path $projectRoot 'NativeDiamondSync.cs'), (Join-Path $projectRoot 'NativeLightRampantSync.cs')) | ForEach-Object { '"' + $_ + '"' }
     $response = Join-Path $PSScriptRoot 'plugin.rsp'
     $pluginArgs += '/resource:"' + (Join-Path $projectRoot 'Contracts.json') + '",SimBridge.Contracts.json'
     $pluginArgs | Set-Content -LiteralPath $response -Encoding utf8
@@ -53,7 +53,7 @@ if ($Mode -eq 'ValidateOnly' -and -not (Test-Path -LiteralPath (Join-Path $relea
 }
 Write-Output "Offline validation targets: BossMod $($BossModVersions -join ', ')"
 $testArgs = $common + @('/target:exe', ('/out:"' + (Join-Path $PSScriptRoot 'ProbeTests.dll') + '"'))
-$testArgs += @($globals, (Join-Path $projectRoot 'Probe.cs'), (Join-Path $projectRoot 'Activation.cs'), (Join-Path $projectRoot 'Compatibility.cs'), (Join-Path $projectRoot 'ContractShape.cs'), (Join-Path $projectRoot 'SimulationGate.cs'), (Join-Path $projectRoot 'RoleSync.cs'), (Join-Path $projectRoot 'DarklitSync.cs'), (Join-Path $projectRoot 'RelativitySync.cs'), (Join-Path $projectRoot 'CrystallizeSync.cs'), (Join-Path $projectRoot 'NativeDiamondSync.cs'), (Join-Path $projectRoot 'NativeLightRampantSync.cs'), (Join-Path $projectRoot 'tests\RoleTests.cs'), (Join-Path $projectRoot 'tests\NewMechanicTests.cs'), (Join-Path $projectRoot 'tests\NativeDiamondTests.cs'), (Join-Path $projectRoot 'tests\NativeTwinTests.cs'), (Join-Path $projectRoot 'tests\NativeLightRampantTests.cs'), (Join-Path $projectRoot 'tests\ContractTests.cs'), (Join-Path $projectRoot 'tests\SimulationGateTests.cs'), (Join-Path $projectRoot 'tests\ResilienceTests.cs'), (Join-Path $projectRoot 'tests\InstalledCompatibilityTests.cs')) | ForEach-Object { '"' + $_ + '"' }
+$testArgs += @($globals, (Join-Path $projectRoot 'Probe.cs'), (Join-Path $projectRoot 'Activation.cs'), (Join-Path $projectRoot 'Warmup.cs'), (Join-Path $projectRoot 'Compatibility.cs'), (Join-Path $projectRoot 'ContractShape.cs'), (Join-Path $projectRoot 'SimulationGate.cs'), (Join-Path $projectRoot 'RoleSync.cs'), (Join-Path $projectRoot 'DarklitSync.cs'), (Join-Path $projectRoot 'RelativitySync.cs'), (Join-Path $projectRoot 'CrystallizeSync.cs'), (Join-Path $projectRoot 'NativeDiamondSync.cs'), (Join-Path $projectRoot 'NativeLightRampantSync.cs'), (Join-Path $projectRoot 'tests\RoleTests.cs'), (Join-Path $projectRoot 'tests\NewMechanicTests.cs'), (Join-Path $projectRoot 'tests\NativeDiamondTests.cs'), (Join-Path $projectRoot 'tests\NativeTwinTests.cs'), (Join-Path $projectRoot 'tests\NativeLightRampantTests.cs'), (Join-Path $projectRoot 'tests\ContractTests.cs'), (Join-Path $projectRoot 'tests\SimulationGateTests.cs'), (Join-Path $projectRoot 'tests\ResilienceTests.cs'), (Join-Path $projectRoot 'tests\InstalledCompatibilityTests.cs')) | ForEach-Object { '"' + $_ + '"' }
 $response = Join-Path $PSScriptRoot 'tests.rsp'
 $testArgs += '/resource:"' + (Join-Path $projectRoot 'Contracts.json') + '",SimBridge.Contracts.json'
 $testArgs | Set-Content -LiteralPath $response -Encoding utf8
@@ -64,7 +64,7 @@ if ($LASTEXITCODE) { throw 'Tests compilation failed' }
 if ($LASTEXITCODE) { throw 'Tests failed' }
 
 $uiArgs = $common + @('/target:exe', ('/out:"' + (Join-Path $PSScriptRoot 'UiTests.dll') + '"'))
-$uiArgs += @($globals, (Join-Path $projectRoot 'Plugin.cs'), (Join-Path $projectRoot 'tests\UiTests.cs')) | ForEach-Object { '"' + $_ + '"' }
+$uiArgs += @($globals, (Join-Path $projectRoot 'Plugin.cs'), (Join-Path $projectRoot 'Window.cs'), (Join-Path $projectRoot 'tests\UiTests.cs')) | ForEach-Object { '"' + $_ + '"' }
 $response = Join-Path $PSScriptRoot 'ui-tests.rsp'
 $uiArgs | Set-Content -LiteralPath $response -Encoding utf8
 & $runtime $compiler "@$response"

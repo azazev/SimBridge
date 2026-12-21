@@ -4,6 +4,9 @@ using static AnoBossBridge.Probe;
 
 namespace AnoBossBridge;
 
+internal enum SimulationState { Off, Waiting, Ready, Paused }
+internal sealed record SimulationRow(string Fight, string Name, SimulationState State);
+
 // Contract-checked adapter. SimulationGate only owns positively identified simulation modules.
 // The compatibility check reads hundreds of BossMod and AnoMech methods. It runs off the game's draw thread
 // (runCheck, Task.Run by default) so loading or updating a dependency never freezes the game; until it
@@ -81,6 +84,8 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
     private SimulationGate? gate;
     private Compatibility? compatibility;
     private Task<Compatibility>? pendingCheck;
+    private CancellationTokenSource? warmupCancel;
+    private Task<Warmup.Result>? warmup;
     private object? boundBoss, boundAno, boundGame, boundWorld, boundManager;
     private bool wasBound, waitForFresh;
     private string? runError, cleanupError;
@@ -96,6 +101,9 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
     internal object? CompatibilityDiagnostics => compatibility?.Snapshot();
     internal object? RoleDiagnostics => roles?.Snapshot();
     internal object? LockDiagnostics => gate?.Snapshot();
+    internal object? WarmupDiagnostics => warmup is { IsCompletedSuccessfully: true } done ? done.Result : warmup?.Status.ToString();
+    // How long building and loading the module took on the draw thread, for the last connection.
+    internal object? ConnectDiagnostics { get; private set; }
     private const string IdleStatus = "Armed; waiting for a supported simulation.";
     internal bool ReadyForSimulations => Enabled && Status == IdleStatus && gate?.Attached == true
         && compatibility != null && Compatibility.Scenarios.Any(compatibility.Allows);
@@ -117,7 +125,7 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
                     : $"{ReadyNotice} Paused until SimBridge is updated for {ChangedDependency(checks, paused)}: "
                         + string.Join(", ", paused.Select(s => Entry(s).Label)) + ". Details: /simbridge status.";
             }
-            var blocked = new[] { "Discovery", "SimulationLock", "Activation" }.Where(g => !checks.Allows(g)).ToArray();
+            var blocked = CoreGroups.Where(g => !checks.Allows(g)).ToArray();
             if (blocked.Length == 0)
             {
                 if (Compatibility.Scenarios.Any(checks.Allows)) return null;
@@ -127,6 +135,45 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
                 + "BossMod guidance; real fights are unaffected. Details: /simbridge status.";
         }
     }
+
+    // Read-only view for the window.
+    internal string? BossVersion => compatibility?.BossVersion;
+    internal string? AnoVersion => compatibility?.AnoVersion;
+    internal IReadOnlyList<SimulationRow> Simulations => Rows.Select(r => new SimulationRow(r.Fight, r.Name, State(r.Scenario))).ToArray();
+
+    // Only when the compatibility check found a changed dependency. A runtime error is explained by Status instead.
+    internal string? PausedMessage
+    {
+        get
+        {
+            if (!Enabled || compatibility is not { } checks) return null;
+            var blocked = CoreGroups.Where(g => !checks.Allows(g)).ToArray();
+            if (blocked.Length == 0) blocked = Compatibility.Scenarios.Where(s => !checks.Allows(s)).ToArray();
+            if (!blocked.SelectMany(g => checks.Issues.GetValueOrDefault(g) ?? []).Any(e =>
+                e.StartsWith("BossMod:", StringComparison.Ordinal) || e.StartsWith("AnoMech:", StringComparison.Ordinal))) return null;
+            return $"Paused until SimBridge is updated for {ChangedDependency(checks, blocked)}. Paused simulations run without "
+                + "BossMod guidance; real fights are unaffected.";
+        }
+    }
+
+    private SimulationState State(string scenario) => !Enabled ? SimulationState.Off
+        : compatibility is not { } checks ? SimulationState.Waiting
+        : CoreGroups.All(checks.Allows) && checks.Allows(scenario) ? SimulationState.Ready : SimulationState.Paused;
+
+    private static readonly string[] CoreGroups = ["Discovery", "SimulationLock", "Activation"];
+    private const string Fru = "Futures Rewritten (FRU)", Tea = "The Epic of Alexander (TEA)",
+        Uwu = "The Weapon's Refrain (UWU)", Ucob = "The Unending Coil of Bahamut (UCoB)";
+    internal static readonly (string Fight, string Name, string Scenario)[] Rows =
+    [
+        (Fru, "P2 Diamond Dust", DiamondScenario), (Fru, "P2 Light Rampant", LightRampantScenario),
+        (Fru, "P3 Ultimate Relativity", RelativityScenario), (Fru, "P3 Apocalypse", Scenario),
+        (Fru, "P4 Darklit Dragonsong", DarklitScenario), (Fru, "P4 Crystallize Time", CrystallizeScenario),
+        (Fru, "P5 Fulgent Blade", FulgentScenario), (Fru, "P5 Paradise Regained", ParadiseScenario),
+        (Tea, "P2 Limit Cut", LimitCutScenario), (Tea, "P3 Wormhole Formation", WormholeScenario),
+        (Uwu, "P3 Titan Gaols", GaolsScenario), (Uwu, "P4 Ultimate Predation", PredationScenario),
+        (Uwu, "P4 Ultimate Annihilation", AnnihilationScenario), (Uwu, "P4 Ultimate Suppression", SuppressionScenario),
+        (Ucob, "P5 Exaflares", ExaflaresScenario)
+    ];
 
     private static string ChangedDependency(Compatibility checks, IEnumerable<string> groups)
     {
@@ -177,6 +224,7 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
             boundAno = ano; boundBoss = boss;
             boundGame = boundWorld = boundManager = null;
             compatibility = null;
+            StopWarmup();
             pendingCheck = boss != null && ano != null ? StartCheck(boss.GetType().Assembly, ano.GetType().Assembly) : null;
         }
         if (boss == null || ano == null)
@@ -193,6 +241,7 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
             }
             compatibility = pendingCheck.Result;
             pendingCheck = null;
+            if (CoreGroups.All(compatibility.Allows)) StartWarmup(boss.GetType().Assembly);
         }
         if (compatibility == null || !compatibility.Allows("Discovery"))
         {
@@ -269,6 +318,21 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
             }
         }
         return (runCheck ?? (check => Task.Run(check)))(Check);
+    }
+
+    private void StartWarmup(Assembly boss)
+    {
+        StopWarmup();
+        var cancel = (warmupCancel = new()).Token;
+        warmup = Task.Run(() => Warmup.Run(boss, cancel));
+    }
+
+    // Stop promptly when BossMod reloads or the bridge is disabled, so the old assembly can unload.
+    private void StopWarmup()
+    {
+        warmupCancel?.Cancel();
+        warmupCancel = null;
+        warmup = null;
     }
 
     private void ResetSession()
@@ -559,6 +623,7 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
             Invoke(planner, "Suspend", PlanPauseReason);
             pausedPlan = true;
         }
+        var timer = System.Diagnostics.Stopwatch.StartNew();
         try
         {
             int phaseIndex;
@@ -611,6 +676,7 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
                 if (oracle != null) Write(module, "_bossP4Oracle", oracle);
                 phaseIndex = encounter.Phase;
             }
+            var built = timer.ElapsedMilliseconds;
             var machine = Read(module, "StateMachine")!;
             var phases = List(machine, "Phases");
             if (phaseIndex >= phases.Count) throw new InvalidOperationException("Expected encounter phase is missing; review required.");
@@ -638,12 +704,15 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
             if (isGaols)
                 module.GetType().GetMethod("ActivateComponent")!.MakeGenericMethod(
                     module.GetType().Assembly.GetType(UwuNamespace + "P3WeightOfTheLand", true)!).Invoke(module, null);
+            var entered = timer.ElapsedMilliseconds;
             Invoke(mgr, "LoadModule", module, false);
             registered = true;
             if (!List(mgr, "LoadedModules").Contains(module))
                 throw new InvalidOperationException("Encounter module was not loaded. Enable it in Bossmod's supported fights settings.");
             Write(mgr, "ActiveModule", module);
             Invoke(Read(mgr, "ModuleActivated")!, "Fire", module);
+            ConnectDiagnostics = new { Simulation = setup.Label, Milliseconds = timer.ElapsedMilliseconds, BuildMilliseconds = built,
+                EnterMilliseconds = entered - built, LoadMilliseconds = timer.ElapsedMilliseconds - entered };
             var encounterName = isExaflares ? "UCoB" : uwuActors != null || isGaols ? "UWU" : tea != null ? "TEA" : "FRU";
             Report($"Connected: {encounterName} {setup.Label}.");
         }
@@ -729,6 +798,7 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
     public void Dispose()
     {
         Enabled = false;
+        StopWarmup();
         try { ResetSession(); cleanupError = null; }
         catch (Exception e) { cleanupError = e.GetBaseException().Message; throw; }
         boundBoss = boundAno = boundGame = boundWorld = boundManager = null;

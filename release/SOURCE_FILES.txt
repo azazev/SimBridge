@@ -34,6 +34,8 @@ source/Probe.cs
 source/RelativitySync.cs
 source/RoleSync.cs
 source/SimulationGate.cs
+source/Warmup.cs
+source/Window.cs
 source/tests/ContractTests.cs
 source/tests/InstalledCompatibilityTests.cs
 source/tests/NativeDiamondTests.cs

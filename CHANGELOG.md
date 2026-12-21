@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.9.8
+
+New window and a shorter freeze when a fight starts. No new simulations; the 15 supported simulations and BossMod's guidance are unchanged.
+
+- **New window with three tabs.**
+  - Main has the "Enable bridge" checkbox, the bridge status, the BossMod Reborn and AnoMech versions, and all 15 simulations with their state (Ready, Paused, Waiting or Off). If an update pauses simulations, it says which dependency changed.
+  - Advanced has Dev mode, with the diagnostics controls and a new button that saves the same file as `/simbridge status`.
+  - About has the version, a link to report a bug, the repository, this changelog and Ko-fi.
+  - The window opens at its new default size and position once; you can resize it.
+- **Shorter freeze the first time a fight starts in a game session.** .NET compiled BossMod's fight code at that moment. SimBridge now has it compiled in the background after the compatibility check passes. This does not run BossMod's code or change its settings. In offline measurements, the first setup of a fight went from about 0.5 to 0.6 s down to 0.03 to 0.16 s; in-game times differ.
+- A problem while saving the status file, opening a link or drawing the window is now reported without stopping the bridge.
+- `/simbridge status` also records how long the background preparation and the last connection took.
+- More plugin installer tags: ultimate, raid, practice, bossmod and anomech.
+
+Baseline: BossMod Reborn 7.5.8.34, AnoMech 0.5.3.0 and Dalamud 15.0.4.3 (API 15).
+
 ## 0.9.7
 
 Compatibility update for BossMod Reborn 7.5.8.33. No new simulations; the 15 supported simulations are unchanged.

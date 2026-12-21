@@ -1,13 +1,14 @@
-# Source access for SimBridge v0.9.7
+# Source access for SimBridge v0.9.8
 
-The release provides SimBridge-v0.9.7-source.zip alongside latest.zip and SHA256SUMS.txt. BUILDING.md describes the Windows build. SimBridge's contributions use AGPL-3.0-or-later. Upstream notices accompany the plugin.
+The release provides SimBridge-v0.9.8-source.zip alongside latest.zip and SHA256SUMS.txt. BUILDING.md describes the Windows build. SimBridge's contributions use AGPL-3.0-or-later. Upstream notices accompany the plugin.
 
-https://github.com/azazev/SimBridge/releases/tag/v0.9.7
+https://github.com/azazev/SimBridge/releases/tag/v0.9.8
 
 ## Release references
 
-- BossMod Reborn 7.5.8.33: https://github.com/FFXIV-CombatReborn/BossmodReborn/tree/7ad6970e0e96f4c3f137933df72f69fabf62db96
-- BossMod Reborn 7.5.8.16 (previous baseline): https://github.com/FFXIV-CombatReborn/BossmodReborn/tree/078172423ccddae143b63d073adde920d71b61f0
+- BossMod Reborn 7.5.8.34: https://github.com/FFXIV-CombatReborn/BossmodReborn/tree/2b65158d18c15c8f6f6ebc3009ed14f73a8cc824
+- BossMod Reborn 7.5.8.33 (previous baseline): https://github.com/FFXIV-CombatReborn/BossmodReborn/tree/7ad6970e0e96f4c3f137933df72f69fabf62db96
+- BossMod Reborn 7.5.8.16 (earlier baseline): https://github.com/FFXIV-CombatReborn/BossmodReborn/tree/078172423ccddae143b63d073adde920d71b61f0
 - BossMod Reborn 7.5.8.15 (earlier baseline): https://github.com/FFXIV-CombatReborn/BossmodReborn/tree/30dea8fa2589a7c1a0fcc6ee1a3a640ac5d9959f
 - BossMod Reborn 7.5.8.13 (earlier baseline): https://github.com/FFXIV-CombatReborn/BossmodReborn/tree/d73435e03e75e3d81432d3f9155d741b175af537
 - BossMod Reborn 7.5.8.11 (earlier baseline): https://github.com/FFXIV-CombatReborn/BossmodReborn/tree/a4fd07db9e47ebce2f8abfeb88c072a710ea6e37

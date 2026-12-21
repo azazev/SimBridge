@@ -19,10 +19,10 @@ SimBridge is experimental. Confirm that **AnoMech** and **BossMod Reborn** are i
 ## Diagnostics
 
 1. Open `/simbridge` or run `/simbridge status`.
-2. Enable **Developer Mode** to expose diagnostic controls.
+2. In the **Advanced** tab, turn on **Dev mode** to show the diagnostic controls.
 3. Start diagnostics **before reproducing** a problem when possible.
 4. Reproduce it in a supported simulation; record the approximate point in the timeline.
-5. Stop diagnostics and use **Open logs folder**.
+5. Stop diagnostics and use **Open diagnostics folder**.
 6. Review all files for character names, unique identifiers or other personal details **before sharing** them.
 
 Do not upload full logs automatically or post private information in public issue threads.

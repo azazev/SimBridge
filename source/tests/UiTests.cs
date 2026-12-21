@@ -12,6 +12,43 @@ internal static class UiTests
     private static void Check(bool value, string message) { if (!value) throw new Exception(message); }
     private static T Field<T>(Plugin p, string name) => (T)typeof(Plugin).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(p)!;
     private static void Set(Plugin p, string name, object value) => typeof(Plugin).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(p, value);
+    private static bool Shows(string text) => ImGui.Texts.Any(t => t.Contains(text, StringComparison.Ordinal));
+    private static void Open(Host host, string tab)
+    {
+        ImGui.Select = tab; host.UiBuilder.Frame(); host.UiBuilder.Frame();
+        Check(ImGui.Selected == tab, "Tab opens: " + tab);
+    }
+
+    private static void CheckMain(Host host, Activation activation)
+    {
+        Check(ImGui.Selected == "Main" && ImGui.Tabs.SequenceEqual(["Main", "Advanced", "About"]), "Three tabs, Main first");
+        Check(Shows("Simulations: 2 of 2 ready") && Shows("Fight A") && Shows("Fight B") && ImGui.Texts.Count(t => t == "Ready") == 2 && Shows("1.2.3.4") && Shows("5.6.7.8"), "Main shows versions and every simulation");
+        activation.States[1] = SimulationState.Paused; activation.PausedMessage = "Paused until SimBridge is updated for BossMod Reborn 9.9.9.9."; host.UiBuilder.Frame();
+        Check(Shows("Simulations: 1 of 2 ready, 1 paused") && Shows(activation.PausedMessage) && ImGui.Texts.Contains("Paused") && ImGui.Texts.Contains("Ready"), "Paused simulations are named and explained");
+        activation.States = [SimulationState.Waiting, SimulationState.Waiting]; activation.PausedMessage = null; activation.Versions = false; host.UiBuilder.Frame();
+        Check(Shows("Simulations: waiting for the compatibility check") && ImGui.Texts.Count(t => t == "Not checked yet") == 2 && ImGui.Texts.Count(t => t == "Waiting") == 2, "A running check is shown as waiting");
+        activation.Dispose(); activation.States = [SimulationState.Off, SimulationState.Off]; host.UiBuilder.Frame();
+        Check(Shows("Simulations: off while the bridge is disabled") && ImGui.Texts.Count(t => t == "Not checked while disabled") == 2 && ImGui.Texts.Count(t => t == "Off") == 2, "A disabled bridge shows everything off");
+        activation.Enable(); activation.States = [SimulationState.Ready, SimulationState.Ready]; activation.Versions = true; host.UiBuilder.Frame();
+    }
+
+    private static void CheckAbout(Host host, Activation activation, Chat chat)
+    {
+        Open(host, "About");
+        Check(Shows("SimBridge v0.9.8") && Shows("Developed by azazev") && Shows("not an official part") && Shows("Thank you for using SimBridge!") && Shows("completely optional"), "About shows version, author and support text");
+        foreach (var (button, address) in new[] { ("Report a bug", "https://github.com/azazev/SimBridge/issues/new/choose"), ("Repository", "https://github.com/azazev/SimBridge"),
+            ("Changelog", "https://github.com/azazev/SimBridge/blob/main/CHANGELOG.md"), ("Ko-fi", "https://ko-fi.com/azazev") })
+        {
+            ImGui.Press = button; host.UiBuilder.Frame(); host.UiBuilder.Frame();
+            Check(host.OpenedFolder == address, "Link opens: " + button);
+        }
+        host.ThrowOpen = true; ImGui.Press = "Ko-fi"; host.UiBuilder.Frame(); host.UiBuilder.Frame();
+        Check(activation.Enabled && chat.Errors.Count == 1 && Shows("Could not open https://ko-fi.com/azazev"), "A link error is shown without stopping the bridge");
+        host.ThrowOpen = false; host.OpenedFolder = null; ImGui.Press = "Ko-fi"; host.UiBuilder.Frame(); host.UiBuilder.Frame();
+        Check(!Shows("Could not open"), "Opening a link again clears the error");
+        chat.Errors.Clear();
+    }
+
     public static void Main()
     {
         var host = new Host();
@@ -42,11 +79,14 @@ internal static class UiTests
         Check(commands.Commands.ContainsKey("/simbridge") && !commands.Commands.ContainsKey("/anobridge"), "Only renamed command registered");
         host.UiBuilder.Main(); host.UiBuilder.Frame();
         Check(Field<bool>(p, "windowOpen"), "Main callback opens window");
-        Check(ImGui.Title == "SimBridge v0.9.7###AnoBossBridge" && !Field<bool>(p, "devMode") && ImGui.Buttons.Count == 0, "New title and diagnostics hidden by default");
+        Check(ImGui.Title == "SimBridge v0.9.8###SimBridge" && !Field<bool>(p, "devMode") && ImGui.Buttons.Count == 0, "New title and diagnostics hidden by default");
+        CheckMain(host, activation);
+        CheckAbout(host, activation, chat);
         ImGui.Close = true; host.UiBuilder.Frame();
         Check(!Field<bool>(p, "windowOpen") && activation.Enabled, "Closing window keeps bridge armed");
         host.UiBuilder.Config(); host.UiBuilder.Frame();
         Check(Field<bool>(p, "windowOpen"), "Config callback opens same window");
+        Open(host, "Main");
         ImGui.Toggle = "Enable bridge"; host.UiBuilder.Frame(); host.UiBuilder.Frame();
         client.Enter(1); client.Enter(2); host.UiBuilder.Frame();
         Check(chat.Messages.Count(x => x == notice) == 2, "Disabled bridge stays quiet on entry");
@@ -60,20 +100,33 @@ internal static class UiTests
         Check(Field<bool>(p, "windowOpen") && !Directory.Exists(Path.Combine(host.ConfigDirectory.FullName, "diagnostics")), "Bare command opens UI without creating a snapshot");
         commands.Send("enable"); host.UiBuilder.Frame();
         Check(activation.Enabled && host.Saved?.Enabled == true, "Command enable persists and updates same state");
+        Check(!Shows("Dev mode"), "Main does not show the developer controls");
+        Open(host, "Advanced");
+        Check(Shows("Dev mode") && Shows("You don't need this to play") && ImGui.Buttons.Count == 0, "Advanced hides its tools until Dev mode is on");
         ImGui.Toggle = "Dev mode"; host.UiBuilder.Frame(); host.UiBuilder.Frame();
-        Check(Field<bool>(p, "devMode") && ImGui.Buttons.Contains("Start diagnostics") && ImGui.Buttons.Contains("Open diagnostics folder"), "Dev mode reveals both controls");
+        Check(Shows("Diagnostics stopped.") && !Shows("Diagnostics file:") && !Shows("Status file:"), "Dev mode starts without old file names");
+        Check(ImGui.Buttons.Contains("Save status file") && Field<bool>(p, "devMode") && ImGui.Buttons.Contains("Start diagnostics") && ImGui.Buttons.Contains("Open diagnostics folder"), "Dev mode reveals both controls");
         ImGui.Press = "Open diagnostics folder"; host.UiBuilder.Frame(); host.UiBuilder.Frame();
         Check(host.OpenedFolder == Path.Combine(host.ConfigDirectory.FullName, "diagnostics") && Directory.Exists(host.OpenedFolder), "Folder button creates and opens exact diagnostics directory before first log");
         Check(Field<StreamWriter?>(p, "output") == null && activation.Enabled, "Opening folder does not start diagnostics or disable bridge");
         ImGui.Press = "Start diagnostics"; host.UiBuilder.Frame(); host.UiBuilder.Frame();
         var path = Field<string>(p, "lastPath");
         Check(File.Exists(path) && Field<int>(p, "samples") == 1, "Diagnostics button starts a recording");
+        Check(Shows("Recording: 1 samples (up to 5 minutes).") && Shows(path), "Recording progress and file are shown");
         ImGui.Press = "Stop diagnostics"; host.UiBuilder.Frame(); host.UiBuilder.Frame();
         Check(Field<StreamWriter?>(p, "output") == null && activation.Enabled, "Stopping diagnostics leaves bridge enabled");
         using (var json = JsonDocument.Parse(File.ReadLines(path).First()))
-            Check(json.RootElement.GetProperty("Bridge").GetProperty("Version").GetString() == "0.9.7", "Recorded version updated");
+            Check(json.RootElement.GetProperty("Bridge").GetProperty("Version").GetString() == "0.9.8", "Recorded version updated");
         using (File.Open(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { }
+        var statusFiles = Directory.GetFiles(Path.GetDirectoryName(path)!, "*.json").Length;
+        ImGui.Press = "Save status file"; host.UiBuilder.Frame(); host.UiBuilder.Frame();
+        var saved = Field<string>(p, "statusPath");
+        Check(Directory.GetFiles(Path.GetDirectoryName(path)!, "*.json").Length == statusFiles + 1 && File.Exists(saved) && Shows(saved) && Field<string>(p, "lastPath") == path
+            && chat.Messages[^1].EndsWith("Snapshot: " + saved), "Status button saves the same file as the command and keeps the recording path");
+        File.Delete(saved);
+        Open(host, "Main");
         commands.Send("start"); host.UiBuilder.Frame();
+        Check(ImGui.Selected == "Advanced", "Start selects the tab that shows the recording");
         path = Field<string>(p, "lastPath");
         ImGui.Toggle = "Dev mode"; host.UiBuilder.Frame(); host.UiBuilder.Frame();
         Check(!Field<bool>(p, "devMode") && Field<StreamWriter?>(p, "output") == null && ImGui.Buttons.Count == 0 && activation.Enabled, "Dev mode off stops recording, hides controls and leaves bridge enabled");
@@ -90,7 +143,13 @@ internal static class UiTests
         p.Dispose(); p = new Plugin(host, commands, chat, client, territory => territory == 2, host.OpenFolder); host.UiBuilder.Frame();
         activation = Field<Activation>(p, "activation");
         Check(activation.Enabled && !Field<bool>(p, "devMode") && Field<StreamWriter?>(p, "output") == null, "Reload preserves enabled preference but resets dev mode and recording");
+        var blocked = host.ConfigDirectory; var errors = chat.Errors.Count;
+        host.ConfigDirectory = new DirectoryInfo(Path.Combine(path, "not-a-folder"));
         commands.Send("status"); host.UiBuilder.Frame();
+        Check(activation.Enabled && chat.Errors.Count == errors + 1 && Field<string?>(p, "statusError") != null, "A status file error is reported without stopping the bridge");
+        host.ConfigDirectory = blocked; chat.Errors.Clear();
+        commands.Send("status"); host.UiBuilder.Frame();
+        Check(Field<string?>(p, "statusError") == null, "Saving again clears the error");
         Check(Directory.GetFiles(Path.GetDirectoryName(path)!, "*.json").Length == 1, "Explicit status still produces JSON");
         commands.Send("start"); host.UiBuilder.Frame();
         Set(p, "nextSample", 0L); Set(p, "recordingEnds", 0L); host.UiBuilder.Frame();
@@ -106,6 +165,9 @@ internal static class UiTests
             Check(activation.Enabled && Field<StreamWriter?>(p, "output") != null && degraded.ReadToEnd().Contains("DiagnosticError"),
                 "Diagnostic interface failure preserves bridge status and recording");
         Probe.ThrowCapture = false;
+        commands.Send("start"); Open(host, "Main"); ImGui.ThrowDraw = true; host.UiBuilder.Frame(); ImGui.ThrowDraw = false;
+        Check(activation.Enabled && !Field<bool>(p, "windowOpen") && chat.Errors.Count == 1, "A drawing error closes the window and leaves the bridge running");
+        chat.Errors.Clear();
         activation.ThrowOnTick = true; host.UiBuilder.Frame();
         Check(!activation.Enabled && Field<StreamWriter?>(p, "output") == null && chat.Errors.Count == 1, "Runtime error disables bridge and closes recording");
         activation.ThrowOnTick = false;
@@ -119,15 +181,16 @@ internal static class UiTests
         path = Field<string>(p, "lastPath"); p.Dispose();
         using (File.Open(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { }
         Check(host.UiBuilder.Subscribers == 0 && commands.Commands.Count == 0, "Unload closes recording and detaches UI");
-        Check(ImGui.Begins == ImGui.Ends, "ImGui Begin/End balanced including closed/collapsed windows");
-        Console.WriteLine("PASS 8/10: SimBridge command/title, saved settings, Dev mode visibility/stop/reload, folder creation/failure recovery, diagnostics limits and cleanup (offline host)");
+        Check(ImGui.Begins == ImGui.Ends && ImGui.Children == ImGui.ChildEnds && ImGui.Tables == ImGui.TableEnds && ImGui.Tables > 0,
+            "ImGui windows, children and tables balanced including closed/collapsed windows and errors");
+        Console.WriteLine("PASS 8/10: SimBridge command/title, Main/Advanced/About tabs, simulation states, links, saved settings, Dev mode visibility/stop/reload, folder creation/failure recovery, diagnostics limits and cleanup (offline host)");
     }
 }
 
 internal sealed class Host : IDalamudPluginInterface
 {
     public UiBuilder UiBuilder { get; } = new();
-    public DirectoryInfo ConfigDirectory { get; } = new(Path.Combine(Path.GetTempPath(), "AnoBossBridge-ui-tests-" + Guid.NewGuid().ToString("N")));
+    public DirectoryInfo ConfigDirectory { get; set; } = new(Path.Combine(Path.GetTempPath(), "AnoBossBridge-ui-tests-" + Guid.NewGuid().ToString("N")));
     public Plugin.Configuration? Saved;
     public bool ThrowLoad;
     public bool ThrowOpen;
@@ -181,7 +244,7 @@ namespace Dalamud.Plugin
         public event Action? OpenMainUi;
         public event Action? OpenConfigUi;
         public int Subscribers => (Draw?.GetInvocationList().Length ?? 0) + (OpenMainUi?.GetInvocationList().Length ?? 0) + (OpenConfigUi?.GetInvocationList().Length ?? 0);
-        public void Frame() { ImGui.Buttons.Clear(); Draw?.Invoke(); }
+        public void Frame() { ImGui.Buttons.Clear(); ImGui.Texts.Clear(); ImGui.Tabs.Clear(); Draw?.Invoke(); }
         public void Main() => OpenMainUi?.Invoke();
         public void Config() => OpenConfigUi?.Invoke();
     }
@@ -222,24 +285,45 @@ namespace Dalamud.Game.Command
 namespace Dalamud.Bindings.ImGui
 {
     public enum ImGuiCond { FirstUseEver }
+    [Flags] public enum ImGuiTableFlags { None, SizingStretchSame }
+    [Flags] public enum ImGuiTableColumnFlags { None, WidthStretch, WidthFixed }
     public static class ImGui
     {
         public static bool Close;
         public static string? Toggle, Title;
         public static string? Press;
         public static List<string> Buttons { get; } = [];
-        public static int Begins, Ends;
+        public static int Begins, Ends, Children, ChildEnds, Tables, TableEnds;
+        public static List<string> Texts { get; } = [];
+        public static List<string> Tabs { get; } = [];
+        public static string? Select, Selected;
+        public static bool ThrowDraw;
         public static void SetNextWindowSize(System.Numerics.Vector2 size, ImGuiCond condition) { }
         public static bool Begin(string name, ref bool open) { Title = name; ++Begins; if (Close) { open = false; Close = false; return false; } return true; }
         public static void End() => ++Ends;
-        public static bool Checkbox(string label, ref bool value) { if (Toggle != label) return false; Toggle = null; value = !value; return true; }
+        public static bool Checkbox(string label, ref bool value) { Texts.Add(label); if (Toggle != label) return false; Toggle = null; value = !value; return true; }
         public static bool Button(string label) { Buttons.Add(label); if (Press != label) return false; Press = null; return true; }
-        public static void TextWrapped(string text) { }
+        public static bool BeginChild(string id, System.Numerics.Vector2 size, bool border) { ++Children; return true; }
+        public static void EndChild() => ++ChildEnds;
+        public static bool BeginTable(string id, int columns, ImGuiTableFlags flags = ImGuiTableFlags.None) { ++Tables; return true; }
+        public static void EndTable() => ++TableEnds;
+        public static void TableSetupColumn(string label, ImGuiTableColumnFlags flags = ImGuiTableColumnFlags.None, float width = 0) { }
+        public static bool TableNextColumn() => ThrowDraw ? throw new InvalidOperationException("test drawing error") : true;
+        public static bool Selectable(string label, bool selected) { Tabs.Add(label); if (selected) Selected = label; if (Select != label) return false; Select = null; return true; }
+        public static void SameLine(float offset = 0) { }
+        public static void Spacing() { }
+        public static void TextUnformatted(string text) => Texts.Add(text);
+        public static void TextDisabled(string text) => Texts.Add(text);
+        public static void TextColored(System.Numerics.Vector4 color, string text) => Texts.Add(text);
+        public static void TextWrapped(string text) => Texts.Add(text);
         public static void Separator() { }
     }
 }
+namespace Dalamud.Interface.Utility { public static class ImGuiHelpers { public static float GlobalScale => 1; } }
 namespace AnoBossBridge
 {
+    internal enum SimulationState { Off, Waiting, Ready, Paused }
+    internal sealed record SimulationRow(string Fight, string Name, SimulationState State);
     internal sealed class Activation : IDisposable
     {
         public Activation(Func<string, object?> find, Action<string> say) { }
@@ -251,6 +335,13 @@ namespace AnoBossBridge
         public bool ThrowOnTick;
         public string Status => Enabled ? "Armed" : "Disabled";
         public object? RoleDiagnostics => null; public object? ExaflaresDiagnostics => null;
+        public bool Versions = true;
+        public string? BossVersion => Versions ? "1.2.3.4" : null;
+        public string? AnoVersion => Versions ? "5.6.7.8" : null;
+        public string? PausedMessage;
+        public SimulationState[] States = [SimulationState.Ready, SimulationState.Ready];
+        public IReadOnlyList<SimulationRow> Simulations => [new("Fight A", "First", States[0]), new("Fight B", "Second", States[1])];
+        public object? WarmupDiagnostics => null; public object? ConnectDiagnostics => null;
         public object? LockDiagnostics => null; public object? CompatibilityDiagnostics => null;
         public void Enable() => Enabled = true;
         public void Tick() { if (ThrowOnTick) throw new InvalidOperationException("test runtime error"); }

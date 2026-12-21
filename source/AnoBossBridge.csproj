@@ -1,11 +1,11 @@
 <Project Sdk="Dalamud.NET.Sdk/15.0.0">
   <PropertyGroup>
-    <Version>0.9.7.0</Version>
+    <Version>0.9.8.0</Version>
     <Author>azazev</Author>
     <Name>SimBridge</Name>
     <Punchline>Experimental AnoMech encounter activation for BossmodReborn.</Punchline>
     <Description>Experimental AnoMech to BossmodReborn bridge. FRU P2-P5 simulations, UWU Ultimate Predation and Ultimate Suppression, and UCoB P5 Exaflares.</Description>
-    <Tags>diagnostics;simulation</Tags>
+    <Tags>diagnostics;simulation;ultimate;raid;practice;bossmod;anomech</Tags>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>

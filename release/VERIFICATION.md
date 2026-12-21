@@ -1,5 +1,15 @@
 # SimBridge build verification
 
+## v0.9.8 (prepared, not yet published)
+
+The v0.9.8 plugin files below were built on the maintainer's Windows machine against BossMod Reborn 7.5.8.34 (commit 2b65158d18c15c8f6f6ebc3009ed14f73a8cc824), AnoMech 0.5.3.0 and the Dalamud 15.0.4.3 reference assemblies, and passed the ten offline test groups and all 18 installed compatibility groups. `release/Prepare-Distribution.ps1` pins these hashes and refuses to package anything else. Release asset hashes are recorded here only after publication.
+
+| Plugin file | SHA-256 |
+| --- | --- |
+| AnoBossBridge.dll | 44900b0498b8d397c699ee5f717ac6c68c1faa661a2ca2a41023ebce3329a46e |
+| AnoBossBridge.json | 58383cf6fe100c4effa2c4e9c52c6497bb9cf3c47b9cf29e558d2735f129ffc8 |
+| AnoBossBridge.deps.json | e1039806a8dcd5cdde1c93e87d43fd38deb3611111b12fc89e6276b32b791c53 |
+
 ## v0.9.7
 
 On December 20, 2026 (UTC), anonymous downloads of all three published v0.9.7 assets matched the approved SHA-256 values, and the plugin files inside latest.zip matched the pinned plugin hashes below. All 52 files in the source archive match the tagged commit (34 of them differ only in Windows line endings). The release tag resolves to 3a285855200b4cc16387561a7d41bbd6768bfa6f. Publication time is 2026-12-20T21:48:46Z.

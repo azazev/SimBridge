@@ -6,9 +6,9 @@ Developed by **azazev**. SimBridge is experimental.
 
 **Install:** add `https://raw.githubusercontent.com/azazev/SimBridge/main/repo.json` under **Dalamud Settings → Experimental → Custom Plugin Repositories**, then install **SimBridge** from the plugin installer. See [Installation](#installation) for details.
 
-[v0.9.7](https://github.com/azazev/SimBridge/releases/tag/v0.9.7) is available through the SimBridge custom Dalamud repository.
+[v0.9.8](https://github.com/azazev/SimBridge/releases/tag/v0.9.8) is available through the SimBridge custom Dalamud repository.
 
-The v0.9.7 patch restores the two TEA simulations after BossMod Reborn added NAUR strats to TEA. It targets BossMod Reborn 7.5.8.33 with AnoMech 0.5.3.0, and also works with BossMod Reborn 7.5.8.34. Login is quiet. Entering an inn while SimBridge is ready displays one notice. The fifteen supported simulations are listed below.
+The v0.9.8 update brings a new window with Main, Advanced and About tabs, and a shorter freeze the first time a fight starts in a game session. It targets BossMod Reborn 7.5.8.34 with AnoMech 0.5.3.0. Login is quiet. Entering an inn while SimBridge is ready displays one notice. The fifteen supported simulations are listed below.
 
 ## What it does
 
@@ -28,7 +28,7 @@ SimBridge lets supported BossMod Reborn encounter modules operate within selecte
 - [AnoMech](https://github.com/anomek/AnoMech)
 - [BossMod Reborn](https://github.com/FFXIV-CombatReborn/BossmodReborn)
 
-The verified live configuration for this development baseline was **AnoMech 0.5.3.0** and **BossMod Reborn 7.5.8.33**. Compatibility checks can accept other versions, but passing checks does not guarantee future behavior.
+The verified live configuration for this development baseline was **AnoMech 0.5.3.0** and **BossMod Reborn 7.5.8.34**. Compatibility checks can accept other versions, but passing checks does not guarantee future behavior.
 
 ## Supported content
 
@@ -66,7 +66,7 @@ This is a list of supported *integration scenarios*, not a claim of full strateg
 - `/simbridge` — Open the controls.
 - `/simbridge status` — Print integration/compatibility status.
 
-Developer Mode makes diagnostic controls and the logs-folder shortcut available. Keep diagnostics disabled when you do not need them.
+The window has three tabs: Main (enable the bridge and see which simulations are ready), Advanced and About. **Dev mode**, in the Advanced tab, shows the status and diagnostics tools and the diagnostics folder shortcut. Keep diagnostics disabled when you do not need them.
 
 ## Installation
 
