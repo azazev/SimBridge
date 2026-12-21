@@ -6,7 +6,7 @@ The v0.9.8 plugin files below were built on the maintainer's Windows machine aga
 
 | Plugin file | SHA-256 |
 | --- | --- |
-| AnoBossBridge.dll | 44900b0498b8d397c699ee5f717ac6c68c1faa661a2ca2a41023ebce3329a46e |
+| AnoBossBridge.dll | 520929d4aadf08de5ee146b1ae5f3bf94cb086d633bb722e9528508211f416ad |
 | AnoBossBridge.json | 58383cf6fe100c4effa2c4e9c52c6497bb9cf3c47b9cf29e558d2735f129ffc8 |
 | AnoBossBridge.deps.json | e1039806a8dcd5cdde1c93e87d43fd38deb3611111b12fc89e6276b32b791c53 |
 

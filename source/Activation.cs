@@ -102,8 +102,9 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
     internal object? RoleDiagnostics => roles?.Snapshot();
     internal object? LockDiagnostics => gate?.Snapshot();
     internal object? WarmupDiagnostics => warmup is { IsCompletedSuccessfully: true } done ? done.Result : warmup?.Status.ToString();
-    // How long building and loading the module took on the draw thread, for the last connection.
-    internal object? ConnectDiagnostics { get; private set; }
+    // How long building and loading the module took on the draw thread, for the last ten connections.
+    internal object ConnectDiagnostics => connections.ToArray();
+    private readonly Queue<object> connections = new();
     private const string IdleStatus = "Armed; waiting for a supported simulation.";
     internal bool ReadyForSimulations => Enabled && Status == IdleStatus && gate?.Attached == true
         && compatibility != null && Compatibility.Scenarios.Any(compatibility.Allows);
@@ -711,8 +712,9 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
                 throw new InvalidOperationException("Encounter module was not loaded. Enable it in Bossmod's supported fights settings.");
             Write(mgr, "ActiveModule", module);
             Invoke(Read(mgr, "ModuleActivated")!, "Fire", module);
-            ConnectDiagnostics = new { Simulation = setup.Label, Milliseconds = timer.ElapsedMilliseconds, BuildMilliseconds = built,
-                EnterMilliseconds = entered - built, LoadMilliseconds = timer.ElapsedMilliseconds - entered };
+            if (connections.Count == 10) connections.Dequeue();
+            connections.Enqueue(new { Simulation = setup.Label, At = DateTime.UtcNow, Milliseconds = timer.ElapsedMilliseconds, BuildMilliseconds = built,
+                EnterMilliseconds = entered - built, LoadMilliseconds = timer.ElapsedMilliseconds - entered });
             var encounterName = isExaflares ? "UCoB" : uwuActors != null || isGaols ? "UWU" : tea != null ? "TEA" : "FRU";
             Report($"Connected: {encounterName} {setup.Label}.");
         }

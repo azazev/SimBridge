@@ -4,7 +4,7 @@
 
 Window and performance update; no contract or fingerprint changes. The ten offline groups and all 18 installed compatibility groups pass with BossMod Reborn 7.5.8.34 (tag commit 2b65158d18c15c8f6f6ebc3009ed14f73a8cc824) and AnoMech 0.5.3.0 on Dalamud 15.0.4.3 (API 15). The accepted BossMod Reborn and AnoMech versions are the same as in v0.9.7.
 
-After the compatibility check passes, SimBridge asks .NET to compile the FRU, TEA, UWU and UCoB setup code of BossMod Reborn on a background thread. It does not run that code. The result never affects compatibility: anything that cannot be prepared is skipped and is compiled when the fight starts, as before.
+After the compatibility check passes, SimBridge asks .NET to compile BossMod Reborn's FRU, TEA, UWU and UCoB setup code on a background thread, together with the shared code a fight start reaches (arena geometry, state machine, module loading and the replay recorder). It does not run that code. The result never affects compatibility: anything that cannot be prepared is skipped and is compiled when the fight starts, as before.
 
 ## v0.9.7
 

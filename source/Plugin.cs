@@ -267,7 +267,7 @@ public sealed partial class Plugin : IDalamudPlugin
         $"bridge-{DateTime.UtcNow:yyyyMMdd-HHmmssfff}-{Guid.NewGuid().ToString("N")[..6]}.{extension}");
 
     private void Say(string message) => chat.Print($"[SimBridge] {message}");
-    private object BridgeStatus() => new { Version = VersionText, activation.Enabled, activation.Status, Roles = activation.RoleDiagnostics, Exaflares = activation.ExaflaresDiagnostics, SimulationLock = activation.LockDiagnostics, Warmup = activation.WarmupDiagnostics, LastConnect = activation.ConnectDiagnostics, Compatibility = activation.CompatibilityDiagnostics };
+    private object BridgeStatus() => new { Version = VersionText, activation.Enabled, activation.Status, Roles = activation.RoleDiagnostics, Exaflares = activation.ExaflaresDiagnostics, SimulationLock = activation.LockDiagnostics, Warmup = activation.WarmupDiagnostics, Connections = activation.ConnectDiagnostics, Compatibility = activation.CompatibilityDiagnostics };
 
     private object Capture(Probe source)
     {
