@@ -11,7 +11,7 @@ $plugin = (Resolve-Path -LiteralPath $PluginDirectory).ProviderPath
 $out = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputDirectory)
 if (Test-Path -LiteralPath $out) { throw 'Output directory already exists; use a new -OutputDirectory.' }
 $expected = [ordered]@{
-    'AnoBossBridge.dll' = '520929d4aadf08de5ee146b1ae5f3bf94cb086d633bb722e9528508211f416ad'
+    'AnoBossBridge.dll' = '3d01ab492f9e3ad588325d21906bc325f3e8d8fab532e0d2b2721d8eb70e2725'
     'AnoBossBridge.deps.json' = 'e1039806a8dcd5cdde1c93e87d43fd38deb3611111b12fc89e6276b32b791c53'
     'AnoBossBridge.json' = '58383cf6fe100c4effa2c4e9c52c6497bb9cf3c47b9cf29e558d2735f129ffc8'
 }

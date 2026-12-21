@@ -22,13 +22,20 @@ internal static class UiTests
     private static void CheckMain(Host host, Activation activation)
     {
         Check(ImGui.Selected == "Main" && ImGui.Tabs.SequenceEqual(["Main", "Advanced", "About"]), "Three tabs, Main first");
-        Check(Shows("Simulations: 2 of 2 ready") && Shows("Fight A") && Shows("Fight B") && ImGui.Texts.Count(t => t == "Ready") == 2 && Shows("1.2.3.4") && Shows("5.6.7.8"), "Main shows versions and every simulation");
+        Check(Shows("Simulations: 2 of 2 ready") && Shows("Fight A - 1 of 1 ready###Fight A") && Shows("Fight B - 1 of 1 ready###Fight B") && !Shows("First") && !Shows("Second")
+            && Shows("1.2.3.4") && Shows("5.6.7.8"), "Main shows versions and each fight closed with its count");
+        ImGui.Expand = "Fight A"; host.UiBuilder.Frame();
+        Check(Shows("First") && !Shows("Second") && ImGui.Texts.Count(t => t == "Ready") == 1, "Opening a fight shows only its simulations");
         activation.States[1] = SimulationState.Paused; activation.PausedMessage = "Paused until SimBridge is updated for BossMod Reborn 9.9.9.9."; host.UiBuilder.Frame();
-        Check(Shows("Simulations: 1 of 2 ready, 1 paused") && Shows(activation.PausedMessage) && ImGui.Texts.Contains("Paused") && ImGui.Texts.Contains("Ready"), "Paused simulations are named and explained");
+        Check(Shows("Simulations: 1 of 2 ready, 1 paused") && Shows(activation.PausedMessage) && ImGui.Texts.Contains("Paused") && ImGui.Texts.Contains("Ready")
+            && Shows("Fight B - 0 of 1 ready, 1 paused###Fight B") && Shows("Second"), "A fight with a paused simulation opens by itself and is explained");
+        ImGui.Expand = "Fight B"; host.UiBuilder.Frame(); host.UiBuilder.Frame();
+        Check(!Shows("Second") && Shows("Fight B - 0 of 1 ready, 1 paused###Fight B"), "A paused fight can be closed and stays closed");
+        ImGui.Expand = "Fight B"; host.UiBuilder.Frame();
         activation.States = [SimulationState.Waiting, SimulationState.Waiting]; activation.PausedMessage = null; activation.Versions = false; host.UiBuilder.Frame();
-        Check(Shows("Simulations: waiting for the compatibility check") && ImGui.Texts.Count(t => t == "Not checked yet") == 2 && ImGui.Texts.Count(t => t == "Waiting") == 2, "A running check is shown as waiting");
+        Check(Shows("Simulations: waiting for the compatibility check") && ImGui.Texts.Count(t => t == "Not checked yet") == 2 && ImGui.Texts.Count(t => t == "Waiting") == 2 && Shows("Fight A - Waiting###Fight A"), "A running check is shown as waiting");
         activation.Dispose(); activation.States = [SimulationState.Off, SimulationState.Off]; host.UiBuilder.Frame();
-        Check(Shows("Simulations: off while the bridge is disabled") && ImGui.Texts.Count(t => t == "Not checked while disabled") == 2 && ImGui.Texts.Count(t => t == "Off") == 2, "A disabled bridge shows everything off");
+        Check(Shows("Simulations: off while the bridge is disabled") && ImGui.Texts.Count(t => t == "Not checked while disabled") == 2 && ImGui.Texts.Count(t => t == "Off") == 2 && Shows("Fight A - Off###Fight A"), "A disabled bridge shows everything off");
         activation.Enable(); activation.States = [SimulationState.Ready, SimulationState.Ready]; activation.Versions = true; host.UiBuilder.Frame();
     }
 
@@ -284,8 +291,8 @@ namespace Dalamud.Game.Command
 }
 namespace Dalamud.Bindings.ImGui
 {
-    public enum ImGuiCond { FirstUseEver }
-    [Flags] public enum ImGuiTableFlags { None, SizingStretchSame }
+    public enum ImGuiCond { FirstUseEver, Once }
+    [Flags] public enum ImGuiTableFlags { None }
     [Flags] public enum ImGuiTableColumnFlags { None, WidthStretch, WidthFixed }
     public static class ImGui
     {
@@ -307,6 +314,20 @@ namespace Dalamud.Bindings.ImGui
         public static void EndChild() => ++ChildEnds;
         public static bool BeginTable(string id, int columns, ImGuiTableFlags flags = ImGuiTableFlags.None) { ++Tables; return true; }
         public static void EndTable() => ++TableEnds;
+        // Like ImGui: Once only applies until the header has a stored state; a click toggles and stores it.
+        private static readonly Dictionary<string, bool> headers = [];
+        private static bool? nextOpen;
+        public static string? Expand;
+        public static void SetNextItemOpen(bool open, ImGuiCond cond) => nextOpen = open;
+        public static bool CollapsingHeader(string label)
+        {
+            Texts.Add(label);
+            var id = label[(label.IndexOf("###") + 3)..];
+            if (nextOpen is { } open) headers.TryAdd(id, open);
+            nextOpen = null;
+            if (Expand == id) { headers[id] = !headers.GetValueOrDefault(id); Expand = null; }
+            return headers.GetValueOrDefault(id);
+        }
         public static void TableSetupColumn(string label, ImGuiTableColumnFlags flags = ImGuiTableColumnFlags.None, float width = 0) { }
         public static bool TableNextColumn() => ThrowDraw ? throw new InvalidOperationException("test drawing error") : true;
         public static bool Selectable(string label, bool selected) { Tabs.Add(label); if (selected) Selected = label; if (Select != label) return false; Select = null; return true; }

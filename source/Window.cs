@@ -69,17 +69,7 @@ public sealed partial class Plugin
         ImGui.TextWrapped(Summary(rows));
         if (activation.PausedMessage is { } paused) ImGui.TextWrapped(paused);
         ImGui.Spacing();
-        if (!ImGui.BeginTable("simulations", 2, ImGuiTableFlags.SizingStretchSame)) return;
-        try
-        {
-            // The first fight has as many simulations as the others together.
-            var fights = rows.GroupBy(r => r.Fight).ToArray();
-            ImGui.TableNextColumn();
-            foreach (var fight in fights.Take(1)) DrawFight(fight);
-            ImGui.TableNextColumn();
-            foreach (var fight in fights.Skip(1)) DrawFight(fight);
-        }
-        finally { ImGui.EndTable(); }
+        foreach (var fight in rows.GroupBy(r => r.Fight)) DrawFight(fight.Key, fight.ToArray());
     }
 
     private static void Row(string label, string value)
@@ -93,19 +83,28 @@ public sealed partial class Plugin
     {
         if (rows.All(r => r.State == SimulationState.Off)) return "Simulations: off while the bridge is disabled";
         if (rows.All(r => r.State == SimulationState.Waiting)) return "Simulations: waiting for the compatibility check";
-        var paused = rows.Count(r => r.State == SimulationState.Paused);
-        return $"Simulations: {rows.Count - paused} of {rows.Count} ready" + (paused == 0 ? "" : $", {paused} paused");
+        return "Simulations: " + Count(rows);
     }
 
-    private static void DrawFight(IGrouping<string, SimulationRow> fight)
+    private static string Count(IReadOnlyList<SimulationRow> rows)
     {
-        ImGui.TextDisabled(fight.Key);
-        if (!ImGui.BeginTable(fight.Key, 2)) return;
+        if (rows.All(r => r.State is SimulationState.Off or SimulationState.Waiting)) return rows[0].State.ToString();
+        var paused = rows.Count(r => r.State == SimulationState.Paused);
+        return $"{rows.Count - paused} of {rows.Count} ready" + (paused == 0 ? "" : $", {paused} paused");
+    }
+
+    private static void DrawFight(string name, IReadOnlyList<SimulationRow> rows)
+    {
+        // Closed by default so the list stays short; the header already says how many are ready. A fight with a
+        // paused simulation opens by itself once, unless the player already opened or closed it.
+        if (rows.Any(r => r.State == SimulationState.Paused)) ImGui.SetNextItemOpen(true, ImGuiCond.Once);
+        if (!ImGui.CollapsingHeader($"{name} - {Count(rows)}###{name}")) return;
+        if (!ImGui.BeginTable(name, 2)) return;
         try
         {
-            ImGui.TableSetupColumn("name", ImGuiTableColumnFlags.WidthStretch);
-            ImGui.TableSetupColumn("state", ImGuiTableColumnFlags.WidthFixed, 55 * ImGuiHelpers.GlobalScale);
-            foreach (var row in fight)
+            ImGui.TableSetupColumn("name", ImGuiTableColumnFlags.WidthFixed, 230 * ImGuiHelpers.GlobalScale);
+            ImGui.TableSetupColumn("state", ImGuiTableColumnFlags.WidthStretch);
+            foreach (var row in rows)
             {
                 ImGui.TableNextColumn();
                 ImGui.TextUnformatted(row.Name);
