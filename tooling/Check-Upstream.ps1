@@ -51,7 +51,7 @@ Expand-Download $dalamudInfo.downloadUrl $dalamud
 $tool = Join-Path $work 'CheckUpstream.dll'
 $compileArgs = @('/nologo', '/nostdlib+', '/langversion:14.0', '/nullable:enable', '/optimize+', '/target:exe', ('/out:"' + $tool + '"'))
 $compileArgs += Get-ChildItem -LiteralPath $refs -Filter '*.dll' | ForEach-Object { '/reference:"' + $_.FullName + '"' }
-$compileArgs += @((Join-Path $PSScriptRoot 'GlobalUsings.cs'), (Join-Path $PSScriptRoot 'CheckUpstream.cs')) + (@('Probe', 'Activation', 'Compatibility', 'ContractShape', 'SimulationGate', 'RoleSync', 'DarklitSync', 'RelativitySync', 'CrystallizeSync', 'NativeDiamondSync', 'NativeLightRampantSync') | ForEach-Object { Join-Path $source "$_.cs" }) | ForEach-Object { '"' + $_ + '"' }
+$compileArgs += @((Join-Path $PSScriptRoot 'GlobalUsings.cs'), (Join-Path $PSScriptRoot 'CheckUpstream.cs')) + (@('Probe', 'Activation', 'Warmup', 'Compatibility', 'ContractShape', 'SimulationGate', 'RoleSync', 'DarklitSync', 'RelativitySync', 'CrystallizeSync', 'NativeDiamondSync', 'NativeLightRampantSync') | ForEach-Object { Join-Path $source "$_.cs" }) | ForEach-Object { '"' + $_ + '"' }
 $compileArgs += '/resource:"' + (Join-Path $source 'Contracts.json') + '",SimBridge.Contracts.json'
 $response = Join-Path $work 'check-upstream.rsp'
 $compileArgs | Set-Content -LiteralPath $response -Encoding utf8

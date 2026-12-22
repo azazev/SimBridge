@@ -1,9 +1,7 @@
 using System.Diagnostics;
 using System.Collections.Concurrent;
 using System.Text.Json;
-using System.Numerics;
 using Dalamud.Configuration;
-using Dalamud.Bindings.ImGui;
 using Dalamud.Game.Command;
 using Dalamud.Plugin;
 using Dalamud.Plugin.Services;
@@ -11,7 +9,7 @@ using Lumina.Excel.Sheets;
 
 namespace AnoBossBridge;
 
-public sealed class Plugin : IDalamudPlugin
+public sealed partial class Plugin : IDalamudPlugin
 {
     private const string Command = "/simbridge";
     private readonly IDalamudPluginInterface pluginInterface;
@@ -25,7 +23,7 @@ public sealed class Plugin : IDalamudPlugin
     private readonly Probe probe;
     private readonly Activation activation;
     private readonly Configuration config;
-    private readonly Action<string> openFolder;
+    private readonly Action<string> open;
     private readonly ConcurrentQueue<string> actions = new();
     private StreamWriter? output;
     private long nextSample;
@@ -46,12 +44,12 @@ public sealed class Plugin : IDalamudPlugin
         }) { }
 
     internal Plugin(IDalamudPluginInterface pluginInterface, ICommandManager commands,
-        IChatGui chat, IClientState client, Func<uint, bool> isInn, Action<string> openFolder)
+        IChatGui chat, IClientState client, Func<uint, bool> isInn, Action<string> open)
     {
         this.pluginInterface = pluginInterface;
         this.commands = commands;
         this.chat = chat;
-        this.openFolder = openFolder;
+        this.open = open;
         this.client = client;
         this.isInn = isInn;
         probe = new Probe(FindPlugin);
@@ -161,6 +159,7 @@ public sealed class Plugin : IDalamudPlugin
                 case "start":
                     devMode = true;
                     windowOpen = true;
+                    tab = Tab.Advanced;
                     if (output != null) { Say("Already recording. Use /simbridge stop when finished."); return; }
                     lastPath = NewPath("jsonl");
                     output = new StreamWriter(lastPath, false) { AutoFlush = true };
@@ -192,16 +191,13 @@ public sealed class Plugin : IDalamudPlugin
                     windowOpen = true;
                     break;
                 case "status":
-                    using (var snapshot = new Probe(FindPlugin))
-                    {
-                        var statusPath = NewPath("json");
-                        File.WriteAllText(statusPath, JsonSerializer.Serialize(Capture(snapshot),
-                            new JsonSerializerOptions { WriteIndented = true }));
-                        Say($"Bridge: {activation.Status}. Snapshot: {statusPath}");
-                    }
+                    SaveStatus();
+                    break;
+                case var link when Links.TryGetValue(link, out var address):
+                    OpenLink(address);
                     break;
                 default:
-                    Say("Use /simbridge for controls, or enable, disable, status, start, stop. v0.9.7: FRU Paradise Regained, Light Rampant, Diamond Dust, Apocalypse, Ultimate Relativity, Darklit Dragonsong, Crystallize Time and Fulgent Blade. UWU Titan Gaols, Ultimate Predation, Ultimate Annihilation and Ultimate Suppression. UCoB P5 Exaflares. TEA Limit Cut and Wormhole Formation.");
+                    Say("Use /simbridge for controls, or enable, disable, status, start, stop. v" + VersionText + ": FRU Paradise Regained, Light Rampant, Diamond Dust, Apocalypse, Ultimate Relativity, Darklit Dragonsong, Crystallize Time and Fulgent Blade. UWU Titan Gaols, Ultimate Predation, Ultimate Annihilation and Ultimate Suppression. UCoB P5 Exaflares. TEA Limit Cut and Wormhole Formation.");
                     break;
             }
         }
@@ -217,9 +213,15 @@ public sealed class Plugin : IDalamudPlugin
             activation.Tick();
             NotifyInnEntry();
             RecordSample();
-            DrawWindow();
         }
-        catch (Exception e) { windowOpen = false; Fail(e); }
+        catch (Exception e) { windowOpen = false; Fail(e); return; }
+        // A drawing problem closes the window but leaves the bridge running.
+        try { DrawWindow(); }
+        catch (Exception e)
+        {
+            windowOpen = false;
+            chat.PrintError($"[SimBridge] Window closed after an error: {e.GetBaseException().Message}");
+        }
     }
 
     private void RecordSample()
@@ -240,33 +242,6 @@ public sealed class Plugin : IDalamudPlugin
         }
     }
 
-    private void DrawWindow()
-    {
-        if (!windowOpen) return;
-        ImGui.SetNextWindowSize(new Vector2(480, 210), ImGuiCond.FirstUseEver);
-        var visible = ImGui.Begin("SimBridge v0.9.7###AnoBossBridge", ref windowOpen);
-        try
-        {
-            if (!visible) return;
-            var enabled = activation.Enabled;
-            if (ImGui.Checkbox("Enable bridge", ref enabled)) actions.Enqueue(enabled ? "enable" : "disable");
-            ImGui.TextWrapped("Remembers your choice on restart. Start a fresh AnoMech run after enabling.");
-            ImGui.TextWrapped(activation.Status);
-            ImGui.Separator();
-            var showDiagnostics = devMode;
-            if (ImGui.Checkbox("Dev mode", ref showDiagnostics))
-                actions.Enqueue(showDiagnostics ? "dev-on" : "dev-off");
-            if (!showDiagnostics) return;
-            if (ImGui.Button(output == null ? "Start diagnostics" : "Stop diagnostics"))
-                actions.Enqueue(output == null ? "start" : "stop");
-            ImGui.TextWrapped(output == null ? "Diagnostics stopped." : $"Recording: {samples} samples (up to 5 minutes).");
-            if (lastPath != null) ImGui.TextWrapped($"Diagnostics file: {lastPath}");
-            if (ImGui.Button("Open diagnostics folder")) actions.Enqueue("folder");
-            if (folderError != null) ImGui.TextWrapped(folderError);
-        }
-        finally { ImGui.End(); }
-    }
-
     private string DiagnosticsDirectory()
     {
         var directory = Path.Combine(pluginInterface.ConfigDirectory.FullName, "diagnostics");
@@ -278,7 +253,7 @@ public sealed class Plugin : IDalamudPlugin
     {
         try
         {
-            openFolder(DiagnosticsDirectory());
+            open(DiagnosticsDirectory());
             folderError = null;
         }
         catch (Exception e)
@@ -292,7 +267,7 @@ public sealed class Plugin : IDalamudPlugin
         $"bridge-{DateTime.UtcNow:yyyyMMdd-HHmmssfff}-{Guid.NewGuid().ToString("N")[..6]}.{extension}");
 
     private void Say(string message) => chat.Print($"[SimBridge] {message}");
-    private object BridgeStatus() => new { Version = "0.9.7", activation.Enabled, activation.Status, Roles = activation.RoleDiagnostics, Exaflares = activation.ExaflaresDiagnostics, SimulationLock = activation.LockDiagnostics, Compatibility = activation.CompatibilityDiagnostics };
+    private object BridgeStatus() => new { Version = VersionText, activation.Enabled, activation.Status, Roles = activation.RoleDiagnostics, Exaflares = activation.ExaflaresDiagnostics, SimulationLock = activation.LockDiagnostics, Warmup = activation.WarmupDiagnostics, Connections = activation.ConnectDiagnostics, Compatibility = activation.CompatibilityDiagnostics };
 
     private object Capture(Probe source)
     {

@@ -44,9 +44,14 @@ internal static class ResilienceTests
         var savedAno = ano;
         ano = null; activation.Tick();
         Check(!activation.ReadyForSimulations && notices.Count == 0 && activation.InnNotice == null, "Startup and dependency waits are silent");
+        Check(activation.Simulations.Count == Compatibility.Scenarios.Length && activation.Simulations.All(r => r.State == SimulationState.Waiting) && activation.BossVersion == null,
+            "Every supported simulation is listed as waiting before the check");
+        Check(Activation.Rows.Select(r => r.Scenario).Order().SequenceEqual(Compatibility.Scenarios.Order()), "The window lists each supported simulation once");
         ano = savedAno;
         Ano.Game.Status = "Offline"; activation.Tick();
         Check(activation.ReadyForSimulations && notices.Count == 0 && activation.InnNotice == Activation.ReadyNotice, "Healthy idle status is queryable without chat");
+        Check(activation.Simulations.All(r => r.State == SimulationState.Ready) && activation.PausedMessage == null && activation.BossVersion != null && activation.AnoVersion != null,
+            "A clean check lists every simulation as ready");
         Ano.Game.Status = "Running"; activation.Tick();
         var old = (Boss)boss;
         Check(old._ws.Modified.Subscribers == 1 && validations == 1, "Validated once and subscribed");
@@ -74,6 +79,7 @@ internal static class ResilienceTests
         ano = new Ano(); activation.Tick();
         Check(previousWorld.Modified.Subscribers == 1 && validations == 3, "Dependency return is revalidated");
         activation.Dispose(); Check(previousWorld.Modified.Subscribers == 0, "Disable detaches protection");
+        Check(activation.Simulations.All(r => r.State == SimulationState.Off) && activation.PausedMessage == null, "A disabled bridge lists every simulation as off");
 
         // Shared mechanic failure must not disable the independently verified gate.
         var failedCore = all with { Groups = new(all.Groups) { ["Activation"] = [requirement] } };
@@ -82,6 +88,8 @@ internal static class ResilienceTests
         Check(previousWorld.Modified.Subscribers == 1 && unavailable.Status.Contains("activation unavailable"), "Core activation contract can fail with lock intact");
         Check(unavailable.InnNotice is { } core && core.StartsWith("Paused until SimBridge is updated for BossMod Reborn ") && !core.Contains("AnoMech")
             && core.Contains("real fights are unaffected"), "A BossMod change that pauses everything is explained on inn entry");
+        Check(unavailable.Simulations.All(r => r.State == SimulationState.Paused) && unavailable.PausedMessage?.StartsWith("Paused until SimBridge is updated for BossMod Reborn ") == true,
+            "A blocked core group lists every simulation as paused");
         unavailable.Dispose();
 
         var failedLock = all with { Groups = new(all.Groups) { ["SimulationLock"] = [requirement] } };
@@ -98,6 +106,8 @@ internal static class ResilienceTests
         partial.Enable(); partial.Tick();
         Check(partial.ReadyForSimulations && partial.InnNotice is { } some && some.StartsWith(Activation.ReadyNotice + " Paused until SimBridge is updated for AnoMech ")
             && some.EndsWith(": P2 Diamond Dust. Details: /simbridge status.") && !some.Contains("BossMod Reborn"), "A partial pause names the paused mechanic and the updated dependency");
+        Check(partial.Simulations.Single(r => r.State == SimulationState.Paused).Name == "P2 Diamond Dust" && partial.PausedMessage is { } message
+            && message.StartsWith("Paused until SimBridge is updated for AnoMech ") && message.Contains("real fights are unaffected"), "The window lists only the paused mechanic and explains it");
         partial.Dispose(); Check(partial.InnNotice == null, "A disabled bridge has no inn notice");
 
         // The check runs off the draw thread: nothing is allowed or announced until it finishes,
@@ -121,9 +131,16 @@ internal static class ResilienceTests
         broken.Enable(); broken.Tick();
         Check(!broken.ReadyForSimulations && broken.Status.Contains("Compatibility check failed: injected")
             && broken.InnNotice?.StartsWith("Paused until SimBridge is updated") == true, "A check that throws pauses the bridge and explains it");
+        Check(broken.Simulations.All(r => r.State == SimulationState.Paused) && broken.PausedMessage == null, "A runtime error is not presented as a dependency update");
         broken.Dispose();
         var real = Task.Run(() => new Compatibility(typeof(ResilienceTests).Assembly, typeof(ResilienceTests).Assembly, all)).Result;
         Check(real.Allows("Discovery") && real.CheckMilliseconds >= 0, "The check works off the calling thread and records its duration");
+
+        // The warm-up compiles BossMod's fight code without running any of it, and skips whatever is missing.
+        var warmed = Warmup.Run(typeof(ResilienceTests).Assembly, CancellationToken.None);
+        Check(warmed is { Methods: > 0, Skipped: 0, Cancelled: false, Error: null } && !WarmupProbe.Ran, "Warm-up prepares methods without running them or any static initializer");
+        Check(Warmup.Run(baseline, CancellationToken.None) is { Methods: 0, Skipped: 0 }, "Warm-up ignores a build without the expected types");
+        Check(Warmup.Run(typeof(ResilienceTests).Assembly, new CancellationToken(true)) is { Methods: 0, Cancelled: true }, "Warm-up stops when cancelled");
 
         // Failed unload keeps ownership so a later cleanup attempt can finish.
         var manager = new Manager { ThrowUnload = true }; var owned = new SimulationGateTests.Module(actor); manager.LoadedModules.Add(owned);
@@ -135,7 +152,7 @@ internal static class ResilienceTests
         Check(ReferenceEquals(Get(cleanup, "module"), owned) && !planner.PlanSuspended, "Failed unload preserves ownership and still lifts the plan pause");
         manager.ThrowUnload = false; cleanup.Dispose();
         Check(owned.Disposals == 1 && Get(cleanup, "module") == null, "Cleanup retry succeeds once");
-        Console.WriteLine("PASS 9/10: future versions, changed signatures/bodies, AnoMech checks, feature isolation, validation caching, reload/restart fencing, background compatibility check and cleanup retry");
+        Console.WriteLine("PASS 9/10: future versions, changed signatures/bodies, AnoMech checks, feature isolation, validation caching, reload/restart fencing, background compatibility check, window states, warm-up and cleanup retry");
     }
     private static Task<Compatibility> Sync(Func<Compatibility> check) => Task.FromResult(check());
     private static void Set(object target, string field, object value) => target.GetType().GetField(field, BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(target, value);
@@ -144,6 +161,22 @@ internal static class ResilienceTests
     // Same layout as BossMod 7.5.8.16 PluginCommands: planner.Bossmods.WorldState. No "ai" field on purpose (see above).
     private sealed class Boss { public Planner planner = new(); public World _ws => planner.Bossmods.WorldState!; public Manager _bossmod => planner.Bossmods; }
     private sealed class Planner { public Manager Bossmods { get; } = new() { WorldState = new() }; }
+}
+internal static class WarmupProbe { internal static bool Ran; internal static int Mark() { Ran = true; return 1; } }
+namespace BossMod.Dawntrail.Ultimate.FRU
+{
+    internal sealed class FRU
+    {
+        private static readonly int Eager = WarmupProbe.Mark();
+        public static int Read() => Eager;
+    }
+    internal sealed class FRUStates
+    {
+        private static readonly int Started;
+        static FRUStates() { Started = WarmupProbe.Mark(); }
+        public FRUStates() => WarmupProbe.Mark();
+        public int Build() => Started + FRU.Read() + WarmupProbe.Mark();
+    }
 }
 namespace AnoMech.Scenarios.Fru.P2DiamondDust { internal sealed class FruP2DiamondDustScenario; }
 
