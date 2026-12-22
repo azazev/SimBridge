@@ -1,6 +1,14 @@
 # SimBridge build verification
 
-## v0.9.8 (prepared, not yet published)
+## v0.9.8
+
+On December 22, 2026 (UTC), anonymous downloads of all three published v0.9.8 assets matched the approved SHA-256 values, and the plugin files inside latest.zip matched the pinned plugin hashes below. All 56 files in the source archive match the tagged commit (38 of them differ only in Windows line endings). The release tag resolves to d16823cfa2c37f3fad8e0634979f2938e5b91762. Publication time is 2026-12-22T00:02:29Z.
+
+| Asset | SHA-256 |
+| --- | --- |
+| latest.zip | 09b12190b1564e836a0eb3cd0a647765404c807632ef94d42755d6ec86cee5b6 |
+| SimBridge-v0.9.8-source.zip | ee1a6c8173d81368ceade893e460bf87c62a6b7345bc5b5c352fa7f2f1b0d08e |
+| SHA256SUMS.txt | 9f4489aa28bcc4b1143e8c263a1fab687cbae94d214d56be658bb99b51c67719 |
 
 The v0.9.8 plugin files below were built on the maintainer's Windows machine against BossMod Reborn 7.5.8.34 (commit 2b65158d18c15c8f6f6ebc3009ed14f73a8cc824), AnoMech 0.5.3.0 and the Dalamud 15.0.4.3 reference assemblies, and passed the ten offline test groups and all 18 installed compatibility groups. `release/Prepare-Distribution.ps1` pins these hashes and refuses to package anything else. Release asset hashes are recorded here only after publication.
 
