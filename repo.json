@@ -3,14 +3,19 @@
     "Author": "azazev",
     "Name": "SimBridge",
     "InternalName": "AnoBossBridge",
-    "AssemblyVersion": "0.9.7.0",
+    "AssemblyVersion": "0.9.8.0",
     "Description": "An experimental Dalamud compatibility plugin connecting AnoMech simulations with BossMod Reborn encounter modules. Requires both plugins.",
     "Punchline": "Experimental AnoMech encounter activation for BossmodReborn.",
     "ApplicableVersion": "any",
     "DalamudApiLevel": 15,
     "Tags": [
       "diagnostics",
-      "simulation"
+      "simulation",
+      "ultimate",
+      "raid",
+      "practice",
+      "bossmod",
+      "anomech"
     ],
     "LoadRequiredState": 0,
     "LoadSync": false,
@@ -18,10 +23,10 @@
     "RepoUrl": "https://github.com/azazev/SimBridge",
     "IsHide": false,
     "IsTestingExclusive": false,
-    "DownloadLinkInstall": "https://github.com/azazev/SimBridge/releases/download/v0.9.7/latest.zip",
-    "DownloadLinkUpdate": "https://github.com/azazev/SimBridge/releases/download/v0.9.7/latest.zip",
-    "LastUpdate": 1797803326,
-    "Changelog": "## What's Changed\n* Works with BossMod Reborn 7.5.8.33. BossMod's new TEA NAUR option changed how the TEA fight is set up, which paused the TEA Limit Cut and Wormhole Formation simulations.\n* The other 13 simulations are unchanged.\n* Tested with BossMod Reborn 7.5.8.33 and AnoMech 0.5.3.0.",
+    "DownloadLinkInstall": "https://github.com/azazev/SimBridge/releases/download/v0.9.8/latest.zip",
+    "DownloadLinkUpdate": "https://github.com/azazev/SimBridge/releases/download/v0.9.8/latest.zip",
+    "LastUpdate": 1797897749,
+    "Changelog": "## What's Changed\n* New window with three tabs: Main lists all 15 simulations and shows which are ready or paused, Advanced has the bug report tools, and About has links and support.\n* Shorter freeze the first time a fight starts in a game session. SimBridge now prepares BossMod's fight code in the background.\n* The supported simulations and BossMod's guidance are unchanged.\n* Tested with BossMod Reborn 7.5.8.34 and AnoMech 0.5.3.0.",
     "IconUrl": "https://raw.githubusercontent.com/azazev/SimBridge/main/assets/icon.png"
   }
 ]
