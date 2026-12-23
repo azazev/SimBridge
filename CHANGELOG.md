@@ -16,6 +16,10 @@ New window and a shorter freeze when a fight starts. No new simulations; the 15 
 
 Baseline: BossMod Reborn 7.5.8.34, AnoMech 0.5.3.0 and Dalamud 15.0.4.3 (API 15).
 
+## 0.9.8 compatibility notes (documentation only)
+
+Documentation only. BossMod Reborn 7.5.8.35 is supported by 0.9.8 as released. It rewrites how BossMod stores its settings and adds or fixes modules SimBridge does not use; the mechanics of the FRU, UWU, UCoB and TEA modules did not change. All ten offline test groups and all 18 installed compatibility groups passed with AnoMech 0.5.3.0, with no contract or fingerprint changes. FRU simulations run in game on this version showed no errors in Dalamud's log.
+
 ## 0.9.7
 
 Compatibility update for BossMod Reborn 7.5.8.33. No new simulations; the 15 supported simulations are unchanged.

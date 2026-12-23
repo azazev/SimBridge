@@ -6,6 +6,16 @@ Window and performance update; no contract or fingerprint changes. The ten offli
 
 After the compatibility check passes, SimBridge asks .NET to compile BossMod Reborn's FRU, TEA, UWU and UCoB setup code on a background thread, together with the shared code a fight start reaches (arena geometry, state machine, module loading and the replay recorder). It does not run that code. The result never affects compatibility: anything that cannot be prepared is skipped and is compiled when the fight starts, as before.
 
+BossMod Reborn 7.5.8.35 (tag commit 12c1739e3c33bd25f737bfb4966cb24b09154a8e) is also supported by v0.9.8 without changes. With AnoMech 0.5.3.0 on Dalamud 15.0.4.3 (API 15), the ten offline groups and all 18 installed compatibility groups passed against 7.5.8.35 with no fingerprint changes. The scheduled upstream check reported the same result on GitHub on December 22, 2026.
+
+Upstream changes reviewed (7.5.8.34...7.5.8.35, 9 commits):
+- The FRU, TEA, UWU and UCoB config classes gained a storage key label. Nothing else in those modules changed.
+- BossMod's settings storage was rewritten. It now saves from the draw thread shortly after a change instead of starting a background task. SimBridge's temporary party roles (Diamond Dust and Light Rampant) are set and restored within one call on that same thread, without a change event, so a normal save cannot include them. The FRU settings copy used for Apocalypse is not one of the objects BossMod saves.
+- `PartyRolesConfig` moved its clean-up after loading to a new method; `Assignments` and `SlotsPerAssignment` did not change. The party state gained an alliance index.
+- Other changes were Cloud of Darkness (Chaotic) positions, a Leviathan (Extreme) module, translations and fixes to unrelated modules.
+
+In-game evidence on December 22 and 23, 2026: the owner ran FRU simulations (Diamond Dust and Crystallize Time) with the installed v0.9.8 on 7.5.8.35, and Dalamud's log showed no errors from SimBridge or BossMod and no slow-start warning from SimBridge. The other simulations were covered offline only on this version.
+
 ## v0.9.7
 
 Compatibility update for BossMod Reborn 7.5.8.33 (tag commit 7ad6970e0e96f4c3f137933df72f69fabf62db96). The ten offline groups and all 18 installed compatibility groups pass with BossMod Reborn 7.5.8.33 and AnoMech 0.5.3.0 on Dalamud 15.0.4.3 (API 15). The only contract change is the reviewed `TEAStates` constructor fingerprint in the two TEA groups; with BossMod Reborn 7.5.8.19 and older those two groups report a changed body, and the other 16 groups still pass.
