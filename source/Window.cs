@@ -7,7 +7,7 @@ namespace AnoBossBridge;
 // The SimBridge window. It only shows SimBridge's own state and queues actions; it never touches BossMod.
 public sealed partial class Plugin
 {
-    private const string VersionText = "0.9.8";
+    private const string VersionText = "0.9.9";
     private enum Tab { Main, Advanced, About }
     private static readonly Vector4 ReadyColor = new(0.45f, 0.85f, 0.5f, 1), PausedColor = new(1, 0.7f, 0.3f, 1);
     private static readonly Dictionary<string, string> Links = new()

@@ -6,9 +6,9 @@ Developed by **azazev**. SimBridge is experimental.
 
 **Install:** add `https://raw.githubusercontent.com/azazev/SimBridge/main/repo.json` under **Dalamud Settings → Experimental → Custom Plugin Repositories**, then install **SimBridge** from the plugin installer. See [Installation](#installation) for details.
 
-[v0.9.8](https://github.com/azazev/SimBridge/releases/tag/v0.9.8) is available through the SimBridge custom Dalamud repository.
+[v0.9.9](https://github.com/azazev/SimBridge/releases/tag/v0.9.9) is available through the SimBridge custom Dalamud repository.
 
-The v0.9.8 update brings a new window with Main, Advanced and About tabs, and a shorter freeze the first time a fight starts in a game session. It targets BossMod Reborn 7.5.8.34 with AnoMech 0.5.3.0. Login is quiet. Entering an inn while SimBridge is ready displays one notice. The fifteen supported simulations are listed below.
+The v0.9.9 update restores four simulations (FRU Ultimate Relativity and Crystallize Time, TEA Limit Cut and Wormhole Formation) that were paused with BossMod Reborn 7.5.8.36. It targets BossMod Reborn 7.5.8.36 with AnoMech 0.5.3.0. Login is quiet. Entering an inn while SimBridge is ready displays one notice. The fifteen supported simulations are listed below.
 
 ## What it does
 
@@ -28,7 +28,7 @@ SimBridge lets supported BossMod Reborn encounter modules operate within selecte
 - [AnoMech](https://github.com/anomek/AnoMech)
 - [BossMod Reborn](https://github.com/FFXIV-CombatReborn/BossmodReborn)
 
-The verified live configuration for this development baseline was **AnoMech 0.5.3.0** and **BossMod Reborn 7.5.8.34**. Compatibility checks can accept other versions, but passing checks does not guarantee future behavior.
+The verified live configuration for this development baseline was **AnoMech 0.5.3.0** and **BossMod Reborn 7.5.8.36**. Compatibility checks can accept other versions, but passing checks does not guarantee future behavior.
 
 ## Supported content
 

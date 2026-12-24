@@ -42,7 +42,7 @@ internal static class UiTests
     private static void CheckAbout(Host host, Activation activation, Chat chat)
     {
         Open(host, "About");
-        Check(Shows("SimBridge v0.9.8") && Shows("Developed by azazev") && Shows("not an official part") && Shows("Thank you for using SimBridge!") && Shows("completely optional"), "About shows version, author and support text");
+        Check(Shows("SimBridge v0.9.9") && Shows("Developed by azazev") && Shows("not an official part") && Shows("Thank you for using SimBridge!") && Shows("completely optional"), "About shows version, author and support text");
         foreach (var (button, address) in new[] { ("Report a bug", "https://github.com/azazev/SimBridge/issues/new/choose"), ("Repository", "https://github.com/azazev/SimBridge"),
             ("Changelog", "https://github.com/azazev/SimBridge/blob/main/CHANGELOG.md"), ("Ko-fi", "https://ko-fi.com/azazev") })
         {
@@ -86,7 +86,7 @@ internal static class UiTests
         Check(commands.Commands.ContainsKey("/simbridge") && !commands.Commands.ContainsKey("/anobridge"), "Only renamed command registered");
         host.UiBuilder.Main(); host.UiBuilder.Frame();
         Check(Field<bool>(p, "windowOpen"), "Main callback opens window");
-        Check(ImGui.Title == "SimBridge v0.9.8###SimBridge" && !Field<bool>(p, "devMode") && ImGui.Buttons.Count == 0, "New title and diagnostics hidden by default");
+        Check(ImGui.Title == "SimBridge v0.9.9###SimBridge" && !Field<bool>(p, "devMode") && ImGui.Buttons.Count == 0, "New title and diagnostics hidden by default");
         CheckMain(host, activation);
         CheckAbout(host, activation, chat);
         ImGui.Close = true; host.UiBuilder.Frame();
@@ -123,7 +123,7 @@ internal static class UiTests
         ImGui.Press = "Stop diagnostics"; host.UiBuilder.Frame(); host.UiBuilder.Frame();
         Check(Field<StreamWriter?>(p, "output") == null && activation.Enabled, "Stopping diagnostics leaves bridge enabled");
         using (var json = JsonDocument.Parse(File.ReadLines(path).First()))
-            Check(json.RootElement.GetProperty("Bridge").GetProperty("Version").GetString() == "0.9.8", "Recorded version updated");
+            Check(json.RootElement.GetProperty("Bridge").GetProperty("Version").GetString() == "0.9.9", "Recorded version updated");
         using (File.Open(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { }
         var statusFiles = Directory.GetFiles(Path.GetDirectoryName(path)!, "*.json").Length;
         ImGui.Press = "Save status file"; host.UiBuilder.Frame(); host.UiBuilder.Frame();

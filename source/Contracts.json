@@ -1394,7 +1394,7 @@
               "M:Private, HideBySig:0:System.Void(System.UInt32,System.Single)"
             ],
             "Bodies": [
-              "A8A4D9A8D2136882B90E5313C39C2CEDD97057C6E084054D242BE8CB53E2B188"
+              "E0B5DB3CFE256DAD3F8965A310AFAB6FCB7F91482194FBD59DF1ECAA739D3976"
             ]
           }
         ]
@@ -1590,7 +1590,7 @@
               "M:Private, HideBySig:0:System.Void(System.UInt32,System.Single)"
             ],
             "Bodies": [
-              "618C62D4AA6046D9C215757938C6D3B50C4E5A86B3C2A442E51637FF4140C740"
+              "BB22B584C0A6B4A53A70FF51034D6075F5A904903ED60A416DBC86B1A20BB651"
             ]
           }
         ]
@@ -3874,7 +3874,7 @@
               "M:Public, HideBySig, SpecialName, RTSpecialName:0:void(BossMod.Shadowbringers.Ultimate.TEA.TEA)"
             ],
             "Bodies": [
-              "068740A474B38EC441181A1B7950C5903D87C5B2CB7A7DC762FBAE66463C2FD3"
+              "6F935A58319946FF1A2E9B992B0A38E872629F53C89CDCF32C158A5B8AD1B69E"
             ]
           },
           {
@@ -3923,7 +3923,7 @@
               "M:Public, Virtual, HideBySig:0:System.Void(BossMod.Actor,BossMod.ActorCastEvent)"
             ],
             "Bodies": [
-              "B8837D7FB83E4BBA0EB4BF29054A5A41F3F3B31016A803AEF08EE36E7EC46A6A"
+              "F8B23541D03DEEF17351F2D63F2C496F7E3776C895A155BA3C3F4FE49EBF17EE"
             ]
           },
           {
@@ -4189,7 +4189,7 @@
               "M:Public, HideBySig, SpecialName, RTSpecialName:0:void(BossMod.Shadowbringers.Ultimate.TEA.TEA)"
             ],
             "Bodies": [
-              "068740A474B38EC441181A1B7950C5903D87C5B2CB7A7DC762FBAE66463C2FD3"
+              "6F935A58319946FF1A2E9B992B0A38E872629F53C89CDCF32C158A5B8AD1B69E"
             ]
           },
           {
@@ -4238,7 +4238,7 @@
               "M:Public, Virtual, HideBySig:0:System.Void(BossMod.Actor,BossMod.ActorCastEvent)"
             ],
             "Bodies": [
-              "B8837D7FB83E4BBA0EB4BF29054A5A41F3F3B31016A803AEF08EE36E7EC46A6A"
+              "F8B23541D03DEEF17351F2D63F2C496F7E3776C895A155BA3C3F4FE49EBF17EE"
             ]
           },
           {

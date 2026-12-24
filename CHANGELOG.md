@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.9.9
+
+Compatibility update for BossMod Reborn 7.5.8.36. No new simulations; the 15 supported simulations are unchanged.
+
+- **FRU Ultimate Relativity, FRU Crystallize Time, TEA Limit Cut and TEA Wormhole Formation work again.** BossMod Reborn 7.5.8.36 added predictions of when damage will hit and who it will hit. That changed four methods SimBridge guards, so these simulations stayed paused with "behavior changed; review required". The changes were reviewed and the guard now accepts them. The other 11 simulations were not affected.
+- With BossMod Reborn 7.5.8.35 and older, those four simulations are not accepted by this release; the other 11 are.
+- New short description in the plugin installer.
+
+Baseline: BossMod Reborn 7.5.8.36, AnoMech 0.5.3.0 and Dalamud 15.0.4.3 (API 15).
+
 ## 0.9.8
 
 New window and a shorter freeze when a fight starts. No new simulations; the 15 supported simulations and BossMod's guidance are unchanged.
