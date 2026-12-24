@@ -18,6 +18,11 @@ Other changes in the covered fights:
 
 BossMod Reborn 7.5.8.37 (tag commit 0d49a80c0be5000bebde735f95d16dc5c88bea79) was reviewed in source only. Its 42 changed files are all in other fights.
 
+Owner live check on December 24, 2026, with the v0.9.9 development build on Dalamud 15.0.4.3:
+- `/simbridge status` reported SimBridge 0.9.9, BossMod Reborn 7.5.8.36 and AnoMech 0.5.3.0 with all 18 groups clean (108 ms background check).
+- FRU Crystallize Time, FRU Ultimate Relativity, TEA Limit Cut and TEA Wormhole Formation each connected to BossMod's native module, and AnoMech reported all four attempts as succeeded. The owner reported that they seemed to work.
+- Dalamud's log showed no errors from SimBridge or BossMod. The first fight (Crystallize Time) took 110 ms to connect, with one 137 ms slow-frame warning; the other three took 1 to 41 ms.
+
 ## v0.9.8
 
 Window and performance update; no contract or fingerprint changes. The ten offline groups and all 18 installed compatibility groups pass with BossMod Reborn 7.5.8.34 (tag commit 2b65158d18c15c8f6f6ebc3009ed14f73a8cc824) and AnoMech 0.5.3.0 on Dalamud 15.0.4.3 (API 15). The accepted BossMod Reborn and AnoMech versions are the same as in v0.9.7.
