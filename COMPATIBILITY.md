@@ -1,5 +1,23 @@
 # Compatibility and known limitations
 
+## v0.9.9
+
+Compatibility update for BossMod Reborn 7.5.8.36 (tag commit eeefd107636588a7d0918438088d45a226c3495d). The ten offline groups and all 18 installed compatibility groups pass with BossMod Reborn 7.5.8.36 and AnoMech 0.5.3.0 on Dalamud 15.0.4.3 (API 15). Four reviewed fingerprints changed. With BossMod Reborn 7.5.8.35 and older, the FRU Ultimate Relativity, FRU Crystallize Time, TEA Limit Cut and TEA Wormhole Formation groups report a changed body, and the other 14 groups still pass.
+
+Guarded methods reviewed (7.5.8.35...7.5.8.36, 4 commits):
+- `FRUStates.P3UltimateRelativity`: the delay before the Shockwave Pulsar state after the mechanic went from 3.5 to 3.1 seconds.
+- `FRUStates.P4CrystallizeTime`: activates the new `P4CrystallizeTimeHallowedWings` component and removes it after the second Hallowed Wings. It only predicts raidwide damage.
+- `TEAStates` constructor: activates `P1CascadeRaidwide`, `P2Whirlwind` and `P3MegaHoly` in phases 1 to 3. They only announce those raidwide casts.
+- `LimitCut.OnEventCast`: sets the time of the next hit before adding the next bait instead of after, because baits now carry that time. The order, targets and shapes did not change.
+
+Other changes in the covered fights:
+- FRU, TEA, UWU and UCoB components gained damage predictions, and some raidwide counters became raidwide predictions. The guarded UWU and UCoB members and SimBridge's role and position inputs did not change.
+- `BossModuleManager` reopens its demo module after a forced unload, and `BossModule` applies obstacle maps after the components' hints.
+- `PartyRolesManager` now assigns roles when entering a duty instead of on any zone change, and updates them if a member loads late.
+- Pathfinding and geometry code was simplified, and the game hooks were reorganized.
+
+BossMod Reborn 7.5.8.37 (tag commit 0d49a80c0be5000bebde735f95d16dc5c88bea79) was reviewed in source only. Its 42 changed files are all in other fights.
+
 ## v0.9.8
 
 Window and performance update; no contract or fingerprint changes. The ten offline groups and all 18 installed compatibility groups pass with BossMod Reborn 7.5.8.34 (tag commit 2b65158d18c15c8f6f6ebc3009ed14f73a8cc824) and AnoMech 0.5.3.0 on Dalamud 15.0.4.3 (API 15). The accepted BossMod Reborn and AnoMech versions are the same as in v0.9.7.
