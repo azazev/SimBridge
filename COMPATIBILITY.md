@@ -17,6 +17,12 @@ BossMod Reborn also gained an integrity check. It reports modules, components an
 
 Other changes: no file of the FRU, TEA, UWU or UCoB modules changed. The rest is WTFDIG support for Dawntrail Extreme and Savage fights, read-only module registries, fixes in other fights and translations.
 
+Owner live check on December 28, 2026, with the v0.9.9.1 development build:
+- `/simbridge status` reported SimBridge 0.9.9.1, BossMod Reborn 7.5.8.39 and AnoMech 0.5.3.0 with all 18 groups clean (49 ms background check).
+- TEA Limit Cut connected once and UWU Ultimate Predation six times, four of those restarts within 32 seconds. SimBridge unloaded seven modules BossMod had found itself and none came back; no module was left loaded or pending at the end.
+- An unsupported simulation (Tele-trouncing) was also run. The owner reported that everything worked as expected and noticed no BossMod warning about another plugin.
+- Connection times were 25 ms or less, and Dalamud's log showed no SimBridge errors or slow-frame warnings. BossMod's own integrity messages do not appear in that log, so the missing warning rests on the owner's observation and the offline test.
+
 ## v0.9.9
 
 Compatibility update for BossMod Reborn 7.5.8.36 (tag commit eeefd107636588a7d0918438088d45a226c3495d). The ten offline groups and all 18 installed compatibility groups pass with BossMod Reborn 7.5.8.36 and AnoMech 0.5.3.0 on Dalamud 15.0.4.3 (API 15). Four reviewed fingerprints changed. With BossMod Reborn 7.5.8.35 and older, the FRU Ultimate Relativity, FRU Crystallize Time, TEA Limit Cut and TEA Wormhole Formation groups report a changed body, and the other 14 groups still pass.
