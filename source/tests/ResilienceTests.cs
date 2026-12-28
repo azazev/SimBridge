@@ -65,7 +65,7 @@ internal static class ResilienceTests
         Check(faultOwned.Disposals == 1 && Get(activation, "runError") != null && old._ws.Modified.Subscribers == 1,
             "Actual mechanic exception tears down ownership without dropping the gate");
         Ano.Game.World.Children.Add(new SimEnemy(20, 19504)); var actor = new SimulationGateTests.Actor(20, 19504); old._ws.Actors.Add(actor);
-        var unsupported = new SimulationGateTests.Module(actor); old._bossmod.PendingModules.Add(unsupported);
+        var unsupported = new SimulationGateTests.Module(actor); old._bossmod.LoadedModules.Add(unsupported);
         old._ws.Modified.Fire(new OpFrameStart());
         Check(unsupported.Disposals == 1 && activation.Enabled, "Mechanic failure leaves unsupported lock running");
         Ano.Game.Events.Elapsed = 12;
@@ -109,6 +109,32 @@ internal static class ResilienceTests
         Check(partial.Simulations.Single(r => r.State == SimulationState.Paused).Name == "P2 Diamond Dust" && partial.PausedMessage is { } message
             && message.StartsWith("Paused until SimBridge is updated for AnoMech ") && message.Contains("real fights are unaffected"), "The window lists only the paused mechanic and explains it");
         partial.Dispose(); Check(partial.InnNotice == null, "A disabled bridge has no inn notice");
+
+        // Restarting a UWU simulation: BossMod can hold a module for the new Garuda while the old one closes.
+        // The bridge connects after BossMod lets go of it, instead of failing the attempt.
+        ano = new Ano(); boss = new Boss();
+        Ano.Game = new Game { Status = "Running", ActiveScenario = new AnoMech.Scenarios.Uwu.UltimatePredation.UltimatePredationScenario() };
+        Check(Ano.Game.ActiveScenario!.GetType().FullName == Activation.PredationScenario, "Fixture uses the supported Predation name");
+        var restart = (Boss)boss;
+        SimulationGateTests.Actor Enemy(ulong id, uint oid)
+        {
+            var enemy = new SimulationGateTests.Actor(id, oid);
+            Ano.Game.World.Children.Add(new SimEnemy(id, oid)); restart._ws.Actors.Add(enemy);
+            return enemy;
+        }
+        var garuda = Enemy(40, 0x2212); Enemy(41, 0x221A); Enemy(42, 0x2217); Enemy(43, 0x221E);
+        var held = new SimulationGateTests.Module(garuda); restart._bossmod.PendingModules.Add(held);
+        using var waiting = new Activation(command => command == "/bmr" ? boss : ano, _ => { }, (b, a) => new(b, a, all), Sync);
+        waiting.Enable(); waiting.Tick(); waiting.Tick();
+        Ano.Game.Events.Elapsed = 0.5; waiting.Tick(); Ano.Game.Events.Elapsed = 0; waiting.Tick();
+        Check(!(bool)Get(waiting, "attempted")! && Get(waiting, "runError") == null && held.Disposals == 0, "The bridge waits while BossMod holds another simulation module");
+        Ano.Game.Events.Elapsed = 1.6; waiting.Tick();
+        Check((bool)Get(waiting, "attempted")! && Get(waiting, "runError") == null && waiting.Status.Contains("still holding another module"), "A module that stays is explained");
+        Ano.Game.Events.Elapsed = 0; restart._bossmod.PendingModules.Clear(); waiting.Tick();
+        // The fixture has no ai field, so the attempt itself fails, but no longer on the other module.
+        Check((bool)Get(waiting, "attempted")! && Get(waiting, "runError") is string attempt && !attempt.Contains("Another Bossmod module"), "The bridge connects once BossMod lets go of it");
+        waiting.Dispose();
+        Ano.Game = new Game();
 
         // The check runs off the draw thread: nothing is allowed or announced until it finishes,
         // and a result for dependencies that were replaced meanwhile is ignored.
@@ -179,6 +205,7 @@ namespace BossMod.Dawntrail.Ultimate.FRU
     }
 }
 namespace AnoMech.Scenarios.Fru.P2DiamondDust { internal sealed class FruP2DiamondDustScenario; }
+namespace AnoMech.Scenarios.Uwu.UltimatePredation { internal sealed class UltimatePredationScenario; }
 
 
 

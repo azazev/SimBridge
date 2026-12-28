@@ -81,8 +81,12 @@ internal static class SimulationGateTests
 
         var pending = new Module(simActor);
         manager.PendingModules.Add(pending);
+        Check(!gate.Waiting, "An unloaded module is not waited for");
         world.Modified.Fire(new OpFrameStart());
-        Check(pending.Disposals == 1 && manager.PendingModules.Count == 0, "Pending module removed before promotion");
+        Check(pending.Disposals == 0 && manager.PendingModules.Contains(pending) && gate.Waiting, "Pending module is left to BossMod");
+        manager.PendingModules.Remove(pending); manager.LoadedModules.Add(pending);
+        world.Modified.Fire(new OpFrameStart());
+        Check(pending.Disposals == 1 && !manager.LoadedModules.Contains(pending) && !gate.Waiting, "Pending module is unloaded once BossMod loads it");
         for (var i = 0; i < 3; ++i)
         {
             var retry = new Module(simActor); manager.LoadedModules.Add(retry);
@@ -93,7 +97,7 @@ internal static class SimulationGateTests
         var bridgeModule = new Module(simActor); owned = bridgeModule;
         manager.LoadedModules.Add(bridgeModule);
         world.Modified.Fire(new OpFrameStart());
-        Check(bridgeModule.Disposals == 0, "Owned supported module retains native guidance");
+        Check(bridgeModule.Disposals == 0 && !gate.Waiting, "Owned supported module retains native guidance and is not waited for");
         var duplicate = new Module(simActor); manager.LoadedModules.Add(duplicate);
         world.Modified.Fire(new OpCreate());
         Check(duplicate.Disposals == 1 && bridgeModule.Disposals == 0, "Only correctly initialized owned module remains");
@@ -109,10 +113,19 @@ internal static class SimulationGateTests
         foreach (var state in new[] { "RunningWithMistake", "Failed", "Frozen", "CompletedWithMistake", "CompletedFailed", "Succeeded" })
         {
             game.Status = state;
-            var pendingModule = new Module(simActor); manager.PendingModules.Add(pendingModule);
+            var loadedModule = new Module(simActor); manager.LoadedModules.Add(loadedModule);
             world.Modified.Fire(new OpFrameStart());
-            Check(pendingModule.Disposals == 1 && real.Disposals == 0, "Unsupported simulation in " + state);
+            Check(loadedModule.Disposals == 1 && real.Disposals == 0, "Unsupported simulation in " + state);
         }
+        // A pending module that BossMod loads only after the simulation ended is still recognized.
+        var late = new Module(simActor); manager.PendingModules.Add(late);
+        world.Modified.Fire(new OpFrameStart());
+        game.Status = "Offline"; world.Modified.Fire(new OpFrameStart());
+        Check(late.Disposals == 0 && gate.Waiting, "Pending module stays tracked after the simulation");
+        manager.PendingModules.Remove(late); manager.LoadedModules.Add(late);
+        world.Modified.Fire(new OpFrameStart());
+        Check(late.Disposals == 1 && !gate.Waiting && real.Disposals == 0, "Late simulation module unloaded after the simulation");
+        game.Status = "Succeeded";
 
         var reused = new Module(simActor); manager.LoadedModules.Add(reused); owned = reused;
         world.Modified.Fire(new OpFrameStart());
@@ -148,7 +161,47 @@ internal static class SimulationGateTests
         var rejected = false;
         try { fault.Bind(faultWorld, faultManager); } catch (InvalidOperationException) { rejected = true; }
         Check(rejected, "Deferred fault reaches bridge failure handler on next tick");
-        Console.WriteLine("PASS 7/10: simulation-only allowlist lifecycle, pre-draw loaded/pending removal, retries, exit, identity reuse, disable/reload and fault isolation");
+        RestoringManager();
+        Console.WriteLine("PASS 7/10: simulation-only allowlist lifecycle, pre-draw unload, pending modules left to BossMod, no restore loop, retries, exit, identity reuse, disable/reload and fault isolation");
+    }
+
+    // BossMod 7.5.8.38+ loads a module again when another plugin takes it out of its lists.
+    private static void RestoringManager()
+    {
+        var game = new Game { Status = "Running", ActiveScenario = new object() };
+        var world = new World(); var manager = new Manager { WorldState = world };
+        using var gate = new SimulationGate(() => game, () => null);
+        gate.Bind(world, manager);
+        Actor Spawn(ulong id)
+        {
+            var actor = new Actor(id, 0x2212);
+            game.World.Children.Add(new SimEnemy(id, 0x2212)); world.Actors.Add(actor);
+            manager.ActorAdded(actor); world.Modified.Fire(new OpCreate());
+            return actor;
+        }
+        void Frame() { world.Modified.Fire(new OpFrameStart()); manager.Update(); }
+
+        var first = Spawn(30);
+        Check(manager.Created == 1 && manager.LoadedModules.Count == 0 && !gate.Waiting, "Discovered module unloaded before the first Update");
+        for (var i = 0; i < 5; ++i) Frame();
+        Check(manager.Created == 1 && manager.Restored == 0, "An unloaded module is not restored");
+
+        manager.Eligible = false; // for example the fight is disabled, or the player is too far away
+        var second = Spawn(31);
+        for (var i = 0; i < 5; ++i) Frame();
+        Check(manager.Created == 2 && manager.Restored == 0 && manager.PendingModules.Count == 1 && gate.Waiting, "A pending module causes no restore loop");
+        manager.Eligible = true; Frame();
+        Check(manager.LoadedModules.Count == 1, "BossMod loads the pending module itself");
+        Frame();
+        Check(manager.LoadedModules.Count == 0 && manager.Restored == 0 && !gate.Waiting, "It is unloaded on the next frame");
+
+        manager.Eligible = false; var third = Spawn(32); Frame();
+        world.Actors.Remove(third); third.IsDestroyed = true; game.World.Children.RemoveAt(2); Frame();
+        Check(manager.PendingModules.Count == 0 && !gate.Waiting && manager.Restored == 0, "BossMod drops a pending module with its actor");
+
+        // The fixture itself does restore: this is what the previous release would have caused.
+        manager.ActorAdded(first); manager.PendingModules.Clear(); manager.Update();
+        Check(manager.Restored == 1 && manager.PendingModules.Count == 1, "Taking out a pending module makes BossMod load it again");
     }
 
     internal sealed class Events { public double Elapsed = 0; }
@@ -157,7 +210,7 @@ internal static class SimulationGateTests
     internal sealed class Game { public object? ActiveScenario; public string Status = "Offline"; public SimWorld World = new(); public Events Events = new(); public bool Paused = false; public double EventTimeScale = 1; }
     internal sealed class SimWorld { public List<object> Children = []; }
     internal sealed class SimEnemy(ulong id, uint oid) { public ulong EntityId = id; public uint BNpcBaseId = oid; }
-    internal sealed class Actor(ulong id, uint oid) { public ulong InstanceID = id; public uint OID = oid; }
+    internal sealed class Actor(ulong id, uint oid) { public ulong InstanceID = id; public uint OID = oid; public bool IsDestroyed; }
     internal sealed class World { public List<Actor> Actors = []; public Signal Modified = new(); }
     internal sealed class OpFrameStart;
     internal sealed class OpCreate;
@@ -185,12 +238,35 @@ internal static class SimulationGateTests
         public int Deactivations; public bool ThrowUnload = false; public bool _activeModuleOverridden = false;
         public World? WorldState;
         public Manager() => ModuleDeactivated.Subscribe(_ => ++Deactivations);
+        // Mirrors BossMod 7.5.8.39 BossModuleManager for modules that go through ActorAdded and Update.
+        private readonly List<Module> _ownModules = [];
+        public bool Eligible = true; public int Created, Restored;
+        public void ActorAdded(Actor actor)
+        {
+            if (LoadedModules.Concat(PendingModules).Any(m => ReferenceEquals(m.PrimaryActor, actor))) return;
+            var module = new Module(actor); ++Created;
+            var sameBoss = LoadedModules.Any(m => m.PrimaryActor.OID == actor.OID);
+            _ownModules.Add(module); (Eligible && !sameBoss ? LoadedModules : PendingModules).Add(module);
+        }
+        public void Update()
+        {
+            foreach (var lost in _ownModules.Where(m => !LoadedModules.Contains(m) && !PendingModules.Contains(m)).ToArray())
+            {
+                _ownModules.Remove(lost);
+                if (!lost.PrimaryActor.IsDestroyed) { ++Restored; ActorAdded(lost.PrimaryActor); }
+            }
+            foreach (var module in PendingModules.ToArray())
+            {
+                if (module.PrimaryActor.IsDestroyed) { PendingModules.Remove(module); _ownModules.Remove(module); module.Dispose(); }
+                else if (Eligible && LoadedModules.All(m => m.PrimaryActor.OID != module.PrimaryActor.OID)) { PendingModules.Remove(module); LoadedModules.Add(module); }
+            }
+        }
         private void UnloadModule(int index)
         {
             if (ThrowUnload) throw new InvalidOperationException("Injected unload failure");
             var module = LoadedModules[index];
             if (ReferenceEquals(ActiveModule, module)) ActiveModule = null;
-            module.Dispose(); LoadedModules.RemoveAt(index);
+            module.Dispose(); LoadedModules.RemoveAt(index); _ownModules.Remove(module);
         }
     }
 }

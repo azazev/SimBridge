@@ -1,5 +1,22 @@
 # Compatibility and known limitations
 
+## v0.9.9.1
+
+Compatibility patch for BossMod Reborn 7.5.8.39 (tag commit 2851935a97a0774b7a75a91376ec883aa4c65d36). The ten offline groups and all 18 installed compatibility groups pass with BossMod Reborn 7.5.8.39 and AnoMech 0.5.3.0. Two reviewed fingerprints changed, both in core groups, so BossMod Reborn 7.5.8.37 and older are not accepted by this release.
+
+Guarded methods reviewed (7.5.8.37...7.5.8.39, 11 commits, 208 files):
+- `BossModuleManager.LoadModule`: adds the module to a new private list, `_ownModules`. Nothing else changed.
+- `BossModuleManager.UnloadModule`: removes the module from that list. Nothing else changed.
+
+Why accepting the fingerprints was not enough:
+- `BossModuleManager.Update` now compares `_ownModules` with the loaded and pending modules. If another plugin took one out, BossMod creates it again for the same actor.
+- Up to v0.9.9, SimBridge took pending modules of simulated bosses out of the list itself. Offline, against BossMod's real manager, the old behavior removed a module in 59 of 60 frames. SimBridge now never edits those lists: it leaves pending modules to BossMod and unloads loaded ones with `UnloadModule`.
+- SimBridge connects only when BossMod has no other module, so it now waits, within the existing 1.5 second start window, for a module BossMod still holds for the same simulation.
+
+BossMod Reborn also gained an integrity check. It reports modules, components and factories that come from another assembly, removes method hooks other plugins place on BossMod, and shows a window naming the plugin. SimBridge uses only BossMod's own modules and components and places no hooks. Offline, BossMod's check reported nothing with a bridge module loaded. SimBridge does not bypass, change or hide this check.
+
+Other changes: no file of the FRU, TEA, UWU or UCoB modules changed. The rest is WTFDIG support for Dawntrail Extreme and Savage fights, read-only module registries, fixes in other fights and translations.
+
 ## v0.9.9
 
 Compatibility update for BossMod Reborn 7.5.8.36 (tag commit eeefd107636588a7d0918438088d45a226c3495d). The ten offline groups and all 18 installed compatibility groups pass with BossMod Reborn 7.5.8.36 and AnoMech 0.5.3.0 on Dalamud 15.0.4.3 (API 15). Four reviewed fingerprints changed. With BossMod Reborn 7.5.8.35 and older, the FRU Ultimate Relativity, FRU Crystallize Time, TEA Limit Cut and TEA Wormhole Formation groups report a changed body, and the other 14 groups still pass.

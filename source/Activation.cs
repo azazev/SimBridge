@@ -397,9 +397,14 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
         if (elapsed > 1.5)
         {
             attempted = true;
-            Report("Start was missed. Restart the simulation with the bridge enabled.");
+            Report(gate?.Waiting == true
+                ? "Bossmod is still holding another module for this simulation. Check that the fight is enabled in Bossmod's supported fights settings, then restart the simulation."
+                : "Start was missed. Restart the simulation with the bridge enabled.");
             return;
         }
+        // BossMod finds some simulated bosses itself. Connect once it has let go of that module:
+        // SimulationGate unloads a loaded one, and BossMod drops a pending one with its actor.
+        if (gate?.Waiting == true) return;
         var scenarioName = scenario!.GetType().FullName!;
         var world = BossWorld(boss) ?? throw new InvalidOperationException("Bossmod world unavailable");
         var isUwu = scenarioName is PredationScenario or SuppressionScenario or AnnihilationScenario or GaolsScenario;
@@ -743,21 +748,15 @@ internal sealed class Activation(Func<string, object?> findPlugin, Action<string
         {
             if (owned != null && manager != null)
             {
-                var loaded = List(manager, "LoadedModules");
-                var pending = List(manager, "PendingModules");
-                var index = loaded.IndexOf(owned);
+                var index = List(manager, "LoadedModules").IndexOf(owned);
                 if (index >= 0)
                 {
                     Invoke(Read(manager, "ModuleDeactivated")!, "Fire", owned);
                     Invoke(manager, "UnloadModule", index);
                 }
-                else if (pending.Contains(owned))
-                {
-                    pending.Remove(owned);
-                    ((IDisposable)owned).Dispose();
-                }
                 // A failed construction/setup has not handed the instance to the manager yet.
-                else if (!registered) ((IDisposable)owned).Dispose();
+                // One that BossMod moved to pending is left to BossMod; see SimulationGate.
+                else if (!registered && !List(manager, "PendingModules").Contains(owned)) ((IDisposable)owned).Dispose();
                 if (Read(manager, "ActiveModule") == null)
                     Write(manager, "_activeModuleOverridden", savedOverride);
             }

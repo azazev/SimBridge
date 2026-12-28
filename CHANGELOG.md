@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.9.9.1
+
+Compatibility patch for BossMod Reborn 7.5.8.39. No new simulations. From this version on, compatibility patches raise the fourth version number.
+
+- **All 15 simulations work again.** BossMod Reborn now keeps its own list of the fight modules it loaded and restores any that another plugin takes out. That changed how it loads and unloads every fight. SimBridge guards both methods, so all simulations stayed paused with "behavior changed; review required". The changes were reviewed and the guard now accepts them.
+- **SimBridge leaves BossMod's waiting modules alone.** During a simulation, it used to take BossMod's own waiting (pending) modules out of the list. BossMod would now put them back, on nearly every frame. SimBridge now leaves them to BossMod and only unloads a module that BossMod has loaded, with BossMod's own method.
+- **SimBridge waits before it connects.** If BossMod still holds another module for the simulation, for example just after a restart, SimBridge connects once it is gone. If that takes more than 1.5 seconds, the status explains it.
+- In a simulation SimBridge does not support, a module that BossMod loads late can be visible for about one frame.
+- This release needs BossMod Reborn 7.5.8.39 or newer. With older versions, all simulations stay paused.
+
+Baseline: BossMod Reborn 7.5.8.39, AnoMech 0.5.3.0 and Dalamud API 15.
+
 ## 0.9.9
 
 Compatibility update for BossMod Reborn 7.5.8.36. No new simulations; the 15 supported simulations are unchanged.

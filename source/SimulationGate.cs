@@ -18,6 +18,17 @@ internal sealed class SimulationGate(Func<object?> getGame, Func<object?> getOwn
     internal bool Attached => subscription != null;
     internal object Snapshot() => new { Attached, Removed, Tracked = tracked.Count, Error };
 
+    // True while BossMod still holds a module of its own for a simulated actor.
+    internal bool Waiting
+    {
+        get
+        {
+            if (manager == null || tracked.Count == 0) return false;
+            var held = List(manager, "LoadedModules").Cast<object>().Concat(List(manager, "PendingModules").Cast<object>());
+            return held.Any(m => tracked.ContainsKey(m) && !ReferenceEquals(m, getOwnedModule()));
+        }
+    }
+
     internal void Bind(object newWorld, object newManager)
     {
         if (Error != null) throw new InvalidOperationException(Error);
@@ -41,7 +52,7 @@ internal sealed class SimulationGate(Func<object?> getGame, Func<object?> getOwn
     private void OnOperation(object operation)
     {
         // Modified fires AFTER the actor operation finishes, BEFORE manager Update/drawing.
-        // In particular, don't modify PendingModules inside ModuleLoaded's promotion loop.
+        // In particular, don't unload a module inside ModuleLoaded's promotion loop.
         if (operation.GetType().Name is not ("OpFrameStart" or "OpCreate" or "OpDestroy" or "OpZoneChange")) return;
         try { Sweep(); }
         catch (Exception e)
@@ -100,29 +111,25 @@ internal sealed class SimulationGate(Func<object?> getGame, Func<object?> getOwn
                 }
                 // Only Activation's correctly initialized module is permitted, even for an
                 // allowlisted scenario. A natively discovered duplicate may be in the wrong phase.
-                Remove(module, loaded, pending);
-                tracked.Remove(module);
+                // Pending modules stay with BossMod: they show nothing, BossMod drops them when their
+                // actor is gone, and since 7.5.8.38 it restores any that another plugin takes out.
+                // They stay tracked, so one that BossMod loads later is unloaded here.
+                if (Unload(module, loaded)) tracked.Remove(module);
             }
         }
         finally { sweeping = false; }
     }
 
-    private void Remove(object module, IList loaded, IList pending)
+    // Always through BossMod's own method, which keeps its bookkeeping correct.
+    private bool Unload(object module, IList loaded)
     {
         var index = loaded.IndexOf(module);
-        if (index >= 0)
-        {
-            if (Read(Read(module, "StateMachine"), "ActiveState") != null)
-                Invoke(Read(manager, "ModuleDeactivated")!, "Fire", module);
-            Invoke(manager!, "UnloadModule", index);
-        }
-        else if (pending.Contains(module))
-        {
-            pending.Remove(module);
-            ((IDisposable)module).Dispose();
-        }
-        else return;
+        if (index < 0) return false;
+        if (Read(Read(module, "StateMachine"), "ActiveState") != null)
+            Invoke(Read(manager, "ModuleDeactivated")!, "Fire", module);
+        Invoke(manager!, "UnloadModule", index);
         ++Removed;
+        return true;
     }
 
     private static IEnumerable<object> Items(object? value) => value is IEnumerable items ? items.Cast<object>() : [];
@@ -139,7 +146,7 @@ internal sealed class SimulationGate(Func<object?> getGame, Func<object?> getOwn
             foreach (var pair in tracked.ToArray())
             {
                 if (!ReferenceEquals(pair.Key, getOwnedModule()) && ReferenceEquals(Read(pair.Key, "PrimaryActor"), pair.Value))
-                    Remove(pair.Key, List(manager, "LoadedModules"), List(manager, "PendingModules"));
+                    Unload(pair.Key, List(manager, "LoadedModules"));
                 tracked.Remove(pair.Key);
             }
         }

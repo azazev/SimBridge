@@ -218,7 +218,7 @@
               "M:Private, HideBySig:0:System.Void(System.Int32)"
             ],
             "Bodies": [
-              "70679CF5879233650EB5E1D411D59B2B08953624D1D6639E1DA0F405EA780EA3"
+              "F993939BB5F6609E6BE08CBCBF74EA515D0C8FF95D211FF0AE2B956472E9CDD1"
             ]
           }
         ]
@@ -632,7 +632,7 @@
               "M:Private, HideBySig:0:System.Void(BossMod.BossModule,System.Boolean)"
             ],
             "Bodies": [
-              "70DB98E8067A0E5A321153CB8676E41251EB918638D21A473268EF67554A1972"
+              "423C150498B52427BD6DD9BBA505B1CE850BA8F39C16407EA5D4DF9F259B8D36"
             ]
           }
         ]
