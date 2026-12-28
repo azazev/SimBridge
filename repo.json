@@ -3,7 +3,7 @@
     "Author": "azazev",
     "Name": "SimBridge",
     "InternalName": "AnoBossBridge",
-    "AssemblyVersion": "0.9.9.0",
+    "AssemblyVersion": "0.9.9.1",
     "Description": "An experimental Dalamud compatibility plugin connecting AnoMech simulations with BossMod Reborn encounter modules. Requires both plugins.",
     "Punchline": "Practice FRU, TEA, UWU and UCoB in AnoMech with BossMod Reborn's guidance.",
     "ApplicableVersion": "any",
@@ -23,10 +23,10 @@
     "RepoUrl": "https://github.com/azazev/SimBridge",
     "IsHide": false,
     "IsTestingExclusive": false,
-    "DownloadLinkInstall": "https://github.com/azazev/SimBridge/releases/download/v0.9.9/latest.zip",
-    "DownloadLinkUpdate": "https://github.com/azazev/SimBridge/releases/download/v0.9.9/latest.zip",
-    "LastUpdate": 1798124452,
-    "Changelog": "## What's Changed\n* Works with BossMod Reborn 7.5.8.36. FRU Ultimate Relativity, FRU Crystallize Time, TEA Limit Cut and TEA Wormhole Formation are no longer paused.\n* These four simulations now need BossMod Reborn 7.5.8.36 or newer. The other 11 also work with 7.5.8.35.\n* BossMod's guidance is unchanged by SimBridge.\n* Tested with BossMod Reborn 7.5.8.36 and AnoMech 0.5.3.0.",
+    "DownloadLinkInstall": "https://github.com/azazev/SimBridge/releases/download/v0.9.9.1/latest.zip",
+    "DownloadLinkUpdate": "https://github.com/azazev/SimBridge/releases/download/v0.9.9.1/latest.zip",
+    "LastUpdate": 1798486703,
+    "Changelog": "## What's Changed\n* Works with BossMod Reborn 7.5.8.39. Its update paused all 15 simulations; they work again.\n* This version needs BossMod Reborn 7.5.8.39 or newer. Update both plugins.\n* SimBridge now leaves BossMod's waiting fight modules to BossMod, and waits for them before it connects.\n* SimBridge does not change BossMod's guidance.\n* Tested with BossMod Reborn 7.5.8.39 and AnoMech 0.5.3.0.",
     "IconUrl": "https://raw.githubusercontent.com/azazev/SimBridge/main/assets/icon.png"
   }
 ]
