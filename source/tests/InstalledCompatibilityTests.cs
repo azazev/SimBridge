@@ -62,6 +62,7 @@ internal static class InstalledCompatibilityTests
                 VerifyUwu(boss);
                 VerifyTea(boss);
                 VerifyExaflares(boss);
+                VerifyModuleManager(boss);
                 var watch = Stopwatch.StartNew();
                 var result = new Compatibility(boss, ano);
                 watch.Stop();
@@ -74,6 +75,92 @@ internal static class InstalledCompatibilityTests
             finally { context.Unload(); }
         }
         Console.WriteLine($"PASS 10/10: reviewed contracts and normalized behavior guards across installed BossMod {string.Join(", ", versions)} with AnoMech {AnoVersion}");
+    }
+
+    // Runs the simulation lock against BossMod's real module manager, UWU module and integrity check.
+    private static void VerifyModuleManager(System.Reflection.Assembly boss)
+    {
+        const System.Reflection.BindingFlags any = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Static
+            | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
+        void Check(bool ok, string message) { if (!ok) throw new Exception("Module manager: " + message); }
+        object New(string name, params (string Name, object Value)[] values)
+        {
+            var constructor = boss.GetType(name, true)!.GetConstructors(any).Single(c => c.GetParameters().Length != 0);
+            var arguments = constructor.GetParameters().Select(p =>
+            {
+                var type = p.ParameterType.IsByRef ? p.ParameterType.GetElementType()! : p.ParameterType;
+                var given = values.Where(v => string.Equals(v.Name, p.Name, StringComparison.OrdinalIgnoreCase)).Select(v => v.Value).SingleOrDefault();
+                if (given != null) return type.IsEnum ? Enum.Parse(type, (string)given) : given;
+                return type == typeof(string) ? "" : type.IsValueType ? Activator.CreateInstance(type) : null;
+            }).ToArray();
+            return constructor.Invoke(arguments);
+        }
+        // BossMod's module constructors read these settings; defaults are enough here.
+        var nodes = (System.Collections.IDictionary)Probe.Read(Probe.Read(boss.GetType("BossMod.Service", true)!, "Config"), "_nodes")!;
+        var node = boss.GetType("BossMod.ConfigNode", true)!;
+        foreach (var type in boss.GetTypes().Where(t => t.IsSubclassOf(node) && !t.IsAbstract && t.GetConstructor(Type.EmptyTypes) != null && !nodes.Contains(t)))
+            nodes[type] = Activator.CreateInstance(type)!;
+        var world = New("BossMod.WorldState", ("qpf", 10_000_000UL), ("gameVersion", "test"));
+        void Execute(object operation) => world.GetType().GetMethod("Execute")!.Invoke(world, [operation]);
+        var game = new SimulationGateTests.Game { Status = "Running", ActiveScenario = new object() };
+        object Create(ulong id, uint oid, string type, float x)
+        {
+            if (type == "Enemy") game.World.Children.Add(new SimulationGateTests.SimEnemy(id, oid));
+            Execute(New("BossMod.ActorState+OpCreate", ("instanceID", id), ("oid", oid), ("name", type), ("type", type), ("level", 70),
+                ("posRot", new System.Numerics.Vector4(x, 0, 100, 0)), ("hitboxRadius", 1f), ("isTargetable", true)));
+            return ((System.Collections.IEnumerable)Probe.Read(world, "Actors")!).Cast<object>().Single(a => Equals(Probe.Read(a, "InstanceID"), id));
+        }
+        var player = Create(1, 0, "Player", 100);
+        Execute(New("BossMod.PartyState+OpModify", ("slot", 0), ("member", New("BossMod.PartyState+Member", ("contentId", 1UL), ("instanceId", 1UL)))));
+
+        var manager = New("BossMod.BossModuleManager", ("ws", world), ("followConfig", false), ("quiet", true));
+        var loaded = (System.Collections.IList)Probe.Read(manager, "LoadedModules")!;
+        var pending = (System.Collections.IList)Probe.Read(manager, "PendingModules")!;
+        object? owned = null;
+        using var gate = new SimulationGate(() => game, () => owned);
+        gate.Bind(world, manager);
+        void Frame()
+        {
+            Execute(New("BossMod.WorldState+OpFrameStart"));
+            manager.GetType().GetMethod("Update")!.Invoke(manager, null);
+            if (gate.Error != null) throw new Exception(gate.Error);
+        }
+
+        Create(30, Activation.GarudaOid, "Enemy", 100);
+        Check(gate.Removed == 1 && loaded.Count == 0 && pending.Count == 0, "a discovered simulation module is unloaded before the first Update");
+        for (var i = 0; i < 5; ++i) Frame();
+        Check(gate.Removed == 1 && loaded.Count == 0 && pending.Count == 0, "an unloaded module does not come back");
+
+        Activation.Write(player, "PosRot", new System.Numerics.Vector4(5000, 0, 100, 0));
+        Create(31, Activation.GarudaOid, "Enemy", 100);
+        Check(pending.Count == 1, "a boss out of range waits as pending");
+        var waiting = pending[0];
+        for (var i = 0; i < 5; ++i) Frame();
+        Check(pending.Count == 1 && ReferenceEquals(pending[0], waiting) && gate.Waiting && gate.Removed == 1, "a pending module is left alone and not recreated");
+        Activation.Write(player, "PosRot", new System.Numerics.Vector4(100, 0, 100, 0));
+        Frame();
+        Check(pending.Count == 0 && loaded.Count == 1 && ReferenceEquals(loaded[0], waiting), "BossMod loads the pending module in range");
+        Frame();
+        Check(loaded.Count == 0 && pending.Count == 0 && !gate.Waiting && gate.Removed == 2, "it is unloaded on the next frame");
+
+        // The way the bridge loads and releases its own module.
+        var garuda = ((System.Collections.IEnumerable)Probe.Read(world, "Actors")!).Cast<object>().Single(a => Equals(Probe.Read(a, "InstanceID"), 31UL));
+        owned = Activator.CreateInstance(boss.GetType("BossMod.Stormblood.Ultimate.UWU.UWU", true)!, [world, garuda])!;
+        manager.GetType().GetMethod("LoadModule", any)!.Invoke(manager, [owned, false]);
+        for (var i = 0; i < 5; ++i) Frame();
+        Check(loaded.Count == 1 && ReferenceEquals(loaded[0], owned) && pending.Count == 0 && !gate.Waiting, "the bridge module stays loaded");
+        if (boss.GetType("BossMod.IntegrityMonitor") != null)
+        {
+            var monitor = New("BossMod.IntegrityMonitor", ("bossmod", manager), ("zonemod", New("BossMod.ZoneModuleManager", ("ws", world))));
+            Check(monitor.GetType().GetMethod("Compromised")!.Invoke(monitor, null) is false && Probe.Read(boss.GetType("BossMod.Integrity", true)!, "Current") == null,
+                "BossMod's integrity check reports nothing");
+        }
+        manager.GetType().GetMethod("UnloadModule", any)!.Invoke(manager, [0]);
+        owned = null;
+        for (var i = 0; i < 5; ++i) Frame();
+        Check(loaded.Count == 0 && pending.Count == 0, "the released bridge module does not come back");
+        ((IDisposable)manager).Dispose();
+        Console.WriteLine("Module manager: BossMod's own manager unloads simulation modules, keeps pending ones without a reload loop, keeps and releases the bridge module, and its integrity check reports nothing.");
     }
 
     private static void VerifyTea(System.Reflection.Assembly boss)
