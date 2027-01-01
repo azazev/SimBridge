@@ -48,7 +48,7 @@ internal static class InstalledCompatibilityTests
                 var ano = context.LoadFromAssemblyPath(Path.Combine(anoDir, "AnoMech.dll"));
                 var config = Probe.Read(boss.GetType("BossMod.Service", true)!, "Config");
                 var nodes = (System.Collections.IDictionary)Probe.Read(config, "_nodes")!;
-                foreach (var name in new[] { "BossMod.BossModuleConfig", "BossMod.ColorConfig" })
+                foreach (var name in new[] { "BossMod.BossModuleConfig", "BossMod.ColorConfig", "BossMod.AI.AIConfig", "BossMod.Autorotation.PlannerConfig" })
                 {
                     var type = boss.GetType(name, true)!;
                     nodes[type] = Activator.CreateInstance(type)!;
@@ -58,6 +58,7 @@ internal static class InstalledCompatibilityTests
                 foreach (var name in new[] { "Dawntrail.Ultimate.FRU.FRU", "Shadowbringers.Ultimate.TEA.TEA", "Stormblood.Ultimate.UWU.UWU", "Stormblood.Ultimate.UCOB.UCOB" })
                     if (boss.GetType("BossMod." + name) == null || boss.GetType("BossMod." + name + "States") == null) throw new Exception("Warm-up fight missing: " + name);
                 Console.WriteLine($"Warm-up: {warmed.Methods} BossMod methods prepared in {warmed.Milliseconds} ms.");
+                VerifyPauseAndAi(boss);
                 VerifyCommandOwner(boss);
                 VerifyUwu(boss);
                 VerifyTea(boss);
@@ -318,6 +319,39 @@ internal static class InstalledCompatibilityTests
             .Any(c => Literals(c).Contains("/bmr"))).Select(t => t.FullName).ToArray();
         if (owners.Length != 1 || owners[0] != "BossMod.PluginCommands")
             throw new Exception("/bmr is registered by " + (owners.Length == 0 ? "no constructor" : string.Join(", ", owners)) + "; SimBridge expects BossMod.PluginCommands");
+    }
+
+    // BossMod 7.5.8.40 moved the AI manager out of PluginCommands and raises an event when the plan pause changes.
+    private static void VerifyPauseAndAi(System.Reflection.Assembly boss)
+    {
+        object Bare(string name) => System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(boss.GetType(name, true)!);
+        var commands = Bare("BossMod.PluginCommands");
+        var managerType = boss.GetType("BossMod.AI.AIManager", true)!;
+        var instance = managerType.GetField("Instance", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)!;
+        instance.SetValue(null, null);
+        var refused = false;
+        try { Probe.BossAi(commands); } catch (InvalidOperationException) { refused = true; }
+        if (!refused) throw new Exception("A missing BossMod AI manager must never count as AI off.");
+        try
+        {
+            var manager = Bare("BossMod.AI.AIManager");
+            instance.SetValue(null, manager);
+            if (!ReferenceEquals(Probe.BossAi(commands), manager) || Probe.Read(Probe.BossAi(commands), "Beh") != null) throw new Exception("BossMod AI off was not recognized.");
+            Activation.Write(manager, "Beh", Bare("BossMod.AI.AIBehaviour"));
+            if (Probe.Read(Probe.BossAi(commands), "Beh") == null) throw new Exception("BossMod AI on was not recognized.");
+        }
+        finally { instance.SetValue(null, null); }
+
+        var planner = Bare("BossMod.Autorotation.PlanManager");
+        var raised = 0;
+        planner.GetType().GetEvent("PlannedActionsChanged")!.AddEventHandler(planner, (Action)(() => ++raised));
+        planner.GetType().GetMethod("Suspend")!.Invoke(planner, [Activation.PlanPauseReason]);
+        if (Probe.Read(planner, "PlanSuspended") is not true || !Equals(Probe.Read(planner, "SuspendReason"), Activation.PlanPauseReason) || raised != 1)
+            throw new Exception("BossMod's plan pause changed.");
+        Activation.Write(planner, "PlanSuspended", false);
+        if (Probe.Read(planner, "PlanSuspended") is not false || !Equals(Probe.Read(planner, "SuspendReason"), "") || raised != 2)
+            throw new Exception("BossMod's plan resume changed.");
+        Console.WriteLine("BossMod AI on, off and missing, and plan pause and resume with their own reason, passed against the real classes.");
     }
 
     private static void VerifyUwu(System.Reflection.Assembly boss)

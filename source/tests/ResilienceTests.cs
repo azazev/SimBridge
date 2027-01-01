@@ -60,7 +60,7 @@ internal static class ResilienceTests
         var faultActor = new SimulationGateTests.Actor(25, 0x459F);
         var faultOwned = new SimulationGateTests.Module(faultActor); old._bossmod.LoadedModules.Add(faultOwned);
         Set(activation, "module", faultOwned); Set(activation, "manager", old._bossmod); Set(activation, "owner", old); Set(activation, "registered", true);
-        // Fixture intentionally lacks ai; this exercises the actual exception path, not a status injection.
+        // The fixture assembly intentionally has no BossMod.AI.AIManager; this exercises the actual exception path, not a status injection.
         activation.Tick();
         Check(faultOwned.Disposals == 1 && Get(activation, "runError") != null && old._ws.Modified.Subscribers == 1,
             "Actual mechanic exception tears down ownership without dropping the gate");
@@ -131,7 +131,7 @@ internal static class ResilienceTests
         Ano.Game.Events.Elapsed = 1.6; waiting.Tick();
         Check((bool)Get(waiting, "attempted")! && Get(waiting, "runError") == null && waiting.Status.Contains("still holding another module"), "A module that stays is explained");
         Ano.Game.Events.Elapsed = 0; restart._bossmod.PendingModules.Clear(); waiting.Tick();
-        // The fixture has no ai field, so the attempt itself fails, but no longer on the other module.
+        // The fixture has no AI manager, so the attempt itself fails, but no longer on the other module.
         Check((bool)Get(waiting, "attempted")! && Get(waiting, "runError") is string attempt && !attempt.Contains("Another Bossmod module"), "The bridge connects once BossMod lets go of it");
         waiting.Dispose();
         Ano.Game = new Game();
@@ -184,7 +184,7 @@ internal static class ResilienceTests
     private static void Set(object target, string field, object value) => target.GetType().GetField(field, BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(target, value);
     private static object? Get(object target, string field) => target.GetType().GetField(field, BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(target);
     private sealed class Ano { public static Game Game { get; set; } = new(); }
-    // Same layout as BossMod 7.5.8.16 PluginCommands: planner.Bossmods.WorldState. No "ai" field on purpose (see above).
+    // Same layout as BossMod 7.5.8.16 PluginCommands: planner.Bossmods.WorldState. No BossMod.AI.AIManager on purpose (see above).
     private sealed class Boss { public Planner planner = new(); public World _ws => planner.Bossmods.WorldState!; public Manager _bossmod => planner.Bossmods; }
     private sealed class Planner { public Manager Bossmods { get; } = new() { WorldState = new() }; }
 }

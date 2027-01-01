@@ -76,7 +76,7 @@ Add(core, PathType(core, game, "Events"), "get_Elapsed", true);
 var slots = PathType(core, game, "World.Party.slots");
 Add(core, slots.GetElementType()!, "EntityId");
 EnumShape(core, PathType(core, game, "World.Party.PlayerRole"));
-PathType(core, B("BossMod.PluginCommands"), "ai.Beh");
+PathType(core, B("BossMod.AI.AIManager"), "Instance.Beh"); // 7.5.8.40 removed PluginCommands.ai
 // 7.5.8.16 removed RotationModuleManager; its plan pause replaces the old ForceDisable preset.
 var planner = PathType(core, B("BossMod.PluginCommands"), "planner"); Add(core, planner, "PlanSuspended SuspendReason");
 Add(core, planner, "Suspend set_PlanSuspended", true);

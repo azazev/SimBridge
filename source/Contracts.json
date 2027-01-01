@@ -532,19 +532,19 @@
       },
       {
         "Dependency": "BossMod",
-        "Type": "BossMod.PluginCommands",
+        "Type": "BossMod.AI.AIManager",
         "Members": [
           {
-            "Name": "ai",
+            "Name": "Instance",
             "Shapes": [
-              "F:BossMod.AI.AIManager:Private, InitOnly:"
+              "F:BossMod.AI.AIManager:Public, Static:"
             ],
             "Bodies": null
           },
           {
-            "Name": "planner",
+            "Name": "Beh",
             "Shapes": [
-              "F:BossMod.Autorotation.PlanManager:Private, InitOnly:"
+              "F:BossMod.AI.AIBehaviour:Public:"
             ],
             "Bodies": null
           }
@@ -552,12 +552,12 @@
       },
       {
         "Dependency": "BossMod",
-        "Type": "BossMod.AI.AIManager",
+        "Type": "BossMod.PluginCommands",
         "Members": [
           {
-            "Name": "Beh",
+            "Name": "planner",
             "Shapes": [
-              "F:BossMod.AI.AIBehaviour:Public:"
+              "F:BossMod.Autorotation.PlanManager:Private, InitOnly:"
             ],
             "Bodies": null
           }
@@ -596,7 +596,7 @@
               "M:Public, HideBySig, SpecialName:0:System.Void(System.Boolean)"
             ],
             "Bodies": [
-              "8D954E8DC8D8545C2D65E3F6F17DD42616C62609C6F5D74646222608187E1D6F"
+              "EF1078B51C1C59FCBA411DC94EC7F262657C81BC6DA6ACC92D9AB754A2D87D42"
             ]
           }
         ]

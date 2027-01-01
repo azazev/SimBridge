@@ -1,5 +1,23 @@
 # Compatibility and known limitations
 
+## v0.9.9.2
+
+Compatibility patch for BossMod Reborn 7.5.8.40 (tag commit 4be4715459c959cec85adc2e4897650bd5030f8a). The ten offline groups and all 18 installed compatibility groups pass with BossMod Reborn 7.5.8.40 and AnoMech 0.5.3.0. One guarded field path and one reviewed fingerprint changed, both in the core Activation group, so BossMod Reborn 7.5.8.39 and older are not accepted by this release.
+
+Guarded members reviewed (7.5.8.39...7.5.8.40, 20 commits, 189 files):
+- `PluginCommands.ai`: removed. BossMod Reborn dropped its presets, so the `/bmr` command class no longer needs the AI manager. SimBridge now reads the public static `AIManager.Instance`, which BossMod sets when it creates the manager and clears when it disposes it. `AIManager.Beh` is unchanged: it is null while the AI is off, and the manager does nothing without it.
+- `PlanManager.set_PlanSuspended`: now also raises `PlannedActionsChanged` when the value really changes. The rest of the setter is the same. Upstream, only BossMod's IPC provider listens to it; it queues a message for plugins that subscribed and sends it later, with errors caught.
+
+Accepting the fingerprint alone was not enough: without the new field path, every simulation would fail when it connects. A missing AI manager is an error and never counts as "AI off". A new installed-assembly test checks AI off, on and missing, and plan pause and resume, against BossMod's real classes.
+
+Guidance changes in supported FRU simulations come from BossMod Reborn itself, and SimBridge leaves them as they are:
+- Light Rampant: no stack hint for players baiting Luminous Hammer, no banish hint for players soaking the center tower, and Holy Light bursts are marked as dangerous later.
+- Crystallize Time: Maelstroms are marked as dangerous only in their last 4.5 seconds.
+
+Other changes: no file of the TEA, UWU or UCoB modules changed. The rest is a new IPC interface, reworked Dragonsong's Reprise and M12S modules (not supported by SimBridge), AI and cooldown plan settings, fixes in other fights and translations.
+
+The owner's live check with the v0.9.9.2 development build is still pending.
+
 ## v0.9.9.1
 
 Compatibility patch for BossMod Reborn 7.5.8.39 (tag commit 2851935a97a0774b7a75a91376ec883aa4c65d36). The ten offline groups and all 18 installed compatibility groups pass with BossMod Reborn 7.5.8.39 and AnoMech 0.5.3.0. Two reviewed fingerprints changed, both in core groups, so BossMod Reborn 7.5.8.37 and older are not accepted by this release.

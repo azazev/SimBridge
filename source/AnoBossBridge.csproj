@@ -1,6 +1,6 @@
 <Project Sdk="Dalamud.NET.Sdk/15.0.0">
   <PropertyGroup>
-    <Version>0.9.9.1</Version>
+    <Version>0.9.9.2</Version>
     <Author>azazev</Author>
     <Name>SimBridge</Name>
     <Punchline>Practice FRU, TEA, UWU and UCoB in AnoMech with BossMod Reborn's guidance.</Punchline>
