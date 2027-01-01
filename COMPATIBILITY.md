@@ -16,7 +16,11 @@ Guidance changes in supported FRU simulations come from BossMod Reborn itself, a
 
 Other changes: no file of the TEA, UWU or UCoB modules changed. The rest is a new IPC interface, reworked Dragonsong's Reprise and M12S modules (not supported by SimBridge), AI and cooldown plan settings, fixes in other fights and translations.
 
-The owner's live check with the v0.9.9.2 development build is still pending.
+Owner live check on January 1, 2027, with the v0.9.9.2 development build:
+- `/simbridge status` reported SimBridge 0.9.9.2, BossMod Reborn 7.5.8.40 and AnoMech 0.5.3.0 with all 18 groups clean (44 ms background check).
+- FRU Light Rampant, FRU Crystallize Time (three runs), TEA Limit Cut (four runs), UWU Titan Gaols and UCoB P5 Exaflares were run, and the owner reported that the modules worked. The status file keeps only the last ten connections, so the first run, Light Rampant, is no longer listed there; its result rests on the owner's observation.
+- With BossMod's AI on, SimBridge refused Limit Cut with "Turn Bossmod AI off before enabling the bridge". The next start, 38 seconds later, connected normally.
+- Listed connections took 37 ms or less, no module was left loaded or pending at the end, and Dalamud's log showed no SimBridge errors or slow-frame warnings.
 
 ## v0.9.9.1
 
