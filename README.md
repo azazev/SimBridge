@@ -6,9 +6,9 @@ Developed by **azazev**. SimBridge is experimental.
 
 **Install:** add `https://raw.githubusercontent.com/azazev/SimBridge/main/repo.json` under **Dalamud Settings → Experimental → Custom Plugin Repositories**, then install **SimBridge** from the plugin installer. See [Installation](#installation) for details.
 
-[v0.9.9.1](https://github.com/azazev/SimBridge/releases/tag/v0.9.9.1) is available through the SimBridge custom Dalamud repository.
+[v0.9.9.2](https://github.com/azazev/SimBridge/releases/tag/v0.9.9.2) is available through the SimBridge custom Dalamud repository.
 
-The v0.9.9.1 compatibility patch restores all fifteen simulations, which were paused with BossMod Reborn 7.5.8.39. It targets BossMod Reborn 7.5.8.39 with AnoMech 0.5.3.0. Login is quiet. Entering an inn while SimBridge is ready displays one notice. The fifteen supported simulations are listed below.
+The v0.9.9.2 compatibility patch restores all fifteen simulations, which were paused with BossMod Reborn 7.5.8.40. It needs BossMod Reborn 7.5.8.40 or newer and was tested with AnoMech 0.5.3.0. Login is quiet. Entering an inn while SimBridge is ready displays one notice. The fifteen supported simulations are listed below.
 
 ## What it does
 
@@ -28,7 +28,7 @@ SimBridge lets supported BossMod Reborn encounter modules operate within selecte
 - [AnoMech](https://github.com/anomek/AnoMech)
 - [BossMod Reborn](https://github.com/FFXIV-CombatReborn/BossmodReborn)
 
-The verified live configuration for this development baseline was **AnoMech 0.5.3.0** and **BossMod Reborn 7.5.8.39**. Compatibility checks can accept other versions, but passing checks does not guarantee future behavior.
+The verified live configuration for this development baseline was **AnoMech 0.5.3.0** and **BossMod Reborn 7.5.8.40**. Compatibility checks can accept other versions, but passing checks does not guarantee future behavior.
 
 ## Supported content
 

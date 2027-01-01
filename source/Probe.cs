@@ -128,12 +128,16 @@ internal sealed class Probe(Func<string, object?> findPlugin) : IDisposable
         }
     }
 
-    // BossMod 7.5.8.16+: the /bmr handler is PluginCommands. It holds the same AI manager and planner as the
+    // BossMod 7.5.8.16+: the /bmr handler is PluginCommands. It holds the same planner as the
     // plugin, and the planner holds the plugin's module manager, whose world state is the plugin's world.
     internal static object? BossPlanner(object? boss) => Read(boss, "planner");
     internal static object? BossManager(object? boss) => Read(BossPlanner(boss), "Bossmods");
     internal static object? BossWorld(object? boss) => Read(BossManager(boss), "WorldState");
-    internal static object? BossAi(object? boss) => Read(boss, "ai");
+    // BossMod 7.5.8.40+: PluginCommands no longer holds the AI manager. BossMod itself asks AIManager.Instance, and AI is on
+    // while its Beh is set. A missing instance is an error, never "AI off".
+    internal static object BossAi(object boss) =>
+        Read(boss.GetType().Assembly.GetType("BossMod.AI.AIManager", true)!, "Instance")
+        ?? throw new InvalidOperationException("Bossmod AI state unavailable");
 
     internal static object? Read(object? target, string name)
     {

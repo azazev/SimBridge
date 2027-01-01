@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.9.9.2
+
+Compatibility patch for BossMod Reborn 7.5.8.40. No new simulations.
+
+- **All 15 simulations work again.** BossMod Reborn removed its presets and reorganized its AI code. SimBridge could no longer find BossMod's AI manager where it used to read it, and the method that pauses a cooldown plan changed, so all simulations stayed paused. Both changes were reviewed.
+- **The AI check reads BossMod's own source.** SimBridge still refuses to connect while BossMod's AI is on, and disconnects if it is turned on during a simulation. It now reads the same AI manager that BossMod itself asks. If that manager is missing, SimBridge reports an error and does not assume the AI is off.
+- When SimBridge pauses or resumes a cooldown plan, BossMod can now tell other plugins that asked to be informed about it.
+- This release needs BossMod Reborn 7.5.8.40 or newer. With older versions, all simulations stay paused.
+
+Baseline: BossMod Reborn 7.5.8.40, AnoMech 0.5.3.0 and Dalamud API 15.
+
 ## 0.9.9.1
 
 Compatibility patch for BossMod Reborn 7.5.8.39. No new simulations. From this version on, compatibility patches raise the fourth version number.
